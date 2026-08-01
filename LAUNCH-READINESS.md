@@ -14,6 +14,7 @@ Last reviewed: 1 August 2026
 - Forty active JavaScript and backend modules pass syntax validation.
 - No confirmed missing local assets across the six active HTML entry pages.
 - Fixed illustrative dashboard portfolio and invented leaderboard content are replaced with learner-owned progress data.
+- Community feed posts, chat messages, reports, blocking, and administrator moderation are connected to the authenticated backend and recorded in the audit log.
 
 ## Required before a public launch
 
@@ -28,7 +29,7 @@ These items require a real domain, provider accounts, credentials, infrastructur
 7. Obtain legal review for Privacy Policy, Terms, Refund Policy, cookie behavior, educational disclaimers, and applicable data-protection obligations.
 8. Add production monitoring, error reporting, uptime alerts, audit retention, backup restoration tests, and incident procedures.
 9. Complete independent accessibility, mobile-device, load, browser-compatibility, and security testing.
-10. Moderate Community content with published rules, reporting response targets, appeals, blocking, and administrator procedures.
+10. Publish Community moderation response targets and appeals procedures, then staff and test the operational workflow.
 
 ## VE LORA trust rule
 
