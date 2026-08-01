@@ -1,0 +1,13 @@
+/* VE LORA Experience v51 — shared premium interaction language. */
+:root{--vl51-focus:#a78bfa;--vl51-ring:rgba(139,92,246,.34)}
+:where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid var(--vl51-ring)!important;outline-offset:3px!important}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+.vl51-pressed{transform:scale(.975)!important;filter:brightness(1.08);transition:transform 90ms ease,filter 90ms ease!important}
+#content-area.vl51-view-ready{animation:vl51-view .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes vl51-view{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vl19-toast{box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.07)!important;backdrop-filter:blur(22px)}
+.vl19-center{backdrop-filter:blur(14px)}
+.vl19-center section{box-shadow:0 42px 110px rgba(0,0,0,.58)!important}
+:where(button,[role="button"]):disabled{cursor:not-allowed!important;filter:saturate(.55);opacity:.58}
+@media(max-width:720px){.vl19-toast{left:14px!important;right:14px!important;width:auto!important}.vl19-center section{width:min(94vw,560px)!important;max-height:86vh!important}}
+@media(prefers-reduced-motion:reduce){#content-area.vl51-view-ready{animation:none}.vl51-pressed{transform:none!important;transition:none!important}}

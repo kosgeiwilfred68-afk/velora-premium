@@ -1,0 +1,15 @@
+/* VE LORA Experience v51 — consistent feedback, accessibility and calm motion. */
+(()=>{
+'use strict';
+const interactive='button:not([disabled]),a[href],[role="button"]';
+function syncPreferences(){try{const app=JSON.parse(localStorage.getItem('vlApp')||'{}'),sound=app?.prefs?.sound;if(typeof sound==='boolean'&&localStorage.getItem('vl-notification-sound-v19')===null)localStorage.setItem('vl-notification-sound-v19',sound?'on':'off')}catch{}}
+function describeButtons(root=document){root.querySelectorAll('button:not([aria-label])').forEach(button=>{const text=(button.textContent||'').trim().replace(/\s+/g,' ');if(text)button.setAttribute('aria-label',text.slice(0,90))});root.querySelectorAll('img:not([alt])').forEach(img=>img.alt='')}
+function ripple(event){const target=event.target.closest(interactive);if(!target||target.matches('[disabled]'))return;target.classList.add('vl51-pressed');setTimeout(()=>target.classList.remove('vl51-pressed'),180)}
+function closeTopLayer(){const layer=[...document.querySelectorAll('.vl19-center,.vl-modal,.modal-overlay,.community-modal,.profile-modal')].filter(x=>getComputedStyle(x).display!=='none').pop();if(!layer)return false;const close=layer.querySelector('[data-close],.modal-close,button[aria-label*="Close" i],header button:last-child');if(close)close.click();else layer.remove();return true}
+function markView(){const area=document.getElementById('content-area');if(!area)return;area.classList.remove('vl51-view-ready');requestAnimationFrame(()=>area.classList.add('vl51-view-ready'));describeButtons(area)}
+document.addEventListener('DOMContentLoaded',()=>{syncPreferences();describeButtons();markView();const area=document.getElementById('content-area');if(area)new MutationObserver(()=>markView()).observe(area,{childList:true});document.documentElement.classList.add('vl51-ready')});
+document.addEventListener('pointerdown',ripple,{passive:true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTopLayer()});
+document.addEventListener('click',event=>{const layer=event.target.closest('.vl19-center');if(layer&&event.target===layer)layer.remove()});
+window.vlExperience={syncPreferences,describeButtons,closeTopLayer};
+})();
