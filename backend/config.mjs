@@ -8,6 +8,7 @@ const fileEnv=await localEnv();
 export const env=new Proxy({}, {get:(_,key)=>process.env[key]||fileEnv[key]||''});
 const supabaseServerKey=()=>env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
 export const providerStatus=()=>({
+  ai:Boolean(env.OPENAI_API_KEY),
   database:Boolean(env.SUPABASE_URL&&supabaseServerKey()),
   realtime:Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY),
   media:Boolean(env.SUPABASE_URL&&supabaseServerKey()&&env.SUPABASE_MEDIA_BUCKET),
