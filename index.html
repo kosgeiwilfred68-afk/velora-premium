@@ -7,24 +7,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        'serif': ['Playfair Display', 'serif'],
-                        'sans': ['Inter', 'sans-serif'],
-                        'hand': ['Caveat', 'cursive'],
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="css/public-tailwind.css?v=1.0">
     <style>
         :root { --glass-bg: rgba(255,255,255,0.03); --glass-border: rgba(255,255,255,0.08); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; overflow-x: clip; }
         body { font-family: 'Inter', sans-serif; background: #0a0f1c; color: #e2e8f0; overflow-x: hidden; line-height: 1.7; }
         .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
             background: radial-gradient(ellipse 80% 50% at 20% 40%, rgba(124,58,237,0.08) 0%, transparent 50%),
@@ -111,6 +98,12 @@
         .badge-free { background: rgba(16,185,129,0.15); color: #10b981; font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 700; letter-spacing: 0.05em; }
         .badge-premium { background: rgba(245,158,11,0.15); color: #f59e0b; font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 700; letter-spacing: 0.05em; }
         .badge-pro { background: rgba(124,58,237,0.15); color: #a78bfa; font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 700; letter-spacing: 0.05em; }
+        @media (max-width: 640px) {
+            section > .grid, section > [class*="max-w-"] { min-width: 0; max-width: 100%; }
+            .grid > * { min-width: 0; }
+            .hero-orb { width: min(320px, 100%); height: auto; aspect-ratio: 1; }
+            .glow-orb { max-width: 100vw; }
+        }
     </style>
 
 <base target="_blank">

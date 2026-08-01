@@ -1,6 +1,6 @@
 # VE LORA launch readiness
 
-Last reviewed: 1 August 2026
+Last reviewed: 2 August 2026
 
 ## Verified in the local build
 
@@ -11,8 +11,11 @@ Last reviewed: 1 August 2026
 - Role-protected Admin Control Center and administrator audit records.
 - Live CoinGecko figures for BTC, ETH, SOL, and BNB with an honest unavailable state.
 - Dashboard and Admin pages served successfully.
-- Forty active JavaScript and backend modules pass syntax validation.
+- All active JavaScript and backend modules pass syntax validation.
 - No confirmed missing local assets across the six active HTML entry pages.
+- Public pages use locally compiled production CSS instead of a development CDN.
+- Security responses include CSP, anti-framing, MIME-sniffing protection, restricted browser permissions, referrer protection, and HSTS.
+- Landing, login, registration, and story pages pass a 390px phone-width overflow check without browser warnings.
 - Fixed illustrative dashboard portfolio and invented leaderboard content are replaced with learner-owned progress data.
 - Community feed posts, chat messages, reports, blocking, and administrator moderation are connected to the authenticated backend and recorded in the audit log.
 
@@ -28,7 +31,7 @@ These items require a real domain, provider accounts, credentials, infrastructur
 6. Configure a verified Resend sender and a monitored support email address.
 7. Obtain legal review for Privacy Policy, Terms, Refund Policy, cookie behavior, educational disclaimers, and applicable data-protection obligations.
 8. Add production monitoring, error reporting, uptime alerts, audit retention, backup restoration tests, and incident procedures.
-9. Complete independent accessibility, mobile-device, load, browser-compatibility, and security testing.
+9. Complete independent accessibility, physical-device, load, browser-compatibility, and penetration testing.
 10. Publish Community moderation response targets and appeals procedures, then staff and test the operational workflow.
 
 ## VE LORA trust rule
