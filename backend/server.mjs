@@ -52,7 +52,7 @@ async function ensureMediaBucket(){
   if(!cloudDatabaseConfigured()||!env.SUPABASE_MEDIA_BUCKET)throw Error('Community media storage is not configured.');
   const base=String(env.SUPABASE_URL).replace(/\/$/,''),key=String(supabaseServerKey()),bucketName=String(env.SUPABASE_MEDIA_BUCKET),bucket=encodeURIComponent(bucketName),headers={apikey:key,authorization:`Bearer ${key}`,'content-type':'application/json'};
   const current=await fetch(`${base}/storage/v1/bucket/${bucket}`,{headers,signal:AbortSignal.timeout(15000)});
-  if(current.status===404){
+  if(current.status===404||current.status===400){
     const created=await fetch(`${base}/storage/v1/bucket`,{method:'POST',headers,body:JSON.stringify({id:bucketName,name:bucketName,public:false,file_size_limit:1_000_000,allowed_mime_types:['image/jpeg','image/png','image/webp']}),signal:AbortSignal.timeout(15000)});
     if(!created.ok&&created.status!==409){const detail=await created.text().catch(()=>'');console.error('Community media bucket creation failed',created.status,detail.slice(0,300));throw Error('Community photo storage is not ready yet. Please try again shortly.')}
   }else if(!current.ok){const detail=await current.text().catch(()=>'');console.error('Community media bucket check failed',current.status,detail.slice(0,300));throw Error('Community photo storage is temporarily unavailable.')}
