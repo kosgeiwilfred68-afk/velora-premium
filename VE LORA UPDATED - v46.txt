@@ -1,0 +1,15 @@
+VE LORA RELEASE v46
+Updated: 1 August 2026
+Release: 99f319e
+
+This folder contains the latest launch-polish release.
+
+Included:
+- Live learner and Admin launchers
+- Community post and chat moderation
+- Honest wallet presentation
+- Improved mobile layouts and accessibility
+- Better loading, offline, and error feedback
+
+Open Start VE LORA.cmd for the learner platform.
+Open Start VE LORA Admin.cmd for the Admin Control Center.
