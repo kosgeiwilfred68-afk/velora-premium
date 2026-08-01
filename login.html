@@ -223,6 +223,32 @@
         const rememberedEmail = localStorage.getItem('velora-remembered-email');
         if (rememberedEmail) { loginEmail.value = rememberedEmail; document.getElementById('rememberEmail').checked = true; }
 
+        // Start VE LORA opens this page first. Restore a valid saved session
+        // automatically so returning learners go straight to their dashboard.
+        const restoreSavedAccount = async () => {
+            const token = localStorage.getItem('velora-session-token');
+            if (!token) return;
+            const message = document.getElementById('loginMessage');
+            const submitButton = document.querySelector('#loginForm button[type="submit"]');
+            message.textContent = 'Restoring your VE LORA account...';
+            message.className = 'form-message show';
+            submitButton.disabled = true;
+            try {
+                const response = await fetch(`${veloraApi}/api/me`, { headers:{ Authorization:`Bearer ${token}` } });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.user) throw new Error('Saved session expired.');
+                localStorage.setItem('velora-account', JSON.stringify(data.user));
+                window.location.replace(`${veloraServer}/velora-dashboard-upgraded.html`);
+            } catch {
+                localStorage.removeItem('velora-session-token');
+                localStorage.removeItem('velora-account');
+                message.textContent = 'Please log in to continue.';
+                message.className = 'form-message';
+                submitButton.disabled = false;
+            }
+        };
+        restoreSavedAccount();
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitButton = e.target.querySelector('button[type="submit"]');
