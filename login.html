@@ -238,7 +238,9 @@
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok || !data.user) throw new Error('Saved session expired.');
                 localStorage.setItem('velora-account', JSON.stringify(data.user));
-                window.location.replace(`${veloraServer}/velora-dashboard-upgraded.html`);
+                const requestedPage = new URLSearchParams(window.location.search).get('next');
+                const destination = requestedPage === 'admin' && data.user.role === 'admin' ? 'admin.html' : 'velora-dashboard-upgraded.html';
+                window.location.replace(`${veloraServer}/${destination}`);
             } catch {
                 localStorage.removeItem('velora-session-token');
                 localStorage.removeItem('velora-account');

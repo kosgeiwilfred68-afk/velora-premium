@@ -15,5 +15,5 @@ export const providerStatus=()=>({
   stripe:Boolean(env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PREMIUM_PRICE_ID&&env.STRIPE_PRO_PRICE_ID),
   mpesa:Boolean(env.MPESA_CONSUMER_KEY&&env.MPESA_CONSUMER_SECRET&&env.MPESA_SHORTCODE&&env.MPESA_PASSKEY&&env.MPESA_CALLBACK_URL&&env.MPESA_PREMIUM_AMOUNT_KES&&env.MPESA_PRO_AMOUNT_KES),
   email:Boolean(env.RESEND_API_KEY&&env.RESEND_FROM),
-  markets:Boolean(env.COINGECKO_API_KEY)
+  markets:true
 });

@@ -2408,8 +2408,12 @@
             const lesson = level.lessons[lessonIdx];
 
             if (lesson.status === 'locked' && lesson.requiredTier) {
-                showVipLock(lesson.requiredTier === 'pro' ? 'VIP Pro Coin Academy Module' : 'VIP Premium Coin Academy Module');
-                return;
+                const accountPlan = window.vlApp?.read?.().plan || 'explorer';
+                const hasAccess = window.vlApp?.allowed?.(accountPlan, lesson.requiredTier);
+                if (!hasAccess) {
+                    showVipLock(lesson.requiredTier === 'pro' ? 'VIP Pro Coin Academy Module' : 'VIP Premium Coin Academy Module');
+                    return;
+                }
             }
             if (lesson.status === 'locked') {
                 alert('Complete the previous lesson to unlock this content!');

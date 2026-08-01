@@ -151,7 +151,7 @@ async function api(req, res, path) {
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 async function staticFile(res, pathname) { const requested = pathname === '/' ? '/velora-dashboard-upgraded.html' : pathname; const file = normalize(join(root, requested)); if (!file.startsWith(root)) return send(res, 403, { error: 'Forbidden.' }); try { await access(file); const content = await readFile(file); res.writeHead(200, { ...securityHeaders,'content-type': mime[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store, max-age=0' }); res.end(content); } catch { send(res, 404, { error: 'File not found.' }); } }
 createServer(async (req, res) => { try { if (req.method === 'OPTIONS') return send(res, 204, {}); const url = new URL(req.url, `http://${req.headers.host}`); if (url.pathname.startsWith('/api/')) return await api(req, res, url.pathname); return await staticFile(res, url.pathname); } catch (error) { console.error(error); send(res, 500, { error: error.message || 'Unexpected server error.' }); } }).listen(port, host, () => {
-  const localUrl=`http://${host}:${port}/login.html`;
+  const localUrl=env.START_PAGE==='admin'?`http://${host}:${port}/login.html?next=admin`:`http://${host}:${port}/login.html`;
   console.log(`VE LORA is running at ${localUrl}`);
   if(env.OPEN_BROWSER==='1' && process.platform==='win32')execFile('rundll32.exe',['url.dll,FileProtocolHandler',localUrl],{windowsHide:true},error=>{if(error)console.error('Open VE LORA:',error.message)});
 });
