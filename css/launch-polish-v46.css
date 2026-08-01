@@ -8,6 +8,7 @@ button:disabled{cursor:not-allowed!important;opacity:.55!important}
 .vlw-vault-layout:has(.vlw-donate:first-child),.vlw-vault-layout{grid-template-columns:minmax(0,1fr)!important}
 .vlad-message-list article a{display:inline-flex;margin-top:8px;color:#bdaaff;font-size:10px;font-weight:800;text-decoration:none}
 .vlad-message-list article a:hover{text-decoration:underline}
+.v47-post-tools{display:flex;align-items:center;gap:9px}.v47-post-tools>button{border:1px solid rgba(255,112,137,.2);background:rgba(255,82,115,.07);color:#ef9aaa;border-radius:8px;padding:6px 9px;font-size:9px;font-weight:800;cursor:pointer}.v47-post-tools>button:hover{background:rgba(255,82,115,.14);color:#ffd7df}
 .v37-loading,.admin-loading{min-height:55vh;display:grid;place-items:center;text-align:center;color:#aeb8cb}
 .v37-loading:before,.admin-loading:before{content:"";width:34px;height:34px;border:3px solid rgba(152,126,255,.18);border-top-color:#9f83ff;border-radius:50%;animation:vl46-spin .8s linear infinite}
 @keyframes vl46-spin{to{transform:rotate(360deg)}}
