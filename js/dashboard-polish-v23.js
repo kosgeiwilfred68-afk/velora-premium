@@ -1,0 +1,27 @@
+/* VE LORA Dashboard Standard v23 */
+(()=>{
+'use strict';
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+function account(){return window.vlDashboardState||{name:'Learner',xp:0,coins:0,completed:0,total:144,streak:0}}
+function buttonize(root){root.querySelectorAll('[onclick]:not(button):not(a)').forEach(el=>{el.setAttribute('role','button');if(!el.hasAttribute('tabindex'))el.tabIndex=0;el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();el.click()}},{once:false})})}
+function replaceDemoPanels(root){
+ const state=account(),panels=[...root.querySelectorAll('.panel-card')];
+ const portfolio=panels.find(panel=>/portfolio overview/i.test(panel.textContent));
+ if(portfolio)portfolio.innerHTML=`<div class="panel-card-header"><div class="panel-card-title">Learning wallet</div><div class="panel-card-link">Verified progress</div></div><div class="vl23-personal-card"><div class="vl23-big">${Number(state.coins||0).toLocaleString()} Coins</div><p>Your learning rewards—not cash and not an investment balance.</p><div class="vl23-mini-grid"><div><b>${Number(state.xp||0).toLocaleString()}</b><small>Total XP</small></div><div><b>${Number(state.completed||0)}</b><small>Lessons completed</small></div></div><button class="vl23-link" onclick="navigateTo('wallet')">Open learning wallet</button></div>`;
+ const leaders=panels.find(panel=>/weekly leaderboard/i.test(panel.textContent));
+ if(leaders){const done=Number(state.completed||0),total=Number(state.total||144),remaining=Math.max(0,total-done);leaders.innerHTML=`<div class="panel-card-header"><div class="panel-card-title">Your next milestones</div><div class="panel-card-link">Personal pace</div></div><div class="vl23-personal-card"><p>Build consistency without comparing your learning journey to invented rankings.</p><div class="vl23-mini-grid"><div><b>${Math.min(3,remaining)}</b><small>Lessons to next checkpoint</small></div><div><b>${Number(state.streak||0)}</b><small>Day learning streak</small></div></div><button class="vl23-link" onclick="navigateTo('achievements')">View achievements</button></div>`}
+}
+function enhance(){
+ const root=document.getElementById('content-area'),welcome=root?.querySelector('.welcome-section');if(!root||!welcome||!root.querySelector('.stats-grid')||welcome.querySelector('.vl23-focus'))return;
+ const state=account(),name=esc(String(state.name||'Learner').split(/\s+/)[0]);
+ const heading=welcome.querySelector('.welcome-heading'),sub=welcome.querySelector('.welcome-sub');if(heading)heading.innerHTML=`Welcome back, <span>${name}</span>`;if(sub)sub.textContent='Build judgement, practise safely, and make steady progress—one clear lesson at a time.';
+ welcome.insertAdjacentHTML('beforeend',`<div class="vl23-focus"><span>${Number(state.completed||0)===0?'Your progress starts at zero':'Progress safely saved'}</span><button onclick="showLevel('crypto-basics')">Continue learning</button><button onclick="navigateTo('community')">Visit Community</button></div>`);
+ const actionCards=[...root.querySelectorAll('.action-card')],invite=actionCards.find(card=>/invite & earn/i.test(card.textContent));if(invite){invite.setAttribute('onclick',"navigateTo('community')");invite.querySelector('.action-title').textContent='Study Community';invite.querySelector('.action-desc').innerHTML='Share ideas, ask questions,<br>and learn together';invite.querySelector('.action-btn').textContent='Open Community ›'}
+ const mission=root.querySelector('.panel-card-title')?.closest('.panel-card');if(mission&&/daily mission/i.test(mission.textContent)){const timer=mission.querySelector('.panel-card-header>div:last-child');if(timer)timer.textContent='Resets daily'}
+ replaceDemoPanels(root);buttonize(root);
+ root.querySelectorAll('.progress-bar-fill,.level-progress-fill').forEach(el=>{const bar=el.parentElement;bar?.setAttribute('role','progressbar');bar?.setAttribute('aria-valuemin','0');bar?.setAttribute('aria-valuemax','100');bar?.setAttribute('aria-valuenow',String(parseInt(el.style.width)||0))});
+}
+function searchSetup(){const input=document.querySelector('.search-box input');if(!input||input.dataset.vl23)return;input.dataset.vl23='1';input.setAttribute('aria-label','Search lessons and platform sections');input.addEventListener('keydown',event=>{if(event.key!=='Enter')return;const query=input.value.trim().toLowerCase();if(!query)return;const catalog=typeof curriculum!=='undefined'?curriculum:{};const course=Object.entries(catalog).find(([,value])=>`${value.title} ${value.subtitle}`.toLowerCase().includes(query));if(course&&typeof showLevel==='function'){showLevel(course[0]);input.value='';return}const routes=[['community','community'],['wallet','wallet'],['market','market'],['achievement','achievements'],['setting','settings']];const route=routes.find(([term])=>query.includes(term));if(route&&typeof navigateTo==='function'){navigateTo(route[1]);input.value=''}})}
+function init(){if(!document.querySelector('.vl23-skip'))document.body.insertAdjacentHTML('afterbegin','<a class="vl23-skip" href="#content-area">Skip to main content</a>');searchSetup();enhance();new MutationObserver(()=>requestAnimationFrame(enhance)).observe(document.getElementById('content-area'),{childList:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

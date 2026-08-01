@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VE LORA - CryptoHub Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="css/premium-overrides.css" rel="stylesheet">
+    <link href="css/lesson-experience.css" rel="stylesheet">
+    <link href="css/lesson-deep-dive.css" rel="stylesheet">
+    <link href="css/community-world-class.css" rel="stylesheet">
+    <link href="css/community-command.css" rel="stylesheet">
+    <link href="css/settings-world-class.css" rel="stylesheet">
+    <link href="css/community-live-chat.css" rel="stylesheet">
+    <link href="css/platform-application.css" rel="stylesheet">
+    <link href="css/dashboard-premium-v2.css" rel="stylesheet">
+    <link href="css/community-hub-v3.css" rel="stylesheet">
+    <link href="css/community-luxury-v4.css" rel="stylesheet">
+    <link href="css/trading-desk-v5.css" rel="stylesheet">
+    <link href="css/market-intelligence-v6.css" rel="stylesheet">
+    <link href="css/academy-world-class-v7.css" rel="stylesheet">
+    <link href="css/academy-refined-v7-1.css" rel="stylesheet">
+    <link href="css/velora-seven-star-v8.css" rel="stylesheet">
+    <link href="css/wallet-vault-v9.css" rel="stylesheet">
+    <link href="css/readable-type-v10.css" rel="stylesheet">
+    <link href="css/academy-learning-studio-v11.css" rel="stylesheet">
+    <link href="css/academy-extended-v12.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0B0F1A;
+            --bg-secondary: #111827;
+            --bg-card: #151B2B;
+            --bg-sidebar: #0F1525;
+            --border-color: #1E293B;
+            --border-light: #2D3A4F;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --accent-purple: #7C3AED;
+            --accent-purple-light: #8B5CF6;
+            --accent-orange: #F59E0B;
+            --accent-gold: #FFD700;
+            --accent-green: #10B981;
+            --accent-red: #EF4444;
+            --accent-blue: #3B82F6;
+            --gradient-purple: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
+            --gradient-gold: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%);
+            --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.3);
+            --shadow-gold: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-purple);
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-gold);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #000;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(124, 58, 237, 0.15);
+            color: var(--accent-purple-light);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 16px 14px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .nav-section-title:hover {
+            color: var(--text-secondary);
+        }
+
+        .chevron {
+            transition: transform 0.2s;
+        }
+        .chevron.rotated {
+            transform: rotate(180deg);
+        }
+
+        .nav-children {
+            overflow: hidden;
+            max-height: 1000px;
+            transition: max-height 0.3s ease;
+        }
+
+        .nav-children.collapsed {
+            max-height: 0;
+        }
+
+        .nav-child {
+            padding: 8px 14px 8px 46px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 2px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .nav-child:hover {
+            color: var(--text-primary);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .nav-child.active {
+            color: var(--accent-purple-light);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .nav-child .status {
+            font-size: 11px;
+        }
+
+        .status-check { color: var(--accent-green); }
+        .status-lock { color: var(--text-muted); }
+        .status-progress { color: var(--accent-orange); }
+
+        .badge-free {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .badge-vip {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .badge-pro {
+            background: rgba(124, 58, 237, 0.15);
+            color: var(--accent-purple-light);
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-level {
+            font-size: 11px;
+            color: var(--accent-purple-light);
+        }
+
+        .level-badge {
+            background: var(--gradient-purple);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        /* Top Header */
+        .top-header {
+            height: 70px;
+            background: rgba(11, 15, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 16px;
+            width: 400px;
+            gap: 10px;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon.xp { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .stat-icon.coin { background: rgba(255, 215, 0, 0.15); color: var(--accent-gold); }
+        .stat-icon.streak { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .stat-icon.heart { background: rgba(236, 72, 153, 0.15); color: #EC4899; }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-purple);
+            color: var(--text-primary);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-red);
+            border-radius: 50%;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .profile-btn:hover {
+            border-color: var(--accent-purple);
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 20px;
+            max-width: 1400px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            margin-bottom: 32px;
+        }
+
+        .welcome-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .welcome-heading {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff 0%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-heading span {
+            background: var(--gradient-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-sub {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+        }
+
+        .stat-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-card-icon.purple { background: rgba(124, 58, 237, 0.15); }
+        .stat-card-icon.blue { background: rgba(59, 130, 246, 0.15); }
+        .stat-card-icon.gold { background: rgba(255, 215, 0, 0.15); }
+        .stat-card-icon.green { background: rgba(16, 185, 129, 0.15); }
+
+        .stat-card-title {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .stat-card-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card-progress {
+            margin-top: 12px;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar-fill.purple { background: var(--accent-purple); }
+        .progress-bar-fill.blue { background: var(--accent-blue); }
+        .progress-bar-fill.gold { background: var(--accent-gold); }
+        .progress-bar-fill.green { background: var(--accent-green); }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Section Title */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .section-title svg {
+            color: var(--accent-orange);
+        }
+
+        /* Level Header */
+        .level-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .level-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .level-badge-large {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .level-badge-large.free { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .level-badge-large.premium { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .level-badge-large.pro { background: rgba(124, 58, 237, 0.15); color: var(--accent-purple-light); }
+
+        .level-details h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .level-details p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .level-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .level-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .level-progress {
+            text-align: right;
+        }
+
+        .level-progress-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .level-progress-bar {
+            width: 200px;
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .level-progress-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .level-progress-percent {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Lesson Path */
+        .lesson-path-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-path-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .path-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .path-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .path-row:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .path-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+
+        .path-node:hover {
+            transform: scale(1.05);
+        }
+
+        .node-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .node-circle.completed {
+            background: var(--accent-green);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .node-circle.current {
+            background: var(--gradient-gold);
+            color: #000;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .node-circle.locked {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .node-circle.available {
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-purple);
+            color: var(--accent-purple-light);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.7); }
+        }
+
+        .node-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            max-width: 140px;
+        }
+
+        .node-rewards {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .path-line {
+            position: absolute;
+            top: 32px;
+            left: 80px;
+            right: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-green) var(--progress, 0%), var(--border-color) var(--progress, 0%));
+            z-index: 1;
+        }
+
+        .path-line.dashed {
+            background: repeating-linear-gradient(90deg, var(--border-color) 0px, var(--border-color) 8px, transparent 8px, transparent 16px);
+        }
+
+        .reward-chest {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Chapter List */
+        .chapter-list {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .chapter-list-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chapter-item {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chapter-item:last-child {
+            border-bottom: none;
+        }
+
+        .chapter-item:hover {
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .chapter-item.active {
+            background: rgba(124, 58, 237, 0.1);
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .chapter-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .chapter-number.completed {
+            background: var(--accent-green);
+            color: #fff;
+        }
+
+        .chapter-number.current {
+            background: var(--accent-orange);
+            color: #000;
+        }
+
+        .chapter-number.locked {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .chapter-info {
+            flex: 1;
+        }
+
+        .chapter-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chapter-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .chapter-status {
+            font-size: 18px;
+        }
+
+        .chapter-xp {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Quick Actions Grid */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .action-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-card:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 16px;
+        }
+
+        .action-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .action-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .action-btn.primary {
+            background: var(--gradient-purple);
+            color: #fff;
+        }
+
+        .action-btn.secondary {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--accent-purple-light);
+            border: 1px solid var(--accent-purple);
+        }
+
+        /* Lesson Content */
+        .lesson-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 900px;
+        }
+
+        .lesson-content h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 32px 0 16px;
+            color: var(--accent-purple-light);
+        }
+
+        .lesson-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+
+        .lesson-content ul {
+            color: var(--text-secondary);
+            line-height: 2;
+            margin-bottom: 24px;
+            padding-left: 24px;
+        }
+
+        .lesson-content li {
+            font-size: 15px;
+        }
+
+        .lesson-meta { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:28px; font-size:13px; color:var(--text-muted); }
+        .lesson-pill { padding:7px 10px; border-radius:999px; background:var(--bg-secondary); border:1px solid var(--border-color); }
+        .lesson-callout { padding:18px 20px; border-radius:12px; border-left:3px solid var(--accent-gold); background:rgba(245, 158, 11, .08); margin:24px 0; color:var(--text-secondary); line-height:1.7; }
+        .lesson-framework { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:22px 0; }
+        .framework-card, .question-card, .simulation-card { background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:12px; padding:18px; }
+        .framework-card strong { display:block; color:var(--accent-purple-light); margin-bottom:7px; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+        .question-card { margin:14px 0; }
+        .question-card p { color:var(--text-primary); margin-bottom:12px; font-weight:600; }
+        .answer-option { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:7px 0; border:1px solid var(--border-color); border-radius:9px; color:var(--text-secondary); cursor:pointer; transition:.2s; }
+        .answer-option:hover { border-color:var(--accent-purple); background:rgba(124,58,237,.08); }
+        .check-result { margin-top:16px; padding:14px 16px; border-radius:10px; display:none; line-height:1.55; }
+        .check-result.success { display:block; background:rgba(34,197,94,.12); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+        .check-result.retry { display:block; background:rgba(245,158,11,.1); color:#fde68a; border:1px solid rgba(245,158,11,.35); }
+        .sim-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:20px; }
+        .sim-choice { width:100%; text-align:left; margin:8px 0; background:var(--bg-secondary); color:var(--text-secondary); border:1px solid var(--border-color); border-radius:10px; padding:13px; cursor:pointer; }
+        .sim-choice:hover { border-color:var(--accent-purple); color:var(--text-primary); }
+        .sim-choice.correct { border-color:var(--accent-green); background:rgba(34,197,94,.12); color:#bbf7d0; }
+        .sim-choice.incorrect { border-color:#ef4444; background:rgba(239,68,68,.1); color:#fecaca; }
+        .academy-standard { display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:14px; margin:24px 0; }
+        .academy-hero-card { position:relative; overflow:hidden; padding:24px; border-radius:16px; background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(14,165,233,.08)); border:1px solid rgba(167,139,250,.35); }
+        .academy-hero-card::after { content:'VELORA'; position:absolute; right:-10px; bottom:-15px; font-size:48px; font-weight:900; letter-spacing:6px; color:rgba(255,255,255,.035); }
+        .academy-hero-card h3 { font-size:20px; margin:7px 0 10px; position:relative; z-index:1; }
+        .academy-hero-card p { color:var(--text-secondary); line-height:1.6; position:relative; z-index:1; }
+        .standard-card { padding:18px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; }
+        .standard-card .icon { font-size:22px; margin-bottom:10px; }
+        .standard-card strong { display:block; margin-bottom:7px; font-size:13px; }
+        .standard-card span { color:var(--text-muted); font-size:12px; line-height:1.5; }
+        .curriculum-proof { display:flex; align-items:center; gap:9px; margin:24px 0 8px; padding:13px 16px; border:1px solid var(--border-color); background:var(--bg-secondary); border-radius:12px; color:var(--text-secondary); font-size:13px; }
+        .lesson-milestone { display:flex; align-items:center; gap:12px; padding:15px 17px; border-radius:12px; background:linear-gradient(90deg,rgba(124,58,237,.14),transparent); border:1px solid rgba(167,139,250,.25); margin:18px 0; }
+        .lesson-milestone b { color:var(--accent-gold); font-size:12px; letter-spacing:1px; }
+        .certificate-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        .certificate-card { position:relative; overflow:hidden; min-height:235px; padding:22px; border-radius:16px; background:linear-gradient(145deg,#17132c,#0d0b1d); border:1px solid rgba(167,139,250,.35); text-align:left; }
+        .certificate-card::before { content:''; position:absolute; inset:8px; border:1px solid rgba(245,158,11,.22); border-radius:10px; pointer-events:none; }
+        .certificate-card.locked { filter:saturate(.55); opacity:.68; }
+        .certificate-card .cert-mark { font-size:30px; color:var(--accent-gold); margin-bottom:18px; position:relative; }
+        .certificate-card .cert-tier { color:var(--accent-gold); font-size:10px; font-weight:800; letter-spacing:1.4px; position:relative; }
+        .certificate-card h3 { margin:7px 0; font-size:18px; position:relative; }
+        .certificate-card p { margin:0 0 15px; color:var(--text-muted); font-size:12px; line-height:1.55; position:relative; }
+        .certificate-card button { position:relative; margin-top:4px; padding:9px 12px; font-size:11px; }
+        .certificate-preview { max-width:900px; margin:0 auto; padding:56px; text-align:center; background:linear-gradient(135deg,#15112b,#080713); border:12px double rgba(245,158,11,.75); box-shadow:0 0 50px rgba(124,58,237,.22); }
+        .certificate-preview .seal { width:76px; height:76px; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fef3c7,#d97706); color:#26170a; font-size:32px; border:4px solid #fcd34d; }
+        /* VE LORA signature finish */
+        body { background:radial-gradient(900px 600px at 70% -15%,rgba(124,58,237,.20),transparent 58%), radial-gradient(650px 460px at 15% 100%,rgba(14,165,233,.10),transparent 60%), var(--bg-primary); }
+        .sidebar { background:linear-gradient(180deg,rgba(15,21,37,.98),rgba(9,13,26,.98)); box-shadow:16px 0 45px rgba(0,0,0,.15); }
+        .sidebar-header { background:linear-gradient(90deg,rgba(124,58,237,.10),transparent); }
+        .logo-icon { box-shadow:0 0 22px rgba(245,158,11,.32), inset 0 1px 1px rgba(255,255,255,.45); }
+        .content-area { position:relative; }
+        .welcome-section { position:relative; overflow:hidden; padding:31px 34px; border:1px solid rgba(167,139,250,.20); border-radius:20px; background:linear-gradient(115deg,rgba(28,21,57,.86),rgba(16,24,42,.78)); box-shadow:0 20px 50px rgba(0,0,0,.15); }
+        .welcome-section::after { content:'VE LORA'; position:absolute; right:20px; bottom:-22px; font-size:72px; font-weight:800; letter-spacing:7px; color:rgba(255,255,255,.025); pointer-events:none; }
+        .welcome-title { color:var(--accent-gold) !important; font-size:11px !important; font-weight:800 !important; letter-spacing:1.3px; text-transform:uppercase; }
+        .welcome-heading { position:relative; z-index:1; text-shadow:0 4px 22px rgba(124,58,237,.22); }
+        .stat-card { background:linear-gradient(145deg,rgba(26,33,54,.94),rgba(16,22,38,.94)) !important; border-color:rgba(148,163,184,.13) !important; box-shadow:0 12px 28px rgba(0,0,0,.12); }
+        .stat-card:hover { border-color:rgba(167,139,250,.55) !important; box-shadow:0 16px 35px rgba(124,58,237,.16); }
+        .level-header { background:linear-gradient(125deg,rgba(28,22,58,.92),rgba(17,24,39,.94)) !important; border-color:rgba(167,139,250,.25) !important; box-shadow:0 16px 35px rgba(0,0,0,.14); }
+        .level-badge-large { box-shadow:0 0 0 6px rgba(255,255,255,.025), 0 0 30px rgba(124,58,237,.30); }
+        .level-progress-bar, .progress-bar-bg { box-shadow:inset 0 1px 3px rgba(0,0,0,.35); }
+        .level-progress-fill, .progress-bar-fill { box-shadow:0 0 12px currentColor; }
+        .lesson-path-container, .chapter-list { background:rgba(13,18,31,.68) !important; border-color:rgba(148,163,184,.14) !important; }
+        .chapter-list-header { color:var(--text-primary) !important; letter-spacing:.25px; }
+        .chapter-item { transition:transform .2s ease, background .2s ease, border-color .2s ease; border-radius:12px; margin:5px 0; border:1px solid transparent; }
+        .chapter-item:hover { transform:translateX(4px); border-color:rgba(167,139,250,.22); background:linear-gradient(90deg,rgba(124,58,237,.10),transparent) !important; }
+        .chapter-item.active { border-color:rgba(245,158,11,.35); background:linear-gradient(90deg,rgba(245,158,11,.12),transparent) !important; }
+        .lesson-content { background:linear-gradient(145deg,rgba(25,31,51,.97),rgba(14,19,33,.98)); border-color:rgba(167,139,250,.24); box-shadow:0 20px 55px rgba(0,0,0,.18); }
+        .nav-btn.next { box-shadow:0 8px 20px rgba(79,70,229,.24); }
+        .nav-btn.next:hover { box-shadow:0 12px 28px rgba(124,58,237,.4); }
+        .academy-hero-card, .certificate-card { box-shadow:0 16px 38px rgba(0,0,0,.17); }
+        .certificate-card:hover { transform:translateY(-4px); border-color:rgba(245,158,11,.58); transition:.22s ease; }
+        .member-value { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px 22px; margin:16px 0 26px; border-radius:15px; background:linear-gradient(105deg,rgba(124,58,237,.18),rgba(245,158,11,.07)); border:1px solid rgba(167,139,250,.26); }
+        .member-value h3 { margin:5px 0 6px; font-size:17px; }
+        .member-value p { color:var(--text-secondary); font-size:13px; line-height:1.55; max-width:700px; }
+        .value-tags { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+        .value-tag { padding:7px 9px; border-radius:999px; background:rgba(8,12,24,.48); border:1px solid rgba(255,255,255,.12); color:#e9ddff; font-size:11px; white-space:nowrap; }
+        .market-grid { display:grid; grid-template-columns:1.35fr .85fr; gap:18px; }
+        .market-card { background:linear-gradient(145deg,rgba(24,30,49,.93),rgba(14,19,32,.94)); border:1px solid rgba(148,163,184,.16); border-radius:16px; padding:22px; box-shadow:0 14px 32px rgba(0,0,0,.12); }
+        .market-card h2 { font-size:17px; margin-bottom:8px; }
+        .market-card p { color:var(--text-secondary); font-size:13px; line-height:1.6; }
+        .market-ticker { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 20px; }
+        .ticker-item { padding:12px; border-radius:11px; background:rgba(9,14,27,.52); border:1px solid rgba(255,255,255,.07); }
+        .ticker-item b { display:block; font-size:13px; margin-bottom:5px; }.ticker-item span { color:var(--text-muted); font-size:11px; }.ticker-item em { display:block; margin-top:6px; color:var(--accent-green); font-size:11px; font-style:normal; }
+        .market-lesson { display:flex; gap:12px; padding:13px 0; border-bottom:1px solid var(--border-color); }.market-lesson:last-child { border-bottom:0; }.market-lesson .number { width:25px;height:25px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:8px;background:rgba(124,58,237,.18);color:var(--accent-purple-light);font-size:11px;font-weight:800; }
+        .news-item { display:block; padding:14px 0; border-bottom:1px solid var(--border-color); color:inherit; text-decoration:none; }.news-item:last-child { border-bottom:0; }.news-item:hover h3 { color:var(--accent-purple-light); }.news-item h3 { font-size:13px; line-height:1.45; margin:5px 0; transition:.2s; }.news-meta { color:var(--text-muted); font-size:11px; }.risk-chip { display:inline-block;padding:5px 8px;border-radius:999px;background:rgba(245,158,11,.11);border:1px solid rgba(245,158,11,.22);color:#fcd34d;font-size:10px;font-weight:700; }
+        .community-grid { display:grid; grid-template-columns:230px minmax(0,1fr) 260px; gap:18px; }.community-panel { background:linear-gradient(145deg,rgba(24,30,49,.93),rgba(14,19,32,.94));border:1px solid rgba(148,163,184,.16);border-radius:16px;overflow:hidden; }.community-panel-head { padding:17px;border-bottom:1px solid var(--border-color); }.channel { padding:10px 14px;margin:4px 8px;border-radius:9px;color:var(--text-secondary);font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px; }.channel:hover,.channel.active { background:rgba(124,58,237,.14);color:var(--text-primary); }.chat-feed { height:410px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:15px; }.chat-msg { display:flex;gap:10px;align-items:flex-start; }.chat-avatar { width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--gradient-purple);font-weight:800;font-size:11px;flex:0 0 auto; }.chat-name { font-size:12px;font-weight:700; }.chat-time { font-size:10px;color:var(--text-muted);margin-left:7px; }.chat-bubble { margin-top:4px;padding:10px 12px;background:rgba(8,12,24,.44);border:1px solid rgba(255,255,255,.06);border-radius:4px 11px 11px 11px;color:var(--text-secondary);font-size:13px;line-height:1.5; }.chat-compose { display:flex;gap:9px;padding:14px;border-top:1px solid var(--border-color); }.chat-compose input { min-width:0;flex:1;border:1px solid var(--border-color);background:rgba(8,12,24,.6);border-radius:9px;color:var(--text-primary);padding:10px 12px;font:inherit;font-size:13px; }.chat-compose input:focus { outline:0;border-color:var(--accent-purple-light); }.fame-row { display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-color); }.fame-row:last-child { border-bottom:0; }.fame-rank { width:23px;text-align:center;color:var(--accent-gold);font-weight:800;font-size:12px; }.fame-name { flex:1;font-size:12px;font-weight:700; }.fame-score { color:var(--accent-green);font-size:11px;font-weight:700; }.fame-tab { cursor:pointer;border:0;background:transparent;color:var(--text-muted);font-size:10px;font-weight:800;letter-spacing:.4px;padding:7px 5px;border-bottom:2px solid transparent; }.fame-tab.active { color:var(--accent-gold);border-bottom-color:var(--accent-gold); }
+        @media (max-width:900px) { .certificate-grid { grid-template-columns:1fr 1fr; } }
+        @media (max-width:560px) { .certificate-grid { grid-template-columns:1fr; } .certificate-preview { padding:30px 18px; } }
+        @media (max-width:760px) { .member-value { align-items:flex-start; flex-direction:column; } .value-tags { justify-content:flex-start; } }
+        @media (max-width:900px) { .market-grid { grid-template-columns:1fr; } }.market-ticker { grid-template-columns:repeat(2,1fr); }
+        @media (max-width:1050px) { .community-grid { grid-template-columns:200px 1fr; }.community-grid > :last-child { grid-column:span 2; } } @media (max-width:680px) { .community-grid { grid-template-columns:1fr; }.community-grid > :last-child { grid-column:auto; }.chat-feed { height:350px; } }
+        @media (max-width:700px) { .lesson-framework, .sim-grid { grid-template-columns:1fr; } .lesson-content { padding:24px; } }
+        @media (max-width:900px) { .academy-standard { grid-template-columns:1fr 1fr; } .academy-hero-card { grid-column:span 2; } }
+        @media (max-width:560px) { .academy-standard { grid-template-columns:1fr; } .academy-hero-card { grid-column:span 1; } }
+
+        .lesson-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .nav-btn.prev {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-btn.next {
+            background: var(--gradient-purple);
+            color: #fff;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Right Panel (for dashboard) */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 16px;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .panel-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .panel-card-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-card-link {
+            font-size: 12px;
+            color: var(--accent-purple-light);
+            cursor: pointer;
+        }
+
+        .mission-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(124, 58, 237, 0.05);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .mission-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .mission-info {
+            flex: 1;
+        }
+
+        .mission-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .mission-progress {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .mission-btn {
+            padding: 8px 16px;
+            background: var(--gradient-purple);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+        }
+
+        .portfolio-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .portfolio-change {
+            font-size: 13px;
+            color: var(--accent-green);
+            margin-bottom: 16px;
+        }
+
+        .portfolio-chart {
+            height: 60px;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portfolio-assets {
+            margin-top: 16px;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .asset-item:last-child {
+            border-bottom: none;
+        }
+
+        .asset-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .asset-change {
+            font-size: 12px;
+        }
+
+        .asset-change.up { color: var(--accent-green); }
+        .asset-change.down { color: var(--accent-red); }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leaderboard-rank {
+            width: 28px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .leaderboard-rank.gold { color: var(--accent-gold); }
+        .leaderboard-rank.silver { color: #C0C0C0; }
+        .leaderboard-rank.bronze { color: #CD7F32; }
+
+        .leaderboard-name {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .leaderboard-xp {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Locked Overlay */
+        .locked-overlay {
+            position: relative;
+            opacity: 0.7;
+        }
+
+        .locked-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            padding: 12px 24px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid, .actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 1400px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .mobile-toggle {
+                display: flex;
+            }
+            .stats-grid, .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-box {
+                display: none;
+            }
+            .top-header {
+                padding: 0 16px 0 60px;
+            }
+            .content-area {
+                padding: 20px;
+            }
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+    <div class="mobile-toggle" onclick="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+    </div>
+
+    <div class="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">V</div>
+                <div>
+                    <div class="logo-text">VE LORA</div>
+                    <div class="logo-sub">CryptoHub Academy</div>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Dashboard
+                    </div>
+                    <div class="nav-item" data-view="command" onclick="navigateTo('command')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        Command Center
+                        <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">Your Learning Hub</span>
+                    </div>
+                    <div class="nav-item" data-view="market" onclick="navigateTo('market')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Market Overview
+                    </div>
+                    <div class="nav-item" data-view="simulator" onclick="showVipLock('Trading Simulator')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                        Trading Simulator
+                        <span class="badge-vip" style="margin-left:auto">VIP</span>
+                    </div>
+                    <div class="nav-item" data-view="community" onclick="navigateTo('community')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        Community
+                    </div>
+                    <div class="nav-item" data-view="achievements" onclick="navigateTo('achievements')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        Achievements
+                    </div>
+                    <div class="nav-item" data-view="wallet" onclick="navigateTo('wallet')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 01-2-2 2 2 0 012-2h14v5"/><path d="M21 12v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5h18z"/></svg>
+                        Wallet
+                    </div>
+                    <div class="nav-item" data-view="settings" onclick="navigateTo('settings')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                        Settings
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title" onclick="toggleSection(this)">
+                        <span>VE LORA Academy</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                    <div class="nav-children">
+                        <div class="nav-section-title" style="padding: 8px 14px;" onclick="toggleSection(this)">
+                            <span style="color: var(--accent-green);">FREE EXPLORER</span>
+                            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="nav-children">
+                            <div class="nav-child active" data-level="crypto-basics" onclick="showLevel('crypto-basics')">
+                                <span>1. Crypto Basics</span>
+                                <span class="status status-check">&#10003;</span>
+                            </div>
+                            <div class="nav-child" data-level="blockchain" onclick="showLevel('blockchain')">
+                                <span>2. Blockchain Fundamentals</span>
+                                <span class="status status-progress">&#9654;</span>
+                            </div>
+                            <div class="nav-child" data-level="wallet-security" onclick="showLevel('wallet-security')">
+                                <span>3. Wallet Security</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="market-vocab" onclick="showLevel('market-vocab')">
+                                <span>4. Market Vocabulary</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                        </div>
+
+                        <div class="nav-section-title" style="padding: 8px 14px;" onclick="toggleSection(this)">
+                            <span style="color: var(--accent-orange);">VIP PREMIUM</span>
+                            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="nav-children collapsed">
+                            <div class="nav-child" data-level="technical-analysis" onclick="showLevel('technical-analysis')">
+                                <span>1. Technical Analysis</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="candlestick" onclick="showLevel('candlestick')">
+                                <span>2. Candlestick Mastery</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="risk-management" onclick="showLevel('risk-management')">
+                                <span>3. Risk Management</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="trading-psychology" onclick="showLevel('trading-psychology')">
+                                <span>4. Decision Psychology</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                        </div>
+
+                        <div class="nav-section-title" style="padding: 8px 14px;" onclick="toggleSection(this)">
+                            <span style="color: var(--accent-purple-light);">VIP PRO</span>
+                            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="nav-children collapsed">
+                            <div class="nav-child" data-level="institutional" onclick="showLevel('institutional')">
+                                <span>1. Institutional Market Mechanics</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="smart-money" onclick="showLevel('smart-money')">
+                                <span>2. Liquidity & Market Structure</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="ai-trading" onclick="showLevel('ai-trading')">
+                                <span>3. AI Research & Decision Systems</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                            <div class="nav-child" data-level="mastery-lab" onclick="showLevel('mastery-lab')">
+                                <span>4. VE LORA Mastery Lab</span>
+                                <span class="status status-lock">&#128274;</span>
+                            </div>
+                        </div>
+
+                        <div class="nav-section-title" style="padding: 8px 14px;" onclick="toggleSection(this)">
+                            <span style="color: var(--accent-gold);">VE LORA COINS ACADEMY</span>
+                            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="nav-children collapsed">
+                            <div class="nav-child" onclick="showLevel('bitcoin-academy')">
+                                <span>Bitcoin Academy</span>
+                                <span class="status" style="color: var(--accent-orange)">25%</span>
+                            </div>
+                            <div class="nav-child" onclick="showLevel('ethereum-academy')">
+                                <span>Ethereum Academy</span>
+                                <span class="status">0%</span>
+                            </div>
+                            <div class="nav-child" onclick="showLevel('solana-academy')">
+                                <span>Solana Academy</span>
+                                <span class="status">0%</span>
+                            </div>
+                            <div class="nav-child" onclick="showLevel('bnb-academy')">
+                                <span>BNB Academy</span>
+                                <span class="status">0%</span>
+                            </div>
+                            <div class="nav-child" onclick="showLevel('meme-academy')">
+                                <span>Meme Coins</span>
+                                <span class="status">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">L</div>
+                    <div class="user-info">
+                        <div class="user-name">Learner</div>
+                        <div class="user-level">Explorer</div>
+                    </div>
+                    <div class="level-badge">Lv. 1</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <input type="text" placeholder="Search lessons, topics, coins...">
+                </div>
+
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon xp">&#128293;</div>
+                        <span>0 XP</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon coin">&#129689;</div>
+                        <span>0 Ve Lora Coins</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon streak">&#128293;</div>
+                        <span>0 Day Streak</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <div class="icon-btn">
+                        <span style="font-size:18px">&#128276;</span>
+                        <div class="notification-dot"></div>
+                    </div>
+                    <div class="profile-btn">
+                        <div class="profile-avatar">L</div>
+                        <div>
+                            <div class="profile-display-name" style="font-size:13px;font-weight:600">Learner</div>
+                            <div style="font-size:11px;color:var(--text-muted)">Explorer</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area" id="content-area">
+                <!-- Content injected by JS -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+
+        // Curriculum Data
+        const curriculum = {
+            'crypto-basics': {
+                title: 'Crypto Basics',
+                subtitle: 'Understand digital assets from first principles before making financial decisions.',
+                level: 'FREE EXPLORER',
+                levelType: 'free',
+                chapters: 12,
+                difficulty: 'Beginner Friendly',
+                xp: 600,
+                coins: 150,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Evolution of Money', xp: 100, coins: 30, status: 'available', content: 'Money has taken many forms, from commodity systems to state-issued currency and digital records. Studying that evolution helps learners compare what different monetary systems make possible and what trade-offs they introduce.' },
+                    { id: 2, title: 'What Is Money?', xp: 100, coins: 30, status: 'locked', content: 'Money commonly functions as a medium of exchange, unit of account, and store of value. How well it performs those functions depends on context, institutions, acceptance, stability, and design.' },
+                    { id: 3, title: 'Properties & Trade-offs of Money', xp: 100, coins: 30, status: 'locked', content: 'Durability, portability, divisibility, recognisability, supply, and acceptance involve trade-offs. No form of money automatically excels in every situation.' },
+                    { id: 4, title: 'Bitcoin: Origins & Design Goals', xp: 100, coins: 30, status: 'locked', content: 'Bitcoin was introduced through a 2008 white paper under the name Satoshi Nakamoto. Its design combines peer-to-peer transfer, proof of work, and a public transaction history without requiring one central operator.' },
+                    { id: 5, title: 'What is Cryptocurrency', xp: 100, coins: 30, status: 'locked', content: 'Cryptocurrency is a digital or virtual currency that uses cryptography for security. It operates on decentralized networks based on blockchain technology.' },
+                    { id: 6, title: 'The Crypto Ecosystem', xp: 100, coins: 30, status: 'locked', content: 'The crypto ecosystem includes exchanges, wallets, DeFi protocols, NFT marketplaces, and more. Understanding this landscape is crucial for navigating the space effectively.' },
+                    { id: 7, title: 'Crypto Wallets', xp: 50, coins: 15, status: 'locked', content: 'Wallets are tools that allow you to interact with blockchain networks. They store your private keys and enable you to send, receive, and manage your cryptocurrencies.' },
+                    { id: 8, title: 'Crypto Exchanges', xp: 50, coins: 15, status: 'locked', content: 'Exchanges are platforms where you can buy, sell, and trade cryptocurrencies. They come in centralized (CEX) and decentralized (DEX) varieties.' },
+                    { id: 9, title: 'Before Buying Your First Crypto', xp: 50, coins: 15, status: 'locked', content: 'Before investing, research thoroughly, understand the risks, start small, and never invest more than you can afford to lose. Due diligence is essential.' },
+                    { id: 10, title: 'Real World Uses of Crypto', xp: 50, coins: 15, status: 'locked', content: 'Cryptocurrencies enable cross-border payments, remittances, DeFi lending, smart contracts, supply chain tracking, and digital identity verification.' },
+                    { id: 11, title: 'Staying Safe in Crypto', xp: 50, coins: 15, status: 'locked', content: 'Security best practices include using hardware wallets, enabling 2FA, verifying URLs, avoiding phishing, and keeping seed phrases offline and secure.' },
+                    { id: 12, title: 'Crypto Foundations Capstone', xp: 100, coins: 30, status: 'locked', content: 'Connect money, networks, custody, exchanges, use cases, and risk in a final evidence-led decision scenario.' }
+                ]
+            },
+            'blockchain': {
+                title: 'Blockchain Fundamentals',
+                subtitle: 'Understand how blockchain works, how transactions are verified, and why it is the foundation of crypto.',
+                level: 'FREE EXPLORER',
+                levelType: 'free',
+                chapters: 12,
+                difficulty: 'Beginner',
+                duration: '3-4 hours',
+                xp: 600,
+                coins: 150,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'What is Blockchain?', xp: 50, coins: 10, status: 'available', content: 'A blockchain is a distributed ledger technology that records transactions across many computers. This ensures that the record cannot be altered retroactively.' },
+                    { id: 2, title: 'How Blocks are Created', xp: 50, coins: 10, status: 'locked', content: 'Blocks are created by collecting and validating transactions. Each block contains a hash of the previous block, creating an immutable chain.' },
+                    { id: 3, title: 'How Transactions Work', xp: 50, coins: 10, status: 'locked', content: 'When you send cryptocurrency, your transaction is broadcast to the network, verified by nodes, and added to a block through consensus.' },
+                    { id: 4, title: 'Consensus Mechanisms (PoW vs PoS)', xp: 50, coins: 10, status: 'locked', content: 'Proof of Work (PoW) requires miners to solve complex puzzles. Proof of Stake (PoS) validators are chosen based on the amount they stake.' },
+                    { id: 5, title: 'Bitcoin Mining', xp: 60, coins: 15, status: 'locked', content: 'Mining is the process of validating transactions and adding them to the blockchain. Miners compete to solve cryptographic puzzles and earn block rewards.' },
+                    { id: 6, title: 'Validators & Staking', xp: 60, coins: 15, status: 'locked', content: 'In PoS systems, validators lock up (stake) their tokens to secure the network. They earn rewards for honest validation and face penalties for malicious behavior.' },
+                    { id: 7, title: 'Smart Contracts', xp: 60, coins: 15, status: 'locked', content: 'Smart contracts are self-executing agreements with terms written directly into code. They automatically enforce and execute when conditions are met.' },
+                    { id: 8, title: 'Tokens vs Coins', xp: 60, coins: 15, status: 'locked', content: 'Coins operate on their own blockchain (Bitcoin, Ethereum). Tokens are built on existing blockchains using smart contracts (ERC-20 tokens).' },
+                    { id: 9, title: 'Public vs Private Blockchains', xp: 40, coins: 15, status: 'locked', content: 'Public blockchains are open and decentralized. Private blockchains are permissioned and often used by enterprises for internal processes.' },
+                    { id: 10, title: 'Real-World Blockchain Applications', xp: 60, coins: 15, status: 'locked', content: 'Beyond finance, blockchain is used in supply chain, healthcare, voting systems, identity management, and intellectual property protection.' },
+                    { id: 11, title: 'The Future of Blockchain', xp: 60, coins: 15, status: 'locked', content: 'Emerging trends include Layer 2 scaling solutions, interoperability protocols, enterprise adoption, and integration with IoT and AI.' },
+                    { id: 12, title: 'Blockchain Verification Lab', xp: 100, coins: 30, status: 'locked', content: 'Trace a transaction, compare consensus trade-offs, and defend what a blockchain can and cannot verify.' }
+                ]
+            },
+            'wallet-security': {
+                title: 'Wallet Security',
+                subtitle: 'Design a personal custody and recovery system that reduces avoidable risk.',
+                level: 'FREE EXPLORER',
+                levelType: 'free',
+                chapters: 12,
+                difficulty: 'Beginner',
+                xp: 500,
+                coins: 120,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Why Wallet Security Matters', xp: 40, coins: 10, status: 'locked' },
+                    { id: 2, title: 'Hot Wallets vs Cold Wallets', xp: 40, coins: 10, status: 'locked' },
+                    { id: 3, title: 'Understanding Seed Phrases', xp: 50, coins: 15, status: 'locked' },
+                    { id: 4, title: 'Private Keys vs Public Keys', xp: 40, coins: 10, status: 'locked' },
+                    { id: 5, title: 'Two-Factor Authentication (2FA)', xp: 40, coins: 10, status: 'locked' },
+                    { id: 6, title: 'Crypto Scams & Phishing', xp: 50, coins: 15, status: 'locked' },
+                    { id: 7, title: 'Fake Exchanges & Fake Tokens', xp: 50, coins: 15, status: 'locked' },
+                    { id: 8, title: 'Safe Password Management', xp: 40, coins: 10, status: 'locked' },
+                    { id: 9, title: 'Protecting Your Devices', xp: 40, coins: 10, status: 'locked' },
+                    { id: 10, title: 'Recovery Planning Before Loss', xp: 50, coins: 15, status: 'locked' },
+                    { id: 11, title: 'Building a Personal Security Checklist', xp: 40, coins: 10, status: 'locked' },
+                    { id: 12, title: 'Wallet Security Incident Drill', xp: 100, coins: 30, status: 'locked' }
+                ]
+            },
+            'market-vocab': {
+                title: 'Market Vocabulary',
+                subtitle: 'Read market language accurately without mistaking terminology for a trading signal.',
+                level: 'FREE EXPLORER',
+                levelType: 'free',
+                chapters: 12,
+                difficulty: 'Beginner',
+                xp: 400,
+                coins: 100,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Bull vs Bear Markets', xp: 30, coins: 10, status: 'locked' },
+                    { id: 2, title: 'Market Capitalization', xp: 30, coins: 10, status: 'locked' },
+                    { id: 3, title: 'Volume', xp: 30, coins: 10, status: 'locked' },
+                    { id: 4, title: 'Liquidity', xp: 30, coins: 10, status: 'locked' },
+                    { id: 5, title: 'Volatility', xp: 30, coins: 10, status: 'locked' },
+                    { id: 6, title: 'Bid, Ask & Spread', xp: 40, coins: 10, status: 'locked' },
+                    { id: 7, title: 'Support & Resistance', xp: 40, coins: 10, status: 'locked' },
+                    { id: 8, title: 'Long vs Short', xp: 30, coins: 10, status: 'locked' },
+                    { id: 9, title: 'Leverage & Margin', xp: 40, coins: 15, status: 'locked' },
+                    { id: 10, title: 'Order Types (Market, Limit, Stop)', xp: 40, coins: 15, status: 'locked' },
+                    { id: 11, title: 'Market Cycles', xp: 40, coins: 15, status: 'locked' },
+                    { id: 12, title: 'Market Language Decision Lab', xp: 100, coins: 30, status: 'locked' }
+                ]
+            },
+            'technical-analysis': {
+                title: 'Technical Analysis',
+                subtitle: 'Build and test chart-based hypotheses while respecting uncertainty and invalidation.',
+                level: 'VIP PREMIUM',
+                levelType: 'premium',
+                price: 49,
+                chapters: 12,
+                difficulty: 'Intermediate',
+                xp: 800,
+                coins: 200,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Introduction to Charts', xp: 60, coins: 15, status: 'locked' },
+                    { id: 2, title: 'Timeframes', xp: 60, coins: 15, status: 'locked' },
+                    { id: 3, title: 'Trend Identification', xp: 70, coins: 20, status: 'locked' },
+                    { id: 4, title: 'Support & Resistance', xp: 70, coins: 20, status: 'locked' },
+                    { id: 5, title: 'Trendlines', xp: 60, coins: 15, status: 'locked' },
+                    { id: 6, title: 'Moving Averages', xp: 70, coins: 20, status: 'locked' },
+                    { id: 7, title: 'RSI Context & Divergence', xp: 70, coins: 20, status: 'locked' },
+                    { id: 8, title: 'Momentum Context with MACD', xp: 70, coins: 20, status: 'locked' },
+                    { id: 9, title: 'Fibonacci Retracement', xp: 80, coins: 25, status: 'locked' },
+                    { id: 10, title: 'Pattern Failure & Confirmation', xp: 80, coins: 25, status: 'locked' },
+                    { id: 11, title: 'Evidence-Led Chart Playbook', xp: 100, coins: 30, status: 'locked' },
+                    { id: 12, title: 'Technical Analysis Case Defense', xp: 150, coins: 50, status: 'locked' }
+                ]
+            },
+            'candlestick': {
+                title: 'Candlestick Mastery',
+                subtitle: 'Interpret candlesticks in context without treating patterns as predictions.',
+                level: 'VIP PREMIUM',
+                levelType: 'premium',
+                price: 49,
+                chapters: 12,
+                difficulty: 'Intermediate',
+                xp: 700,
+                coins: 180,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Anatomy of a Candlestick', xp: 50, coins: 15, status: 'locked' },
+                    { id: 2, title: 'Bullish Candle Context', xp: 50, coins: 15, status: 'locked' },
+                    { id: 3, title: 'Bearish Candle Context', xp: 50, coins: 15, status: 'locked' },
+                    { id: 4, title: 'Doji', xp: 60, coins: 15, status: 'locked' },
+                    { id: 5, title: 'Hammer & Hanging Man', xp: 60, coins: 20, status: 'locked' },
+                    { id: 6, title: 'Engulfing Patterns', xp: 60, coins: 20, status: 'locked' },
+                    { id: 7, title: 'Morning & Evening Star', xp: 70, coins: 20, status: 'locked' },
+                    { id: 8, title: 'Shooting Star', xp: 60, coins: 15, status: 'locked' },
+                    { id: 9, title: 'Continuation Patterns', xp: 60, coins: 15, status: 'locked' },
+                    { id: 10, title: 'Combining Candles with S/R', xp: 70, coins: 20, status: 'locked' },
+                    { id: 11, title: 'Historical Chart Annotation Lab', xp: 100, coins: 30, status: 'locked' },
+                    { id: 12, title: 'Candlestick Context Capstone', xp: 100, coins: 30, status: 'locked' }
+                ]
+            },
+            'risk-management': {
+                title: 'Risk Management',
+                subtitle: 'Define downside, size exposure, and protect decision quality under uncertainty.',
+                level: 'VIP PREMIUM',
+                levelType: 'premium',
+                price: 49,
+                chapters: 12,
+                difficulty: 'Intermediate',
+                xp: 700,
+                coins: 180,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Why Risk Management Matters', xp: 50, coins: 15, status: 'locked' },
+                    { id: 2, title: 'Risk-per-Trade Frameworks', xp: 60, coins: 15, status: 'locked' },
+                    { id: 3, title: 'Position Sizing', xp: 60, coins: 20, status: 'locked' },
+                    { id: 4, title: 'Stop Placement & Invalidation', xp: 60, coins: 15, status: 'locked' },
+                    { id: 5, title: 'Exit Planning & Profit Taking', xp: 60, coins: 15, status: 'locked' },
+                    { id: 6, title: 'Risk-to-Reward Ratio', xp: 70, coins: 20, status: 'locked' },
+                    { id: 7, title: 'Managing Drawdowns', xp: 70, coins: 20, status: 'locked' },
+                    { id: 8, title: 'Diversification', xp: 50, coins: 15, status: 'locked' },
+                    { id: 9, title: 'Trading Journal', xp: 50, coins: 15, status: 'locked' },
+                    { id: 10, title: 'Portfolio Heat & Correlation Risk', xp: 60, coins: 15, status: 'locked' },
+                    { id: 11, title: 'Creating a Personal Risk Plan', xp: 70, coins: 20, status: 'locked' },
+                    { id: 12, title: 'Personal Risk Plan Defense', xp: 100, coins: 30, status: 'locked' }
+                ]
+            },
+            'trading-psychology': {
+                title: 'Decision Psychology',
+                subtitle: 'Recognise bias, regulate emotion, and follow a reviewable decision process.',
+                level: 'VIP PREMIUM',
+                levelType: 'premium',
+                price: 49,
+                chapters: 12,
+                difficulty: 'Advanced',
+                xp: 700,
+                coins: 180,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'How Bias Enters Decisions', xp: 50, coins: 15, status: 'locked' },
+                    { id: 2, title: 'Fear & Greed', xp: 60, coins: 15, status: 'locked' },
+                    { id: 3, title: 'FOMO', xp: 60, coins: 15, status: 'locked' },
+                    { id: 4, title: 'Revenge Trading', xp: 60, coins: 15, status: 'locked' },
+                    { id: 5, title: 'Waiting as a Decision Skill', xp: 50, coins: 15, status: 'locked' },
+                    { id: 6, title: 'Rules, Checklists & Discipline', xp: 60, coins: 15, status: 'locked' },
+                    { id: 7, title: 'Building Confidence', xp: 60, coins: 20, status: 'locked' },
+                    { id: 8, title: 'Handling Losses', xp: 70, coins: 20, status: 'locked' },
+                    { id: 9, title: 'Reviewable Decision Habits', xp: 60, coins: 15, status: 'locked' },
+                    { id: 10, title: 'Daily Trading Routine', xp: 50, coins: 15, status: 'locked' },
+                    { id: 11, title: 'Process Consistency Under Uncertainty', xp: 80, coins: 25, status: 'locked' },
+                    { id: 12, title: 'Decision Psychology Scenario Lab', xp: 100, coins: 30, status: 'locked' }
+                ]
+            },
+            'institutional': {
+                title: 'Institutional Market Mechanics',
+                subtitle: 'Study how large participants manage liquidity, execution, portfolios, and constraints.',
+                level: 'VIP PRO',
+                levelType: 'pro',
+                price: 99,
+                chapters: 12,
+                difficulty: 'Advanced',
+                xp: 1000,
+                coins: 300,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'How Large Participants Execute', xp: 80, coins: 25, status: 'locked' },
+                    { id: 2, title: 'Institutional Market Structure', xp: 80, coins: 25, status: 'locked' },
+                    { id: 3, title: 'Liquidity Pools', xp: 80, coins: 25, status: 'locked' },
+                    { id: 4, title: 'Order Flow', xp: 100, coins: 30, status: 'locked' },
+                    { id: 5, title: 'Market Sessions', xp: 60, coins: 20, status: 'locked' },
+                    { id: 6, title: 'Correlation Between Markets', xp: 80, coins: 25, status: 'locked' },
+                    { id: 7, title: 'Institutional Risk Management', xp: 80, coins: 25, status: 'locked' },
+                    { id: 8, title: 'Portfolio Allocation', xp: 80, coins: 25, status: 'locked' },
+                    { id: 9, title: 'Macroeconomic Events', xp: 100, coins: 30, status: 'locked' },
+                    { id: 10, title: 'Trade Execution', xp: 80, coins: 25, status: 'locked' },
+                    { id: 11, title: 'Institutional Case Studies', xp: 100, coins: 30, status: 'locked' },
+                    { id: 12, title: 'Institutional Execution Case Study', xp: 200, coins: 50, status: 'locked' }
+                ]
+            },
+            'smart-money': {
+                title: 'Liquidity & Market Structure',
+                subtitle: 'Test liquidity and structure concepts as hypotheses—not guaranteed institutional footprints.',
+                level: 'VIP PRO',
+                levelType: 'pro',
+                price: 99,
+                chapters: 12,
+                difficulty: 'Advanced',
+                xp: 1000,
+                coins: 300,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Liquidity Frameworks & Their Limits', xp: 80, coins: 25, status: 'locked' },
+                    { id: 2, title: 'Market Structure (BOS & CHoCH)', xp: 100, coins: 30, status: 'locked' },
+                    { id: 3, title: 'Liquidity', xp: 80, coins: 25, status: 'locked' },
+                    { id: 4, title: 'Liquidity Sweeps', xp: 80, coins: 25, status: 'locked' },
+                    { id: 5, title: 'Order Blocks', xp: 100, coins: 30, status: 'locked' },
+                    { id: 6, title: 'Fair Value Gaps (FVG)', xp: 80, coins: 25, status: 'locked' },
+                    { id: 7, title: 'Breaker Blocks', xp: 80, coins: 25, status: 'locked' },
+                    { id: 8, title: 'Mitigation Blocks', xp: 80, coins: 25, status: 'locked' },
+                    { id: 9, title: 'Premium & Discount Zones', xp: 80, coins: 25, status: 'locked' },
+                    { id: 10, title: 'Trade Entry Model', xp: 100, coins: 30, status: 'locked' },
+                    { id: 11, title: 'Evidence-Led Liquidity Framework', xp: 150, coins: 40, status: 'locked' },
+                    { id: 12, title: 'Liquidity Thesis Defense', xp: 200, coins: 50, status: 'locked' }
+                ]
+            },
+            'ai-trading': {
+                title: 'AI Research & Decision Systems',
+                subtitle: 'Use AI responsibly for research and review without outsourcing judgement.',
+                level: 'VIP PRO',
+                levelType: 'pro',
+                price: 99,
+                chapters: 12,
+                difficulty: 'Advanced',
+                xp: 900,
+                coins: 250,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Introduction to AI in Trading', xp: 60, coins: 20, status: 'locked' },
+                    { id: 2, title: 'Using AI Responsibly', xp: 60, coins: 20, status: 'locked' },
+                    { id: 3, title: 'Writing Effective AI Prompts', xp: 70, coins: 20, status: 'locked' },
+                    { id: 4, title: 'Market Analysis with AI', xp: 80, coins: 25, status: 'locked' },
+                    { id: 5, title: 'AI Trading Journal', xp: 60, coins: 20, status: 'locked' },
+                    { id: 6, title: 'Building Trading Plans with AI', xp: 80, coins: 25, status: 'locked' },
+                    { id: 7, title: 'AI for Risk Management', xp: 80, coins: 25, status: 'locked' },
+                    { id: 8, title: 'AI for Technical Analysis', xp: 80, coins: 25, status: 'locked' },
+                    { id: 9, title: 'AI for Market Research', xp: 60, coins: 20, status: 'locked' },
+                    { id: 10, title: 'AI Workflow Automation', xp: 80, coins: 25, status: 'locked' },
+                    { id: 11, title: 'AI Limits, Model Risk & Future Change', xp: 100, coins: 30, status: 'locked' },
+                    { id: 12, title: 'AI-Assisted Research Audit', xp: 150, coins: 40, status: 'locked' }
+                ]
+            },
+            'mastery-lab': {
+                title: 'VE LORA Mastery Lab',
+                subtitle: 'Build, stress-test, and defend a complete evidence-led crypto decision process.',
+                level: 'VIP PRO',
+                levelType: 'pro',
+                price: 99,
+                chapters: 12,
+                difficulty: 'Expert',
+                xp: 1200,
+                coins: 400,
+                progress: 0,
+                lessons: [
+                    { id: 1, title: 'Decision Architecture', xp: 60, coins: 20, status: 'locked' },
+                    { id: 2, title: 'Building a Defensible Research Thesis', xp: 60, coins: 20, status: 'locked' },
+                    { id: 3, title: 'Evidence Quality & Source Verification', xp: 80, coins: 25, status: 'locked' },
+                    { id: 4, title: 'Portfolio Construction Without Hype', xp: 80, coins: 25, status: 'locked' },
+                    { id: 5, title: 'Correlation, Concentration & Hidden Risk', xp: 80, coins: 25, status: 'locked' },
+                    { id: 6, title: 'Position Sizing & Risk Budgets', xp: 80, coins: 25, status: 'locked' },
+                    { id: 7, title: 'Scenario Planning & Stress Testing', xp: 80, coins: 25, status: 'locked' },
+                    { id: 8, title: 'Execution, Liquidity & Slippage Lab', xp: 100, coins: 30, status: 'locked' },
+                    { id: 9, title: 'Performance Attribution & Review', xp: 80, coins: 25, status: 'locked' },
+                    { id: 10, title: 'Ethics, Security & Responsible Practice', xp: 80, coins: 25, status: 'locked' },
+                    { id: 11, title: 'Investment Committee Simulation', xp: 100, coins: 30, status: 'locked' },
+                    { id: 12, title: 'VE LORA Capstone Defense', xp: 200, coins: 60, status: 'locked' }
+                ]
+            }
+        };
+
+        // Coin Academy: 2 Explorer foundations + 5 VIP Premium applications + 5 VIP Pro integrations per asset.
+        const coinProfiles = {
+            bitcoin: { name:'Bitcoin', ticker:'BTC', story:'a decentralized monetary network secured through proof of work and a fixed issuance schedule', chart:'8,72 42,60 75,67 108,38 142,49 176,21 212,34 246,14', focus:'monetary policy, network security, liquidity cycles, and macro context' },
+            ethereum: { name:'Ethereum', ticker:'ETH', story:'a programmable settlement network supporting smart contracts, decentralized applications, and staking', chart:'8,72 42,42 75,56 108,30 142,48 176,18 212,26 246,9', focus:'smart-contract demand, staking, fees, scaling, and ecosystem activity' },
+            solana: { name:'Solana', ticker:'SOL', story:'a high-throughput blockchain designed for fast, low-cost applications and an active on-chain ecosystem', chart:'8,72 42,64 75,30 108,52 142,25 176,42 212,12 246,28', focus:'network performance, application activity, token supply, and execution risk' },
+            bnb: { name:'BNB', ticker:'BNB', story:'the utility asset connected to the BNB Chain ecosystem, fees, applications, and network participation', chart:'8,70 42,55 75,64 108,35 142,40 176,25 212,31 246,15', focus:'ecosystem utility, network activity, concentration risk, and disclosures' },
+            meme: { name:'Meme Coins', ticker:'MEME', story:'community-led, highly speculative tokens whose value can be dominated by attention, liquidity, and momentum', chart:'8,75 42,25 75,78 108,16 142,68 176,10 212,70 246,35', focus:'liquidity, token concentration, narrative risk, execution, and strict position control' }
+        };
+        function buildCoinAcademy(key, profile) {
+            const basic = [
+                [`${profile.name}: What It Is`, `Learn the plain-English purpose of ${profile.name} (${profile.ticker}), the problem it aims to solve, and the claims worth independently verifying.`, 'available'],
+                ['How the ${profile.name} Network Works', `Trace a transaction, identify participants, and understand the network, wallet, and custody risks before interacting with ${profile.ticker}.`, 'locked']
+            ];
+            const premium = ['Tokenomics & Supply Map', 'Ecosystem, Utility & On-Chain Activity', 'Research Workflow: Sources, Metrics & Red Flags', 'Chart Reading & Trade-Plan Design', 'VIP Scenario Lab: Thesis, Risk & Review'];
+            const pro = ['Pro Market Structure & Liquidity', 'On-Chain Signals, Flows & Concentration', 'Catalysts, Correlation & Macro Scenarios', 'Execution Playbook & Portfolio Context', 'Capstone: Investment Committee Simulation'];
+            const make = (title, i, tier) => ({ id:i + 1, title, xp:tier === 'pro' ? 100 : tier === 'premium' ? 75 : 50, coins:tier === 'pro' ? 30 : tier === 'premium' ? 20 : 12, status:'locked', requiredTier:tier, coin:key, content:`${profile.name} is ${profile.story}. This module develops a practical view of ${profile.focus}. You will separate observable facts from narratives, identify the limits of the data, and document what would invalidate your view.` });
+            return { title:`${profile.name} Academy`, subtitle:`A tiered ${profile.name} pathway: free foundations, VIP application, and VIP Pro integration.`, level:'COINS ACADEMY', levelType:'free', chapters:12, difficulty:'Explorer → Advanced', duration:'8–12 hours', xp:950, coins:260, progress: key === 'bitcoin' ? 25 : 0, coin:key, lessons:[...basic.map(([title, content, status], i) => ({id:i+1,title,xp:50,coins:12,status,coin:key,content})), ...premium.map((title,i) => make(title, i+2, 'premium')), ...pro.map((title,i) => make(title, i+7, 'pro'))] };
+        }
+        Object.entries(coinProfiles).forEach(([key, profile]) => { curriculum[`${key}-academy`] = buildCoinAcademy(key, profile); });
+
+        // State
+        let currentView = 'dashboard';
+        let currentLevel = 'crypto-basics';
+        let currentLesson = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+        });
+
+        // Navigation
+        function navigateTo(view) {
+            currentView = view;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-child').forEach(el => el.classList.remove('active'));
+
+            const navItem = document.querySelector(`[data-view="${view}"]`);
+            if (navItem) navItem.classList.add('active');
+
+            switch(view) {
+                case 'dashboard': renderDashboard(); break;
+                case 'command': showLevel(currentLevel); break;
+                case 'market': renderMarketOverview(); break;
+                case 'simulator': renderSimulator(); break;
+                case 'community': window.vl15Open ? window.vl15Open('home') : renderCommunity(); break;
+                case 'achievements': renderAchievements(); break;
+                case 'wallet': renderWallet(); break;
+                case 'settings': renderSettings(); break;
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('active');
+        }
+
+        function toggleSection(el) {
+            const children = el.nextElementSibling;
+            if (children && children.classList.contains('nav-children')) {
+                children.classList.toggle('collapsed');
+                el.querySelector('.chevron').classList.toggle('rotated');
+            }
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            const container = document.getElementById('content-area');
+            const account = window.vlDashboardState || { name: 'Learner', xp: 0, coins: 0, completed: 0, total: 144, streak: 0 };
+            const completion = account.total ? Math.round((account.completed / account.total) * 100) : 0;
+            const firstName = String(account.name || 'Learner').trim().split(/\s+/)[0];
+            const academyProgress = curriculum['crypto-basics']?.progress || 0;
+            container.innerHTML = `
+                <div class="fade-in">
+                    <div class="welcome-section">
+                        <div class="welcome-title">Welcome, ${firstName}! &#128075;</div>
+                        <h1 class="welcome-heading">Your <span>Command Center</span></h1>
+                        <p class="welcome-sub">Learn. Practice. Earn. Become a Crypto Master.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon purple">&#128214;</div>
+                                <div>
+                                    <div class="stat-card-title">${account.completed}/${account.total}</div>
+                                    <div class="stat-card-label">Lessons Completed</div>
+                                </div>
+                            </div>
+                            <div class="stat-card-progress">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill purple" style="width:${completion}%"></div></div>
+                                <div class="progress-text">${completion}% Complete</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon blue">&#11088;</div>
+                                <div>
+                                    <div class="stat-card-title">${Number(account.xp || 0).toLocaleString()}</div>
+                                    <div class="stat-card-label">Total XP</div>
+                                </div>
+                            </div>
+                            <div class="stat-card-progress">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill blue" style="width:${Math.min(100,(account.xp||0)%1000/10)}%"></div></div>
+                                <div class="progress-text">Next Level: ${1000-((account.xp||0)%1000)} XP</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon gold">&#129689;</div>
+                                <div>
+                                    <div class="stat-card-title">${Number(account.coins || 0).toLocaleString()}</div>
+                                    <div class="stat-card-label">Ve Lora Coins</div>
+                                </div>
+                            </div>
+                            <div class="stat-card-progress">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill gold" style="width:${Math.min(100,(account.coins||0)%500/5)}%"></div></div>
+                                <div class="progress-text">Earn coins by completing lessons</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon green">&#128293;</div>
+                                <div>
+                                    <div class="stat-card-title">${account.streak || 0} Days</div>
+                                    <div class="stat-card-label">Current Streak</div>
+                                </div>
+                            </div>
+                            <div class="stat-card-progress">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width:${Math.min(100,(account.streak||0)*10)}%"></div></div>
+                                <div class="progress-text">Complete a lesson to begin your streak</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="main-panel">
+                            <div class="section-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                Continue Your Journey
+                            </div>
+
+                            <div class="level-header" style="cursor:pointer" onclick="showLevel('crypto-basics')">
+                                <div class="level-info">
+                                    <div class="level-badge-large free">1</div>
+                                    <div class="level-details">
+                                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                                            <span class="badge-free">FREE EXPLORER</span>
+                                        </div>
+                                        <h2>Crypto Basics</h2>
+                                        <p>Start your crypto journey from the very beginning.</p>
+                                        <div class="level-meta">
+                                            <div class="level-meta-item">
+                                                <span>&#128214;</span> 12 Chapters
+                                            </div>
+                                            <div class="level-meta-item">
+                                                <span>&#127775;</span> Beginner Friendly
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="level-progress">
+                                    <div class="level-progress-text">Level Progress</div>
+                                    <div class="level-progress-bar"><div class="level-progress-fill" style="width:${academyProgress}%"></div></div>
+                                    <div class="level-progress-percent">${academyProgress}%</div>
+                                </div>
+                            </div>
+
+                            <div class="actions-grid">
+                                <div class="action-card" onclick="showLevel('crypto-basics')">
+                                    <div class="action-icon" style="background:rgba(239,68,68,0.15)">&#127919;</div>
+                                    <div class="action-title">Daily Challenge</div>
+                                    <div class="action-desc">Complete a lesson<br>+50 XP &#8226; +20 Coins</div>
+                                    <div class="action-btn primary">Start Now</div>
+                                </div>
+                                <div class="action-card" onclick="renderMarketOverview()">
+                                    <div class="action-icon" style="background:rgba(139,92,246,0.15)">&#128200;</div>
+                                    <div class="action-title">Market Brief</div>
+                                    <div class="action-desc">Stay updated with<br>latest crypto news</div>
+                                    <div class="action-btn secondary">View Market &#8250;</div>
+                                </div>
+                                <div class="action-card locked-overlay" onclick="showVipLock('Trading Simulator')">
+                                    <div class="action-icon" style="background:rgba(16,185,129,0.15)">&#128202;</div>
+                                    <div class="action-title">Trading Simulator</div>
+                                    <div class="action-desc">Practice trading<br>risk-free</div>
+                                    <div class="action-btn secondary">Start Trading &#8250;</div>
+                                    <div class="locked-badge"><span>&#128274;</span> VIP Only</div>
+                                </div>
+                                <div class="action-card">
+                                    <div class="action-icon" style="background:rgba(245,158,11,0.15)">&#128101;</div>
+                                    <div class="action-title">Invite & Earn</div>
+                                    <div class="action-desc">Invite friends and<br>earn Ve Lora Coins</div>
+                                    <div class="action-btn secondary">Invite Now &#8250;</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-panel">
+                            <div class="panel-card">
+                                <div class="panel-card-header">
+                                    <div class="panel-card-title">&#128293; Daily Mission</div>
+                                    <div style="font-size:11px;color:var(--text-muted)">10h 24m left</div>
+                                </div>
+                                <div class="mission-item">
+                                    <div class="mission-icon">&#128218;</div>
+                                    <div class="mission-info">
+                                        <div class="mission-title">Complete 2 lessons</div>
+                                        <div class="mission-progress">1/2</div>
+                                    </div>
+                                </div>
+                                <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Reward: +150 XP &#8226; +40 Coins</div>
+                                <button class="mission-btn" onclick="showLevel('crypto-basics')">Go to Mission</button>
+                            </div>
+
+                            <div class="panel-card">
+                                <div class="panel-card-header">
+                                    <div class="panel-card-title">&#128176; Portfolio Overview</div>
+                                    <div class="panel-card-link">View All</div>
+                                </div>
+                                <div class="portfolio-value">$12,450.75</div>
+                                <div class="portfolio-change">+5.24% (24h)</div>
+                                <div class="portfolio-chart"></div>
+                                <div class="portfolio-assets">
+                                    <div class="asset-item">
+                                        <div class="asset-name">&#8383; BTC</div>
+                                        <div>$8,245.12</div>
+                                        <div class="asset-change up">+5.23%</div>
+                                    </div>
+                                    <div class="asset-item">
+                                        <div class="asset-name">&#9661; ETH</div>
+                                        <div>$3,245.75</div>
+                                        <div class="asset-change up">+7.18%</div>
+                                    </div>
+                                    <div class="asset-item">
+                                        <div class="asset-name">&#9670; SOL</div>
+                                        <div>$1,452.35</div>
+                                        <div class="asset-change up">+10.31%</div>
+                                    </div>
+                                    <div class="asset-item">
+                                        <div class="asset-name">&#9670; BNB</div>
+                                        <div>$1,507.53</div>
+                                        <div class="asset-change up">+6.42%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel-card">
+                                <div class="panel-card-header">
+                                    <div class="panel-card-title">&#127942; Weekly Leaderboard</div>
+                                    <div class="panel-card-link">View All</div>
+                                </div>
+                                <div class="leaderboard-item">
+                                    <div class="leaderboard-rank gold">1</div>
+                                    <div class="leaderboard-name">CryptoKing</div>
+                                    <div class="leaderboard-xp">12,450 XP</div>
+                                </div>
+                                <div class="leaderboard-item">
+                                    <div class="leaderboard-rank silver">2</div>
+                                    <div class="leaderboard-name">VeloraMaster</div>
+                                    <div class="leaderboard-xp">9,870 XP</div>
+                                </div>
+                                <div class="leaderboard-item">
+                                    <div class="leaderboard-rank bronze">3</div>
+                                    <div class="leaderboard-name">BlockHunter</div>
+                                    <div class="leaderboard-xp">8,420 XP</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show Level
+        function showLevel(levelId) {
+            currentLevel = levelId;
+            const level = curriculum[levelId];
+            if (!level) return;
+
+            // Update sidebar active
+            document.querySelectorAll('.nav-child').forEach(el => el.classList.remove('active'));
+            const activeChild = document.querySelector(`[data-level="${levelId}"]`);
+            if (activeChild) activeChild.classList.add('active');
+
+            const container = document.getElementById('content-area');
+
+            const badgeClass = level.levelType === 'free' ? 'free' : level.levelType === 'premium' ? 'premium' : 'pro';
+            const badgeColor = level.levelType === 'free' ? 'var(--accent-green)' : level.levelType === 'premium' ? 'var(--accent-orange)' : 'var(--accent-purple-light)';
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <div class="welcome-section">
+                        <div class="welcome-title">Welcome back, Wilfred! &#128075;</div>
+                        <h1 class="welcome-heading">Your <span>Command Center</span></h1>
+                        <p class="welcome-sub">Learn. Practice. Earn. Become a Crypto Master.</p>
+                    </div>
+
+                    <div class="level-header">
+                        <div class="level-info">
+                            <div class="level-badge-large ${badgeClass}">${levelId === 'crypto-basics' ? '1' : levelId === 'blockchain' ? '2' : levelId === 'wallet-security' ? '3' : levelId === 'market-vocab' ? '4' : '1'}</div>
+                            <div class="level-details">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                                    <span class="badge-${level.levelType}">${level.level}</span>
+                                    ${level.coin ? '<span style="font-size:12px;color:var(--accent-gold);font-weight:700">2 Explorer • 5 VIP Premium • 5 VIP Pro</span>' : level.price ? `<span style="font-size:12px;color:${badgeColor};font-weight:700">$${level.price} Academy Access</span>` : '<span style="font-size:12px;color:var(--accent-green);font-weight:700">Included with Explorer</span>'}
+                                </div>
+                                <h2>${level.title}</h2>
+                                <p>${level.subtitle}</p>
+                                <div class="level-meta">
+                                    <div class="level-meta-item"><span>&#128214;</span> ${level.chapters} Chapters</div>
+                                    ${level.difficulty ? `<div class="level-meta-item"><span>&#127775;</span> ${level.difficulty}</div>` : ''}
+                                    ${level.duration ? `<div class="level-meta-item"><span>&#9201;</span> ${level.duration}</div>` : ''}
+                                    <div class="level-meta-item"><span>&#11088;</span> ${level.xp} XP</div>
+                                    <div class="level-meta-item"><span>&#129689;</span> ${level.coins} Coins</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="level-progress">
+                            <div class="level-progress-text">Level Progress</div>
+                            <div class="level-progress-bar"><div class="level-progress-fill" style="width:${level.progress}%"></div></div>
+                            <div class="level-progress-percent">${level.progress}%</div>
+                        </div>
+                    </div>
+
+                    <div class="academy-standard">
+                        <div class="academy-hero-card"><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1.2px;">THE VE LORA STANDARD</div><h3>Built for judgement, not hype.</h3><p>Every chapter moves from a clear concept to a practical decision, a mastery check, and a guided scenario. Learners build a documented process they can explain—not a collection of shortcuts.</p></div>
+                        <div class="standard-card"><div class="icon">&#128218;</div><strong>12-part mastery path</strong><span>Progressive lessons with a visible finish line and level graduation.</span></div>
+                        <div class="standard-card"><div class="icon">&#10003;</div><strong>Knowledge verified</strong><span>Three-question checks reinforce understanding before completion.</span></div>
+                        <div class="standard-card"><div class="icon">&#128737;</div><strong>Safety by design</strong><span>Risk, evidence, and responsible decision-making are taught throughout.</span></div>
+                    </div>
+                    <div class="curriculum-proof"><span style="font-size:18px">&#10022;</span><span><strong>${level.level}</strong> curriculum • ${level.chapters} lessons • ${level.difficulty || 'All levels'} • ${level.price ? 'VIP curriculum and member practice environment included' : 'Start here before moving into VIP practice'}</span></div>
+                    <div class="member-value"><div><div style="font-size:10px;color:var(--accent-gold);font-weight:800;letter-spacing:1.2px;">${level.coin ? 'COIN ACADEMY PATHWAY' : level.level + ' LEARNING EXPERIENCE'}</div><h3>${level.levelType === 'free' && !level.coin ? 'Build a foundation you can defend.' : level.coin ? 'One asset. A complete, tiered learning journey.' : level.levelType === 'premium' ? 'From knowledge to disciplined application.' : 'Advanced integration for serious learners.'}</h3><p>${level.coin ? 'Start free, then progress into evidence-led research, scenario practice, liquidity analysis, and a capstone review. Every module rewards process over hype.' : level.levelType === 'free' ? 'Clear explanations, mastery checks, and a visible pathway into deeper practice—without pressure to make real-money decisions.' : level.levelType === 'premium' ? 'Your membership includes structured modules, guided practice labs, completion certificates, and a repeatable decision framework.' : 'VIP Pro adds advanced scenarios, portfolio context, research discipline, and capstone-level judgement—not trading promises.'}</p></div><div class="value-tags">${level.levelType === 'free' && !level.coin ? '<span class="value-tag">Free foundation</span><span class="value-tag">3-question checks</span>' : level.coin ? '<span class="value-tag">2 Explorer modules</span><span class="value-tag">5 Premium modules</span><span class="value-tag">5 Pro modules</span>' : '<span class="value-tag">Practice labs</span><span class="value-tag">Certificate pathway</span><span class="value-tag">Member curriculum</span>'}</div></div>
+
+                    <div class="lesson-path-container">
+                        <div class="path-wrapper">
+                            ${renderPathNodes(level)}
+                        </div>
+                    </div>
+
+                    <div class="chapter-list">
+                        <div class="chapter-list-header">Chapters in This Level</div>
+                        ${level.lessons.map((lesson, idx) => `
+                            <div class="chapter-item ${lesson.status === 'current' ? 'active' : ''}" onclick="openLesson('${levelId}', ${idx})">
+                                <div class="chapter-number ${lesson.status}">${lesson.status === 'completed' ? '&#10003;' : lesson.status === 'current' ? '&#9654;' : lesson.status === 'locked' ? '&#128274;' : idx + 1}</div>
+                                <div class="chapter-info">
+                                    <div class="chapter-title">${idx + 1}. ${lesson.title}</div>
+                                    <div class="chapter-desc">${lesson.requiredTier === 'premium' ? 'VIP Premium module • $49 Academy Access' : lesson.requiredTier === 'pro' ? 'VIP Pro module • $99 Academy Access' : lesson.status === 'locked' ? 'Complete previous chapter to unlock' : lesson.status === 'completed' ? 'Completed' : 'Ready to start'}</div>
+                                </div>
+                                <div class="chapter-xp">+${lesson.xp} XP &#8226; +${lesson.coins} Coins</div>
+                                <div class="chapter-status">${lesson.status === 'completed' ? '<span style="color:var(--accent-green)">&#10003;</span>' : lesson.status === 'current' ? '<span style="color:var(--accent-orange)">&#9654;</span>' : lesson.requiredTier === 'premium' ? '<span style="color:var(--accent-orange);font-size:10px;font-weight:800">VIP</span>' : lesson.requiredTier === 'pro' ? '<span style="color:var(--accent-purple-light);font-size:10px;font-weight:800">PRO</span>' : '<span style="color:var(--text-muted)">&#128274;</span>'}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPathNodes(level) {
+            const lessons = level.lessons;
+            let html = '';
+
+            // Create rows of 4 nodes each for visual path
+            for (let i = 0; i < lessons.length; i += 4) {
+                const rowLessons = lessons.slice(i, i + 4);
+                const isEven = Math.floor(i / 4) % 2 === 1;
+
+                html += `<div class="path-row" style="${isEven ? 'flex-direction:row-reverse' : ''}">`;
+
+                rowLessons.forEach((lesson, idx) => {
+                    const globalIdx = i + idx;
+                    const statusClass = lesson.status === 'completed' ? 'completed' : lesson.status === 'current' ? 'current' : lesson.status === 'available' ? 'available' : 'locked';
+                    const icon = lesson.status === 'completed' ? '&#10003;' : lesson.status === 'locked' ? '&#128274;' : globalIdx + 1;
+
+                    if (globalIdx === 3 || globalIdx === 7) {
+                        html += `
+                            <div class="reward-chest" title="Reward Chest: Earn Coins & XP!">&#128176;</div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="path-node" onclick="openLesson('${currentLevel}', ${globalIdx})">
+                            <div class="node-circle ${statusClass}">${icon}</div>
+                            <div class="node-label">${lesson.title}</div>
+                            <div class="node-rewards">+${lesson.xp} XP &#8226; +${lesson.coins} Coins</div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+
+                if (i + 4 < lessons.length) {
+                    html += `<div style="display:flex;justify-content:center;padding:10px 0;"><div style="width:2px;height:30px;background:repeating-linear-gradient(180deg, var(--border-color) 0px, var(--border-color) 5px, transparent 5px, transparent 10px);"></div></div>`;
+                }
+            }
+
+            return html;
+        }
+
+        // Academy learning engine: every lesson uses a rigorous learn, decide, check, simulate loop.
+        const academyThemes = {
+            'crypto-basics': ['ownership, scarcity, and the trade-offs of digital money', 'separate a claim from the evidence that supports it', 'use a small, reversible next step instead of rushing'],
+            'blockchain': ['shared records, verification, and the cost of changing history', 'follow a transaction from instruction to confirmation', 'distinguish decentralization from a marketing label'],
+            'wallet-security': ['self-custody, permissions, and secure recovery', 'treat every unexpected request as untrusted until verified', 'protect secrets without creating a single point of failure'],
+            'market-vocab': ['how market language describes risk, liquidity, and price discovery', 'read a term in its full market context', 'avoid treating a definition as a trading signal'],
+            'technical-analysis': ['price structure, probability, and invalidation', 'form a hypothesis before drawing a conclusion', 'define risk before looking for reward'],
+            'candlestick': ['candles as a record of auction behavior—not a prediction machine', 'combine a pattern with location and context', 'wait for confirmation and define invalidation'],
+            'risk-management': ['survival, position size, and repeatable decision-making', 'measure downside before potential upside', 'preserve capital when uncertainty is high'],
+            'trading-psychology': ['process, emotional regulation, and deliberate practice', 'name a feeling before acting on it', 'make the next decision smaller and more objective'],
+            'institutional': ['liquidity, execution, and portfolio-level thinking', 'separate observation from causal stories', 'evaluate execution quality as well as direction'],
+            'smart-money': ['market structure, liquidity, and disciplined interpretation', 'require evidence before applying a label', 'define the point that proves an idea wrong'],
+            'ai-trading': ['responsible AI-assisted research and human accountability', 'verify outputs with reliable source material', 'never outsource risk decisions to a tool'],
+            'mastery-lab': ['research, portfolio risk, execution, and professional decision governance', 'defend a thesis with sources, scenarios, and clear invalidation', 'protect the learner and portfolio before pursuing an outcome']
+        };
+
+        function lessonModel(levelId, lesson) {
+            const theme = academyThemes[levelId] || academyThemes['crypto-basics'];
+            const focus = lesson.title.replace('Assessment & ', '').replace('Assessment', 'lesson synthesis');
+            return { focus, theme, questions: [
+                { q: `What is the most reliable first move when applying ${focus}?`, a: ['Act on the first confident opinion', 'Define what you know, what you need to verify, and the risk', 'Copy an influencer’s conclusion'], correct: 1 },
+                { q: `Which behaviour best reflects this lesson’s standard?`, a: ['Use a repeatable checklist before acting', 'Treat a single signal as certainty', 'Increase risk to recover a missed opportunity'], correct: 0 },
+                { q: `What should change when your evidence is incomplete?`, a: ['Your confidence should rise', 'Your position or commitment should become more cautious', 'The risk no longer matters'], correct: 1 }
+            ]};
+        }
+
+        function renderCoinVisual(lesson) {
+            if (!lesson.coin) return '';
+            const coin = coinProfiles[lesson.coin];
+            return `<div class="simulation-card" style="margin:22px 0;"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;"><div><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px;">${coin.ticker} LEARNING CHART</div><strong style="display:block;margin-top:5px;">Illustrative market structure—never a price forecast</strong></div><span class="lesson-pill">Scenario data</span></div><svg viewBox="0 0 255 92" style="width:100%;height:125px;margin-top:12px;overflow:visible" role="img" aria-label="Illustrative ${coin.name} chart"><path d="M0 78 H255 M0 47 H255 M0 16 H255" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/><polyline points="${coin.chart}" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="176" cy="${coin.chart.split(' ')[5].split(',')[1]}" r="5" fill="#f59e0b"/><text x="4" y="90" fill="#8b8aa3" font-size="8">Observation window</text><text x="196" y="90" fill="#8b8aa3" font-size="8">Decision point</text></svg><p style="font-size:13px;margin:5px 0 0">Use a chart to frame questions: Where is liquidity? What would invalidate the idea? Is the move supported by evidence—or only attention? The answer is never “guaranteed.”</p></div>`;
+        }
+
+        function renderLessonBody(levelId, lesson) {
+            const model = lessonModel(levelId, lesson);
+            const original = lesson.content || `${lesson.title} is a practical building block in ${curriculum[levelId].title}. The goal is not to memorize jargon; it is to make a safer, more explainable decision when the situation appears in the real world.`;
+            const accessNote = curriculum[levelId].levelType === 'free'
+                ? 'Explorer foundation: establish safe habits, language, and independent judgement before progressing.'
+                : curriculum[levelId].levelType === 'premium'
+                ? 'VIP Premium application: turn the concept into a repeatable analysis and paper-practice workflow.'
+                : 'VIP Pro integration: connect this concept to a professional-grade decision process, documentation, and review.';
+            return `<div class="lesson-milestone"><div><b>LESSON OUTCOME</b><div style="color:var(--text-secondary);margin-top:4px;">By the end, you can explain <strong>${model.focus}</strong>, test a claim, and choose a risk-aware next step.</div></div></div><p>${original}</p>${renderCoinVisual(lesson)}
+                <h2>The idea in context</h2><p>In this chapter, <strong>${model.focus}</strong> is treated as a decision skill. Markets, platforms, and narratives change quickly; a learner earns trust by showing their reasoning, identifying assumptions, and knowing what evidence would change their mind. That mindset is more durable than a shortcut or a price prediction.</p>
+                <div class="lesson-framework"><div class="framework-card"><strong>Notice</strong><span>${model.theme[0]}</span></div><div class="framework-card"><strong>Test</strong><span>${model.theme[1]}</span></div><div class="framework-card"><strong>Protect</strong><span>${model.theme[2]}</span></div></div>
+                <h2>Decision framework</h2><p><strong>1. Name the claim.</strong> Write down exactly what you think is happening—without adding certainty. <strong>2. Find evidence.</strong> Prefer primary sources and more than one perspective. <strong>3. Define the cost of being wrong.</strong> This may be time, privacy, opportunity, or capital. <strong>4. Choose a reversible next action.</strong> Research, paper-test, or use a small learning exercise before any irreversible commitment.</p><div class="lesson-callout"><strong>Your level advantage:</strong> ${accessNote}</div>
+                <h2>Practice prompt</h2><p>Imagine a friend sends you a confident message about ${model.focus}. Before responding, list one fact you would verify, one risk you would disclose, and one condition that would make you pause. This is the standard used throughout VE LORA Academy: clarity before conviction.</p>
+                <h2>Common traps</h2><ul><li>Confusing a familiar word or chart pattern with proof.</li><li>Letting urgency replace verification.</li><li>Ignoring fees, custody, liquidity, rules, or downside because a story feels compelling.</li><li>Making a real-money decision before you can explain the thesis and invalidation in plain language.</li></ul>`;
+        }
+
+        function renderQuestions(levelId, lesson) { return lessonModel(levelId, lesson).questions.map((q, i) => `<div class="question-card"><p>${i + 1}. ${q.q}</p>${q.a.map((a, ai) => `<label class="answer-option"><input type="radio" name="lesson-q-${i}" value="${ai}"> <span>${a}</span></label>`).join('')}</div>`).join(''); }
+        function submitLessonCheck(levelId, lessonIdx) {
+            const lesson = curriculum[levelId].lessons[lessonIdx], questions = lessonModel(levelId, lesson).questions;
+            let score = 0, answered = 0;
+            questions.forEach((q, i) => { const picked = document.querySelector(`input[name="lesson-q-${i}"]:checked`); if (picked) { answered++; if (+picked.value === q.correct) score++; } });
+            const result = document.getElementById('check-result');
+            if (answered < 3) { result.className = 'check-result retry'; result.textContent = 'Answer all three questions before submitting your check.'; return; }
+            if (score >= 2) { lesson.checkPassed = true; result.className = 'check-result success'; result.textContent = `Mastery check passed: ${score}/3. Your simulation is unlocked—apply the concept in a safe, zero-capital scenario.`; const btn = document.getElementById('complete-lesson-btn'); btn.disabled = false; btn.style.opacity = '1'; }
+            else { result.className = 'check-result retry'; result.textContent = `You scored ${score}/3. Review the lesson and try again; mastery matters more than rushing forward.`; }
+        }
+        function openLessonSimulation(levelId, lessonIdx) { if (curriculum[levelId].levelType === 'free') { showVipLock('Practice Labs'); return; } currentLesson = { levelId, lessonIdx }; renderSimulator(); }
+
+        // Open Lesson
+        function openLesson(levelId, lessonIdx) {
+            const level = curriculum[levelId];
+            const lesson = level.lessons[lessonIdx];
+
+            if (lesson.status === 'locked' && lesson.requiredTier) {
+                showVipLock(lesson.requiredTier === 'pro' ? 'VIP Pro Coin Academy Module' : 'VIP Premium Coin Academy Module');
+                return;
+            }
+            if (lesson.status === 'locked') {
+                alert('Complete the previous lesson to unlock this content!');
+                return;
+            }
+
+            currentLesson = { levelId, lessonIdx };
+            const container = document.getElementById('content-area');
+            const lessonAccessType = lesson.requiredTier || level.levelType;
+            const lessonAccessLabel = lesson.requiredTier === 'premium' ? 'VIP PREMIUM' : lesson.requiredTier === 'pro' ? 'VIP PRO' : level.level;
+
+            container.innerHTML = `<div class="fade-in"><div style="margin-bottom:24px;"><button class="nav-btn prev" onclick="showLevel('${levelId}')">&#8592; Back to ${level.title}</button></div>
+                <div class="lesson-content"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;"><span class="badge-${lessonAccessType}">${lessonAccessLabel}</span><span style="color:var(--text-muted);font-size:13px;">Lesson ${lessonIdx + 1} of ${level.lessons.length}</span></div>
+                <h1>${lesson.title}</h1><div class="lesson-meta"><span>&#11088; +${lesson.xp} XP</span><span>&#129689; +${lesson.coins} Coins</span><span class="lesson-pill">&#9201; 18–25 min guided lesson</span><span class="lesson-pill">&#127919; Learn → decide → simulate</span></div>
+                <div class="lesson-body">${renderLessonBody(levelId, lesson)}
+                    <h2>Mastery check</h2><p>Answer all three questions. A score of 2/3 unlocks completion and the lesson lab. You can retry as often as you need.</p>${renderQuestions(levelId, lesson)}
+                    <button class="nav-btn next" onclick="submitLessonCheck('${levelId}', ${lessonIdx})">Check my understanding</button><div id="check-result" class="check-result"></div>
+                    <h2>Apply it in the lab</h2><div class="lesson-callout">${level.levelType === 'free' ? 'VIP Premium and VIP Pro members unlock guided practice labs after each lesson—built for safe, zero-capital decision practice.' : 'This lab is a simulated decision environment: no wallet connection, no live prices, and no real funds. The aim is a defensible process, not a guaranteed outcome.'}</div><button class="nav-btn prev" style="visibility:visible" onclick="${level.levelType === 'free' ? "showVipLock('Practice Labs')" : `openLessonSimulation('${levelId}', ${lessonIdx})`}">${level.levelType === 'free' ? 'Unlock VIP Practice Labs &#8594;' : `Open ${lesson.title} Lab &#8594;`}</button>
+                </div><div class="lesson-navigation"><button class="nav-btn prev" ${lessonIdx === 0 ? 'style="visibility:hidden"' : `onclick="openLesson('${levelId}', ${lessonIdx - 1})"`}>Previous Lesson</button><button id="complete-lesson-btn" class="nav-btn next" ${lesson.status === 'completed' || lesson.checkPassed ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'} onclick="completeLesson('${levelId}', ${lessonIdx})">${lesson.status === 'completed' ? 'Lesson Complete ✓' : 'Complete Lesson ✓'}</button></div></div></div>`;
+        }
+
+        function completeLesson(levelId, lessonIdx) {
+            const level = curriculum[levelId];
+            const lesson = level.lessons[lessonIdx];
+
+            if (lesson.status !== 'completed') {
+                lesson.status = 'completed';
+
+                // Unlock next lesson
+                if (lessonIdx + 1 < level.lessons.length && level.lessons[lessonIdx + 1].status === 'locked' && !level.lessons[lessonIdx + 1].requiredTier) {
+                    level.lessons[lessonIdx + 1].status = 'current';
+                }
+
+                // Update progress
+                const completed = level.lessons.filter(l => l.status === 'completed').length;
+                level.progress = Math.round((completed / level.lessons.length) * 100);
+
+                alert(`Congratulations! You earned +${lesson.xp} XP and +${lesson.coins} Ve Lora Coins!`);
+            }
+
+            showLevel(levelId);
+        }
+
+        // Placeholder views
+        const dailyMarketBriefs = [
+            {source:'CoinDesk', date:'July 24, 2026', tag:'Market context', title:'Bitcoin held near $65,000 while a broader AI-stock selloff unfolded.', lesson:'Compare crypto’s reaction with equities, then ask whether the move is driven by flows, macro, or asset-specific data.', url:'https://www.coindesk.com/markets/2026/07/24/bitcoin-holds-near-usd65-000-as-usd800-billion-ai-selloff-leaves-crypto-largely-untouched'},
+            {source:'CoinDesk', date:'July 23, 2026', tag:'Security', title:'Multiple Bitcoin- and Ethereum-linked protocols were reportedly exploited.', lesson:'Security risk is part of research. Check contracts, bridges, custody, and permissions before committing funds.', url:'https://www.coindesk.com/tech/2026/07/23/bitcoin-ethereum-linked-protocols-lose-usd35-million-in-multiple-attacks-hours-apart'},
+            {source:'CoinDesk', date:'July 16, 2026', tag:'Flows & ecosystem', title:'Ether outperformed as ETF flows and ecosystem activity drew attention.', lesson:'Identify the metric, its source, its timeframe, and what evidence would weaken the narrative.', url:'https://www.coindesk.com/markets/2026/07/16/ether-outruns-bitcoin-as-etf-money-returns-almost-all-of-from-blackrocks-fund'},
+            {source:'CoinDesk', date:'July 10, 2026', tag:'Macro', title:'Bitcoin advanced as currency and technology-market moves shaped risk appetite.', lesson:'A crypto headline can have a macro driver. Check rates, currency moves, and liquidity before assuming a token-specific cause.', url:'https://www.coindesk.com/markets/2026/07/10/bitcoin-zips-to-nearly-usd64-000-as-chip-rally-and-yen-strength-drive-gains'},
+            {source:'CoinDesk', date:'July 3, 2026', tag:'Market mechanics', title:'A broad rally brought attention to short squeezes and leveraged positioning.', lesson:'Price acceleration can reflect positioning, not a durable thesis. Learn where leverage and liquidation risks may sit.', url:'https://www.coindesk.com/markets/2026/07/03/ether-and-solana-extend-gains-as-short-squeeze-lifts-bitcoin-toward-usd62-000'},
+            {source:'CoinDesk', date:'July 1, 2026', tag:'Institutional flows', title:'Changes in ETF demand highlighted how flows can shape market narratives.', lesson:'Treat forecasts as opinions. Examine the underlying data and separate a twelve-month target from a present decision.', url:'https://www.coindesk.com/markets/2026/07/01/citi-slashes-12-month-bitcoin-ether-targets-as-etf-flows-dry-up'}
+        ];
+        function dailyNewsItems() {
+            const day = Math.floor(new Date().setHours(0,0,0,0) / 86400000), briefs = [0,1,2].map(i => dailyMarketBriefs[(day + i) % dailyMarketBriefs.length]);
+            return briefs.map(item => `<a class="news-item" href="${item.url}" target="_blank" rel="noopener"><div class="news-meta">${item.source} • ${item.date} • ${item.tag}</div><h3>${item.title}</h3><p>Student lens: ${item.lesson}</p></a>`).join('');
+        }
+        function renderMarketOverview() {
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div class="welcome-section" style="margin-bottom:20px;"><div class="welcome-title">VE LORA MARKET DESK</div><h1 class="welcome-heading">Read the market. <span>Respect the risk.</span></h1><p class="welcome-sub">A learning-first dashboard for turning headlines, charts, and data into better questions—not impulsive trades.</p></div>
+                <div class="market-grid"><div class="market-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;"><div><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px;">MARKET PULSE</div><h2>How to read a crypto market snapshot</h2><p>Prices are only one input. Before acting, check time horizon, liquidity, volume, catalysts, and the downside if your thesis is wrong.</p></div><span class="risk-chip">Educational • not live pricing</span></div>
+                    <div class="market-ticker"><div class="ticker-item"><b>BTC</b><span>Store of value narrative</span><em>Observe: macro + flows</em></div><div class="ticker-item"><b>ETH</b><span>Smart-contract settlement</span><em>Observe: activity + fees</em></div><div class="ticker-item"><b>SOL</b><span>High-throughput ecosystem</span><em>Observe: usage + liquidity</em></div><div class="ticker-item"><b>Stablecoins</b><span>On-chain settlement layer</span><em>Observe: supply + venues</em></div></div>
+                    <div style="background:rgba(8,12,24,.42);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:15px;"><div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:11px;margin-bottom:8px;"><span>ILLUSTRATIVE PRICE STRUCTURE</span><span>30-day learning window</span></div><svg viewBox="0 0 650 205" style="display:block;width:100%;height:205px" role="img" aria-label="Illustrative chart for teaching market structure"><defs><linearGradient id="marketLine" x1="0" x2="1"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="marketFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b5cf6" stop-opacity=".25"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs><path d="M0 170 H650 M0 105 H650 M0 40 H650" stroke="rgba(255,255,255,.08)" stroke-dasharray="4 6"/><path d="M0 176 L45 159 L86 165 L128 126 L170 140 L210 98 L252 111 L296 67 L338 89 L381 57 L425 70 L470 35 L513 53 L558 20 L602 44 L650 27 V205 H0Z" fill="url(#marketFill)"/><polyline points="0,176 45,159 86,165 128,126 170,140 210,98 252,111 296,67 338,89 381,57 425,70 470,35 513,53 558,20 602,44 650,27" fill="none" stroke="url(#marketLine)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="338" cy="89" r="7" fill="#f59e0b"/><text x="350" y="83" fill="#fcd34d" font-size="12">Pause: confirm context</text><text x="0" y="199" fill="#64748b" font-size="10">Start</text><text x="594" y="199" fill="#64748b" font-size="10">Today</text></svg></div>
+                    <div class="lesson-callout" style="margin-bottom:0"><strong>Chart discipline:</strong> A trend line is a hypothesis, not an instruction. Ask what would invalidate it, where liquidity may be thin, and whether your risk plan survives a sharp move.</div></div>
+                    <div class="market-card"><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px;">STUDENT CHECKLIST</div><h2>What every learner should know</h2>${[['1','Price vs. value','A price move does not prove quality, adoption, or safety.'],['2','Liquidity & volume','Know whether you can enter and exit without moving the market.'],['3','Catalysts','Separate verifiable events, such as upgrades or data releases, from rumours.'],['4','Risk controls','Decide your maximum loss and invalidation point before any position.']].map(x => `<div class="market-lesson"><div class="number">${x[0]}</div><div><strong style="font-size:13px">${x[1]}</strong><p>${x[2]}</p></div></div>`).join('')}</div></div>
+                <div class="market-grid" style="margin-top:18px;"><div class="market-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px;">CURATED NEWS BRIEF</div><h2>What to research, not blindly react to</h2></div><span class="risk-chip">Sources linked</span></div>
+                    <div class="news-meta" style="margin-top:6px">Daily rotation • ${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</div>${dailyNewsItems()}</div>
+                    <div class="market-card"><div style="font-size:11px;color:var(--accent-purple-light);font-weight:800;letter-spacing:1px;">MARKET ROUTINE</div><h2>Five-minute daily review</h2><p style="margin-bottom:14px;">Use this before opening a chart or reading social posts.</p><ol style="padding-left:18px;color:var(--text-secondary);font-size:13px;line-height:2.1"><li>Check broad market and macro context.</li><li>Read one credible source—not only headlines.</li><li>Identify the asset, timeframe, and catalyst.</li><li>Write one risk and one invalidation condition.</li><li>Choose: observe, research, paper-practice, or pass.</li></ol><div class="lesson-callout" style="margin:16px 0 0"><strong>VE LORA rule:</strong> If you cannot explain the risk in one sentence, you are not ready to act.</div></div></div></div>`;
+        }
+
+        function renderSimulator() {
+            const fallback = { levelId: 'crypto-basics', lessonIdx: 3 };
+            const active = currentLesson || fallback, level = curriculum[active.levelId], lesson = level.lessons[active.lessonIdx], model = lessonModel(active.levelId, lesson);
+            if (level.levelType === 'free') { showVipLock('Trading Simulator'); return; }
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div style="display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px;flex-wrap:wrap;"><div><div class="badge-${level.levelType}" style="display:inline-flex;margin-bottom:10px;">VE LORA PRACTICE LAB</div><h1 style="font-size:32px;font-weight:800;">${lesson.title}: Decision Lab</h1><p style="color:var(--text-secondary);margin-top:8px;">A scenario built from the lesson you are studying. No live trades. No real money.</p></div><button class="nav-btn prev" onclick="openLesson('${active.levelId}', ${active.lessonIdx})">&#8592; Back to lesson</button></div>
+                <div class="sim-grid"><div class="simulation-card"><div style="font-size:12px;color:var(--accent-gold);font-weight:700;letter-spacing:1px;margin-bottom:12px;">SCENARIO</div><h2 style="margin:0 0 12px;">A high-confidence claim arrives</h2><p style="color:var(--text-secondary);line-height:1.75;">A friend shares a time-sensitive post connected to <strong>${model.focus}</strong>. It sounds convincing, but the source, incentives, and downside are unclear. Your task is to choose the next action that best protects learning and capital.</p><div class="lesson-callout"><strong>Lab objective:</strong> ${model.theme[1]}. A good answer is the one with a clear process—not the most exciting story.</div><div id="simulation-choices"><button class="sim-choice" onclick="gradeSimulation(this, false)">Act immediately so I do not miss the opportunity.</button><button class="sim-choice" onclick="gradeSimulation(this, true)">Pause, verify the claim with reliable sources, define the downside, then choose a reversible next step.</button><button class="sim-choice" onclick="gradeSimulation(this, false)">Ask strangers online to confirm that the claim is guaranteed.</button></div><div id="simulation-result" class="check-result"></div></div>
+                <div class="simulation-card"><div style="font-size:12px;color:var(--accent-purple-light);font-weight:700;letter-spacing:1px;margin-bottom:12px;">YOUR PROCESS CARD</div><h3 style="margin:0 0 16px;">Before any real decision</h3><ul style="color:var(--text-secondary);line-height:2;padding-left:20px;"><li>What exactly is the claim?</li><li>What evidence would verify it?</li><li>What is the downside if I am wrong?</li><li>What is my smallest reversible next step?</li></ul><div style="border-top:1px solid var(--border-color);padding-top:16px;color:var(--text-muted);font-size:13px;line-height:1.6;">Completion is based on the quality of the process, not a profit outcome. Continue through the Academy to unlock deeper, discipline-specific labs.</div></div></div></div>`;
+        }
+
+        function gradeSimulation(button, correct) {
+            document.querySelectorAll('.sim-choice').forEach(choice => choice.disabled = true);
+            button.classList.add(correct ? 'correct' : 'incorrect');
+            const result = document.getElementById('simulation-result');
+            result.className = correct ? 'check-result success' : 'check-result retry';
+            result.textContent = correct ? 'Strong process. You paused urgency, sought evidence, defined downside, and chose a reversible action. That is how disciplined learners build trust.' : 'This path leaves too much to urgency or social proof. In the Academy, pause first: verify, define risk, then take the smallest sensible next action.';
+        }
+
+        const communityChannels = {
+            'global-lounge': { title:'# global-lounge', subtitle:'Introduce yourself, share a learning win, and ask thoughtful questions.', messages:[['Amina K.','Just finished the wallet security check. Writing my own checklist made it feel much more real.','10:14'],['CryptoKing','Great habit. The best security setup is the one you can explain and maintain.','10:18'],['David M.','What is everyone’s one rule for avoiding rushed decisions?','10:23']] },
+            'market-desk': { title:'# market-desk', subtitle:'Discuss market context, research methods, and risk—not signals or guaranteed calls.', messages:[['Nia O.','Today’s Market Desk reminder was useful: a trend line is a hypothesis, not a trade.','09:42'],['James T.','I wrote down the catalyst and invalidation point before opening a chart. Huge difference.','09:51'],['Coach VE LORA','That is the process. Evidence first, risk always.','10:02']] },
+            'study-room': { title:'# study-room', subtitle:'Find an accountability partner and work through Academy lessons together.', messages:[['Maya L.','Anyone revising tokenomics this evening?','08:35'],['Kelvin R.','I am. I can join after the Explorer assessment.','08:41']] },
+            'vip-lab': { title:'# vip-practice-lab', subtitle:'For VIP members: compare simulated decision processes and post-trade reviews.', messages:[['VIP Mentor','Share the reasoning, invalidation, and review—not just the outcome.','Yesterday'],['Ari P.','My simulation score improved when I reduced the position before adding more indicators.','Yesterday']] }
+        };
+        const communityDirects = { 'Mentor Maya':[['Mentor Maya','Welcome, Wilfred. What are you working on this week?','Yesterday']], 'Amina K.':[['Amina K.','Want to compare our security checklists after the lesson?','Yesterday']], 'Kelvin R.':[['Kelvin R.','I’m starting the Bitcoin Academy foundations tonight.','Mon']] };
+        let activeCommunityChannel = 'global-lounge', activeDirect = null, activeFame = 'xp';
+        const hallOfFame = {
+            xp:[['CryptoKing','12,450 XP'],['Amina K.','10,820 XP'],['Maya L.','9,760 XP']], coins:[['CoinSage','3,440 coins'],['Nia O.','2,980 coins'],['Kelvin R.','2,615 coins']], streak:[['Maya L.','63-day streak'],['David M.','48-day streak'],['Amina K.','41-day streak']], discipline:[['RiskFirst','0.4% avg. simulated loss'],['Nia O.','0.6% avg. simulated loss'],['David M.','0.7% avg. simulated loss']], simulator:[['Maya L.','78% plan adherence'],['CryptoKing','74% plan adherence'],['Ari P.','71% plan adherence']]
+        };
+        function selectCommunityChannel(id, direct=false) { if (direct) { activeDirect=id; } else { activeCommunityChannel=id; activeDirect=null; } renderCommunity(); }
+        function sendCommunityMessage() { const input=document.getElementById('community-input'); if (!input || !input.value.trim()) return; const target=activeDirect ? communityDirects[activeDirect] : communityChannels[activeCommunityChannel].messages; target.push(['Wilfred',input.value.trim(),'now']); renderCommunity(); }
+        function setFame(tab) { activeFame=tab; renderCommunity(); }
+        function renderCommunity() {
+            const source = activeDirect ? {title:activeDirect,subtitle:'Private conversation • be respectful and never share passwords, seed phrases, or personal financial information.',messages:communityDirects[activeDirect]} : communityChannels[activeCommunityChannel];
+            const fameLabels={xp:'Top XP',coins:'Most coins',streak:'Longest streak',discipline:'Least loss',simulator:'Best simulator'};
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div class="welcome-section" style="margin-bottom:20px;"><div class="welcome-title">VE LORA COMMUNITY</div><h1 class="welcome-heading">Learn together. <span>Grow with discipline.</span></h1><p class="welcome-sub">A focused space for questions, accountability, and process—not hype, signals, or financial promises.</p></div><div class="community-grid"><aside class="community-panel"><div class="community-panel-head"><strong>Community spaces</strong><div style="font-size:11px;color:var(--accent-green);margin-top:5px">● 1,284 members learning</div></div><div style="padding:12px 8px 4px;font-size:10px;color:var(--text-muted);font-weight:800;letter-spacing:1px">GROUP CHATS</div>${Object.entries(communityChannels).map(([id,c])=>`<div class="channel ${!activeDirect&&activeCommunityChannel===id?'active':''}" onclick="selectCommunityChannel('${id}')"><span>${c.title}</span><span style="color:var(--text-muted)">${c.messages.length}</span></div>`).join('')}<div style="padding:17px 8px 4px;font-size:10px;color:var(--text-muted);font-weight:800;letter-spacing:1px">DIRECT MESSAGES</div>${Object.keys(communityDirects).map(name=>`<div class="channel ${activeDirect===name?'active':''}" onclick="selectCommunityChannel('${name}',true)"><span>◉ ${name}</span><span style="color:var(--accent-green);font-size:10px">online</span></div>`).join('')}</aside><main class="community-panel"><div class="community-panel-head"><strong>${source.title}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:5px">${source.subtitle}</div></div><div class="chat-feed">${source.messages.map(m=>`<div class="chat-msg"><div class="chat-avatar">${m[0].split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div><span class="chat-name">${m[0]}</span><span class="chat-time">${m[2]}</span><div class="chat-bubble">${m[1]}</div></div></div>`).join('')}</div><div class="chat-compose"><input id="community-input" placeholder="Share a thoughtful question or learning insight…" onkeydown="if(event.key==='Enter') sendCommunityMessage()"><button class="nav-btn next" onclick="sendCommunityMessage()">Send</button></div></main><aside class="community-panel"><div class="community-panel-head"><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px">HALL OF FAME</div><strong style="display:block;margin-top:6px">Progress celebrated</strong><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:13px">${Object.entries(fameLabels).map(([key,label])=>`<button class="fame-tab ${activeFame===key?'active':''}" onclick="setFame('${key}')">${label}</button>`).join('')}</div></div><div style="padding:7px 17px"><div style="font-size:11px;color:var(--text-muted);line-height:1.5;padding:8px 0">${activeFame==='discipline'?'Lowest average simulated loss—process and risk control matter.':activeFame==='simulator'?'Best plan adherence in simulated practice—outcomes are not guarantees.':'Celebrating consistent learning, not financial outcomes.'}</div>${hallOfFame[activeFame].map((row,i)=>`<div class="fame-row"><div class="fame-rank">${i+1}</div><div class="chat-avatar" style="width:27px;height:27px;border-radius:9px">${row[0].slice(0,1)}</div><div class="fame-name">${row[0]}</div><div class="fame-score">${row[1]}</div></div>`).join('')}</div><div class="lesson-callout" style="margin:10px 17px 17px;font-size:12px"><strong>Fair play:</strong> rankings reward verified Academy activity and safe simulated practice—not deposits or risky behaviour.</div></aside></div></div>`;
+        }
+
+        const academyCertificates = [
+            { id:'explorer', tier:'EXPLORER', title:'Explorer Certificate', desc:'Awarded for completing the four Explorer foundations: Crypto Basics, Blockchain, Wallet Security, and Market Vocabulary.', requirement:'Complete all Explorer courses', earned:false },
+            { id:'premium', tier:'VIP PREMIUM • $49', title:'VIP Premium Certificate', desc:'Recognises completion of the premium analysis, candlestick, risk, and psychology curriculum.', requirement:'Complete all VIP Premium courses', earned:false },
+            { id:'pro', tier:'VIP PRO', title:'VIP Pro Certificate', desc:'Awarded for completing Institutional Market Mechanics, Liquidity & Market Structure, AI Research Systems, and the VE LORA Mastery Lab.', requirement:'Complete all VIP Pro courses', earned:false },
+            { id:'coins', tier:'COIN ACADEMY', title:'VE LORA Coins Academy Certificate', desc:'Recognises completion of the Bitcoin, Ethereum, Solana, BNB, and Meme Coin learning pathways, including their final assessments.', requirement:'Complete every Coin Academy pathway', earned:false },
+            { id:'master', tier:'VE LORA CURRICULUM', title:'VE LORA Curriculum Master', desc:'The highest Academy distinction—awarded after every required path, assessment, and capstone is complete.', requirement:'Complete Explorer, VIP Premium, VIP Pro, and the Coin Academy', earned:false }
+        ];
+
+        function syncAcademyCertificates() {
+            const completed = id => curriculum[id]?.lessons?.length > 0 && curriculum[id].lessons.every(lesson => lesson.status === 'completed');
+            const groups = {
+                explorer: ['crypto-basics','blockchain','wallet-security','market-vocab'],
+                premium: ['technical-analysis','candlestick','risk-management','trading-psychology'],
+                pro: ['institutional','smart-money','ai-trading','mastery-lab'],
+                coins: ['bitcoin-academy','ethereum-academy','solana-academy','bnb-academy','meme-academy']
+            };
+            academyCertificates.forEach(certificate => {
+                const required = certificate.id === 'master' ? Object.values(groups).flat() : groups[certificate.id];
+                certificate.earned = Array.isArray(required) && required.every(completed);
+            });
+        }
+
+        function renderAchievements() {
+            syncAcademyCertificates();
+            const learner = window.vlDashboardState || { completed:0, xp:0, coins:0, streak:0 };
+            const badges = [
+                {icon:'&#127942;', title:'First Steps', desc:'Complete your first lesson', earned:learner.completed >= 1}, {icon:'&#128293;', title:'On Fire', desc:'Maintain a 7-day streak', earned:learner.streak >= 7}, {icon:'&#11088;', title:'Rising Star', desc:'Earn 1,000 XP', earned:learner.xp >= 1000}, {icon:'&#129689;', title:'Coin Collector', desc:'Earn 500 Ve Lora Coins', earned:learner.coins >= 500}, {icon:'&#128214;', title:'Bookworm', desc:'Complete an entire level', earned:Object.values(curriculum).some(level=>level.progress===100)}, {icon:'&#128200;', title:'Market Analyst', desc:'Complete Technical Analysis', earned:curriculum['technical-analysis']?.progress===100}
+            ];
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px;"><div><h1 style="font-size:32px;font-weight:800;margin-bottom:7px;">Achievements & Certificate Vault</h1><p style="color:var(--text-secondary);">Proof of learning is earned through completed curriculum and final assessments.</p></div><div class="lesson-pill">5 certificate pathways</div></div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:34px;">${badges.map(a => `<div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:24px;text-align:center;${a.earned ? '' : 'opacity:0.5'}"><div style="font-size:40px;margin-bottom:12px;">${a.icon}</div><div style="font-weight:700;margin-bottom:4px;">${a.title}</div><div style="font-size:12px;color:var(--text-muted)">${a.desc}</div>${a.earned ? '<div style="color:var(--accent-green);font-size:12px;margin-top:8px;font-weight:600;">&#10003; Earned</div>' : '<div style="color:var(--text-muted);font-size:12px;margin-top:8px;">Locked</div>'}</div>`).join('')}</div>
+                <div class="curriculum-proof"><span style="font-size:18px">&#127891;</span><span><strong>Certificate Vault</strong> • Certificates are issued only after the required courses and final assessment are completed. Each issued certificate includes a learner name, completion date, and verification reference.</span></div>
+                <div class="certificate-grid">${academyCertificates.map(c => `<div class="certificate-card ${c.earned ? '' : 'locked'}"><div class="cert-mark">&#10022;</div><div class="cert-tier">${c.tier}</div><h3>${c.title}</h3><p>${c.desc}</p><div style="font-size:11px;color:${c.earned ? 'var(--accent-green)' : 'var(--accent-gold)'};margin-bottom:10px;">${c.earned ? '&#10003; Issued' : '&#128274; ' + c.requirement}</div><button class="nav-btn ${c.earned ? 'next' : 'prev'}" onclick="viewCertificate('${c.id}')">${c.earned ? 'View certificate' : 'Preview certificate'}</button></div>`).join('')}</div></div>`;
+        }
+
+        function viewCertificate(id) {
+            const certificate = academyCertificates.find(c => c.id === id); if (!certificate) return;
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><button class="nav-btn prev" style="margin-bottom:24px" onclick="renderAchievements()">&#8592; Back to Certificate Vault</button><div class="certificate-preview"><div class="seal">&#10022;</div><div style="color:var(--accent-gold);font-size:12px;font-weight:800;letter-spacing:2px;">VE LORA ACADEMY</div><h1 style="font-family:Georgia,serif;font-size:38px;margin:18px 0 10px;">Certificate of ${certificate.earned ? 'Completion' : 'Achievement'}</h1><p style="color:var(--text-secondary);font-size:15px;">This ${certificate.earned ? 'certifies that' : 'certificate preview is reserved for'}</p><div style="font-family:Georgia,serif;font-size:30px;color:#fff;margin:16px 0;">Wilfred</div><p style="color:var(--text-secondary);font-size:15px;">${certificate.earned ? 'has successfully completed' : 'upon successful completion of'}</p><h2 style="color:var(--accent-gold);font-size:25px;margin:12px 0 24px;">${certificate.title}</h2><p style="max-width:600px;margin:0 auto 30px;color:var(--text-secondary);line-height:1.7;">${certificate.desc}</p><div style="display:flex;justify-content:center;gap:50px;color:var(--text-muted);font-size:12px;"><div>VE LORA ACADEMY<br><strong style="color:#fff">Curriculum Authority</strong></div><div>${certificate.earned ? 'ISSUED: ' + new Date().toLocaleDateString() : 'STATUS: LOCKED'}<br><strong style="color:#fff">${certificate.earned ? 'Verification ID: VL-' + certificate.id.toUpperCase() + '-2026' : certificate.requirement}</strong></div></div>${certificate.earned ? '<button class="nav-btn next" style="margin-top:34px" onclick="window.print()">Print certificate</button>' : '<div class="lesson-callout" style="text-align:left;margin-top:30px"><strong>How to earn it:</strong> ' + certificate.requirement + '. Complete the final assessment to receive an issued, printable certificate.</div>'}</div></div>`;
+        }
+
+        function renderWallet() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in">
+                    <h1 style="font-size:32px;font-weight:800;margin-bottom:24px;">Wallet</h1>
+                    <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:40px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+                            <div>
+                                <div style="font-size:14px;color:var(--text-muted);margin-bottom:4px;">Total Balance</div>
+                                <div style="font-size:36px;font-weight:800;">620 <span style="font-size:18px;color:var(--accent-gold)">Ve Lora Coins</span></div>
+                            </div>
+                            <div style="display:flex;gap:12px;">
+                                <button class="nav-btn next">Earn More</button>
+                                <button class="nav-btn prev">Redeem</button>
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid var(--border-color);padding-top:24px;">
+                            <div style="font-weight:700;margin-bottom:16px;">Transaction History</div>
+                            ${[
+                                {type:'earned', amount:30, desc:'Completed: Evolution of Money', date:'Today'},
+                                {type:'earned', amount:30, desc:'Completed: What is Money?', date:'Yesterday'},
+                                {type:'earned', amount:30, desc:'Completed: Characteristics of Good Money', date:'2 days ago'},
+                                {type:'bonus', amount:50, desc:'Daily Login Bonus', date:'3 days ago'}
+                            ].map(t => `
+                                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color);">
+                                    <div style="display:flex;align-items:center;gap:12px;">
+                                        <div style="width:36px;height:36px;border-radius:8px;background:${t.type==='earned' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)'};display:flex;align-items:center;justify-content:center;">${t.type==='earned' ? '&#10003;' : '&#127873;'}</div>
+                                        <div>
+                                            <div style="font-size:14px;font-weight:600;">${t.desc}</div>
+                                            <div style="font-size:12px;color:var(--text-muted)">${t.date}</div>
+                                        </div>
+                                    </div>
+                                    <div style="color:var(--accent-green);font-weight:700;">+${t.amount} Coins</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showVipLock(feature) {
+            alert(feature + ' is only available for VIP Premium and VIP Pro members. Upgrade your subscription to unlock this feature!');
+        }
+
+        function renderSettings() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="fade-in">
+                    <h1 style="font-size:32px;font-weight:800;margin-bottom:24px;">Settings</h1>
+                    <div style="max-width:600px;">
+                        ${[
+                            {title:'Profile Settings', icon:'&#128100;', desc:'Update your name, avatar, and bio'},
+                            {title:'Notifications', icon:'&#128276;', desc:'Manage email and push notifications'},
+                            {title:'Privacy & Security', icon:'&#128272;', desc:'Change password and 2FA settings'},
+                            {title:'Subscription', icon:'&#128179;', desc:'Manage your VIP Premium or Pro plan'},
+                            {title:'Language', icon:'&#127760;', desc:'Change interface language'},
+                            {title:'Help & Support', icon:'&#10067;', desc:'Contact support or browse FAQs'}
+                        ].map(s => `
+                            <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--accent-purple)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                                <div style="font-size:24px;">${s.icon}</div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:700;margin-bottom:2px;">${s.title}</div>
+                                    <div style="font-size:13px;color:var(--text-muted)">${s.desc}</div>
+                                </div>
+                                <div style="color:var(--text-muted)">&#8250;</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+    <script src="js/lesson-experience.js"></script>
+    <script src="js/lesson-deep-dive.js"></script>
+    <script src="js/community-world-class.js"></script>
+    <script src="js/community-command.js"></script>
+    <script src="js/settings-world-class.js"></script>
+    <script src="js/community-live-chat.js"></script>
+    <script src="js/platform-application.js"></script>
+    <script src="js/dashboard-premium-v2.js"></script>
+    <script src="js/community-hub-v3.js"></script>
+    <script src="js/community-groups-v4.js"></script>
+    <script src="js/trading-desk-v5.js"></script>
+    <script src="js/market-intelligence-v6.js"></script>
+    <link rel="stylesheet" href="css/market-live-v24.css?v=24.0">
+    <script src="js/market-live-v24.js?v=24.0"></script>
+    <script src="js/academy-world-class-v7.js"></script>
+    <script src="js/velora-seven-star-v8.js"></script>
+    <script src="js/wallet-vault-v9.js"></script>
+    <script src="js/academy-learning-studio-v11.js"></script>
+    <script src="js/academy-extended-v12.js"></script>
+    <link rel="stylesheet" href="css/profile-wallet-community-v13.css">
+    <script src="js/profile-wallet-community-v13.js"></script>
+    <link rel="stylesheet" href="css/community-hybrid-v14.css?v=15.2">
+    <script src="js/community-hybrid-v14.js?v=15.2"></script>
+    <link rel="stylesheet" href="css/community-platform-v15.css?v=15.2">
+    <script src="js/community-platform-v15.js?v=15.2"></script>
+    <link rel="stylesheet" href="css/community-chat-polish-v16.css?v=16.0">
+    <link rel="stylesheet" href="css/community-luxe-v17.css?v=17.1">
+    <link rel="stylesheet" href="css/community-quality-v18.css?v=18.0">
+    <script src="js/community-quality-v18.js?v=18.0"></script>
+    <link rel="stylesheet" href="css/platform-notifications-v19.css?v=19.0">
+    <script src="js/platform-notifications-v19.js?v=19.0"></script>
+    <link rel="stylesheet" href="css/production-connectors-v20.css?v=20.0">
+    <script src="js/production-connectors-v20.js?v=20.0"></script>
+    <link rel="stylesheet" href="css/dashboard-polish-v23.css?v=23.0">
+    <script src="js/dashboard-polish-v23.js?v=23.0"></script>
+    <link rel="stylesheet" href="css/academy-pathways-v25.css?v=25.0">
+    <script src="js/academy-pathways-v25.js?v=25.0"></script>
+    <link rel="stylesheet" href="css/academy-masterpiece-v26.css?v=26.0">
+    <script src="js/academy-masterpiece-v26.js?v=26.0"></script>
+    <link rel="stylesheet" href="css/platform-signature-v27.css?v=27.0">
+    <script src="js/platform-signature-v27.js?v=27.0"></script>
+</body>
+</html>

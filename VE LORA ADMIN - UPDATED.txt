@@ -1,0 +1,5 @@
+VE LORA Admin Control Center
+Updated: 1 August 2026
+
+Use OPEN VE LORA ADMIN - CURRENT.cmd to sign in.
+Use RESET ADMIN PASSWORD - CURRENT.cmd if the current password is rejected.

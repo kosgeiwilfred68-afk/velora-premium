@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In — VE LORA CryptoHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                        'hand': ['Caveat', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root { --glass-bg: rgba(255,255,255,0.03); --glass-border: rgba(255,255,255,0.08); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0f1c; color: #e2e8f0; overflow-x: hidden; line-height: 1.7; min-height: 100vh; }
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background: radial-gradient(ellipse 80% 50% at 20% 40%, rgba(124,58,237,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(245,158,11,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 50% at 50% 100%, rgba(124,58,237,0.04) 0%, transparent 50%);
+            animation: ambientShift 20s ease-in-out infinite alternate; }
+        @keyframes ambientShift { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.8; transform: scale(1.1); } }
+        .nav-glass { background: rgba(10,15,28,0.7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border); transition: all 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .nav-glass.scrolled { padding-top: 0.75rem; padding-bottom: 0.75rem; background: rgba(10,15,28,0.85); }
+        .nav-link { position: relative; color: #94a3b8; transition: color 0.3s ease; text-decoration: none; }
+        .nav-link:hover { color: #f8fafc; }
+        .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #f59e0b); transition: width 0.3s ease; border-radius: 2px; }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .nav-link.active { color: #f8fafc; }
+        .btn-primary { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: white; padding: 0.75rem 1.75rem;
+            border-radius: 9999px; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+            border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; width: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+        .btn-outline { background: transparent; color: #e2e8f0; padding: 0.75rem 1.75rem; border-radius: 9999px;
+            font-weight: 500; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; width: 100%; }
+        .btn-outline:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.4); }
+        .btn-ghost { background: transparent; color: #94a3b8; padding: 0.5rem 1rem; border-radius: 9999px; font-weight: 500;
+            transition: all 0.3s ease; border: 1px solid transparent; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-ghost:hover { color: #f8fafc; background: rgba(255,255,255,0.03); }
+        .glass-input { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+            padding: 0.875rem 1rem; color: #f8fafc; font-size: 0.95rem; width: 100%; transition: all 0.3s ease; outline: none; }
+        .glass-input:focus { border-color: rgba(124,58,237,0.5); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: rgba(255,255,255,0.05); }
+        .glass-input::placeholder { color: #64748b; }
+        .form-message { display:none; padding:12px 14px; border-radius:12px; font-size:.875rem; line-height:1.5; }
+        .form-message.show { display:block; }
+        .form-message.error { color:#fecaca; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); }
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px; padding: 3rem; transition: all 0.4s ease;
+            position: relative; overflow: hidden; }
+        .glass-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); }
+        .glow-orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: 0.4; }
+        .footer-link { color: #64748b; transition: color 0.3s ease; text-decoration: none; }
+        .footer-link:hover { color: #e2e8f0; }
+        .mobile-menu { display: none; position: fixed; inset: 0; background: rgba(10,15,28,0.98); backdrop-filter: blur(20px);
+            z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a { font-size: 1.5rem; color: #e2e8f0; text-decoration: none; font-weight: 500; }
+        .social-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+            padding: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            color: #e2e8f0; font-size: 0.9rem; font-weight: 500; transition: all 0.3s ease; cursor: pointer; text-decoration: none; }
+        .social-btn:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+        .divider { display: flex; align-items: center; gap: 1rem; color: #475569; font-size: 0.85rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+        .remember-row { display: flex; align-items: center; justify-content: space-between; }
+        .remember-row label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; color: #94a3b8; }
+        .remember-row input { width: 16px; height: 16px; accent-color: #7c3aed; }
+        .forgot-link { color: #7c3aed; font-size: 0.9rem; text-decoration: none; transition: color 0.3s; }
+        .forgot-link:hover { color: #a78bfa; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0f1c; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+    <link rel="stylesheet" href="css/platform-signature-v27.css?v=27.0">
+
+
+<base target="_blank">
+</head>
+<body class="vl27-auth">
+    <div class="ambient-bg"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50 py-5">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <a href="index.html" class="text-xl font-semibold tracking-tight text-white" target="_self">VE LORA</a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="nav-link text-sm font-medium" target="_self">Home</a>
+                <a href="index.html#academies" class="nav-link text-sm font-medium" target="_self">Academies</a>
+                <a href="index.html#pricing" class="nav-link text-sm font-medium" target="_self">Pricing</a>
+            </div>
+            <div class="hidden md:flex items-center gap-4">
+                <a href="register.html" class="btn-ghost text-sm" target="_self">Create Account</a>
+            </div>
+            <button id="menuBtn" class="md:hidden text-white p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+    <div id="mobileMenu" class="mobile-menu">
+        <button id="closeMenu" class="absolute top-6 right-6 text-white">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <a href="index.html" target="_self">Home</a>
+        <a href="index.html#academies" target="_self">Academies</a>
+        <a href="index.html#pricing" target="_self">Pricing</a>
+        <a href="register.html" class="btn-primary mt-4" style="width:auto;" target="_self">Create Account</a>
+    </div>
+
+    <!-- Login Section -->
+    <section class="min-h-screen flex items-center justify-center pt-28 pb-16 px-6 relative">
+        <div class="glow-orb w-[600px] h-[600px] bg-amber-500/10 -top-40 -left-40"></div>
+        <div class="glow-orb w-[500px] h-[500px] bg-purple-500/10 -bottom-32 -right-32"></div>
+
+        <div class="w-full max-w-md relative z-10">
+            <div class="text-center mb-8">
+                <h1 class="font-serif text-4xl md:text-5xl text-white mb-3">Welcome Back</h1>
+                <p class="text-slate-400">Pick up exactly where you left off. Your progress is waiting.</p>
+            </div>
+
+            <div class="glass-card">
+                <form id="loginForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Email Address</label>
+                        <input id="loginEmail" name="email" type="email" class="glass-input" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Password</label>
+                        <input id="loginPassword" name="password" type="password" class="glass-input" placeholder="Enter your password" autocomplete="current-password" required>
+                    </div>
+                    <div class="remember-row">
+                        <label>
+                            <input id="rememberEmail" type="checkbox">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <div id="loginMessage" class="form-message" role="alert" aria-live="polite"></div>
+                    <button type="submit" class="btn-primary py-3.5 text-base">
+                        Log In
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="divider my-6">or continue with</div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="#" class="social-btn">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Google
+                    </a>
+                    <a href="#" class="social-btn">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                        </svg>
+                        GitHub
+                    </a>
+                </div>
+            </div>
+
+            <p class="text-center text-slate-400 text-sm mt-6">
+                Don't have an account yet? 
+                <a href="register.html" class="text-purple-400 hover:text-purple-300 transition-colors font-medium" target="_self">Create one free</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <a href="index.html" class="text-xl font-semibold text-white tracking-tight" target="_self">VE LORA</a>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="footer-link text-sm">Privacy Policy</a>
+                    <a href="#" class="footer-link text-sm">Terms of Service</a>
+                    <a href="#" class="footer-link text-sm">Cookie Policy</a>
+                </div>
+                <p class="text-slate-600 text-sm">© 2026 VE LORA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.pageYOffset > 50); });
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.add('open'); document.body.style.overflow = 'hidden'; });
+        closeMenu.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; });
+        mobileMenu.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; }); });
+
+        const loginEmail = document.getElementById('loginEmail');
+        const isServedPage = location.protocol === 'http:' || location.protocol === 'https:';
+        const veloraServer = isServedPage ? location.origin : 'http://127.0.0.1:3000';
+        const veloraApi = isServedPage ? '' : veloraServer;
+        const rememberedEmail = localStorage.getItem('velora-remembered-email');
+        if (rememberedEmail) { loginEmail.value = rememberedEmail; document.getElementById('rememberEmail').checked = true; }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitButton = e.target.querySelector('button[type="submit"]');
+            const message = document.getElementById('loginMessage');
+            const email = loginEmail.value.trim().toLowerCase();
+            message.className = 'form-message';
+            submitButton.textContent = 'Logging in...';
+            submitButton.disabled = true;
+            try {
+                const response = await fetch(`${veloraApi}/api/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password:document.getElementById('loginPassword').value }) });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Could not log in.');
+                localStorage.setItem('velora-session-token', data.token);
+                localStorage.setItem('velora-account', JSON.stringify(data.user));
+                if (document.getElementById('rememberEmail').checked) localStorage.setItem('velora-remembered-email', email);
+                else localStorage.removeItem('velora-remembered-email');
+                const nextPage = new URLSearchParams(window.location.search).get('next');
+                const destination = nextPage === 'admin' ? 'admin.html' : 'velora-dashboard-upgraded.html';
+                window.location.replace(`${veloraServer}/${destination}`);
+            } catch (error) {
+                message.textContent = error instanceof TypeError ? 'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.' : error.message;
+                message.className = 'form-message error show';
+                submitButton.textContent = 'Log In';
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+
+<script>
+// Force all internal links to open in the same tab
+document.querySelectorAll('a').forEach(function(link) {
+    var href = link.getAttribute('href') || '';
+    if (!href.startsWith('http') && !href.startsWith('//') && href !== '#') {
+        link.setAttribute('target', '_self');
+    }
+    link.addEventListener('click', function(e) {
+        if (!href.startsWith('http') && !href.startsWith('//') && href !== '#') {
+            e.preventDefault();
+            window.location.href = href;
+        }
+    });
+});
+</script>
+</body>
+</html>

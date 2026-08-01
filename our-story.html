@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story — Ve Lora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                        'hand': ['Caveat', 'cursive'],
+                    },
+                    colors: {
+                        'midnight': '#0a0f1c',
+                        'midnight-light': '#0f172a',
+                        'emerald-glow': '#10b981',
+                        'blue-glow': '#3b82f6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0f1c;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* ─── Ambient Background ─── */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse 80% 50% at 20% 40%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 50% at 50% 100%, rgba(16, 185, 129, 0.04) 0%, transparent 50%);
+            animation: ambientShift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes ambientShift {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        /* ─── Glass Navigation ─── */
+        .nav-glass {
+            background: rgba(10, 15, 28, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-glass.scrolled {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            background: rgba(10, 15, 28, 0.85);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #94a3b8;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #f8fafc;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link.active {
+            color: #f8fafc;
+        }
+
+        /* ─── Buttons ─── */
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #e2e8f0;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ─── Glass Sphere ─── */
+        .glass-sphere {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(16, 185, 129, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 60%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 0 60px rgba(16, 185, 129, 0.15),
+                0 0 120px rgba(59, 130, 246, 0.08),
+                inset 0 0 60px rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            animation: float 6s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-sphere::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(16, 185, 129, 0.1), transparent, rgba(59, 130, 246, 0.1), transparent);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .sphere-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .sphere-word {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.1em;
+        }
+
+        .sphere-arrow {
+            color: rgba(16, 185, 129, 0.8);
+            font-size: 1.25rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* ─── Section Reveal ─── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── Glass Cards ─── */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ─── Value Cards ─── */
+        .value-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            text-align: center;
+        }
+
+        .value-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 16px 40px rgba(16, 185, 129, 0.1);
+        }
+
+        .value-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            font-size: 1.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* ─── Timeline ─── */
+        .timeline {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.3), rgba(59, 130, 246, 0.3), rgba(16, 185, 129, 0.3));
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 2rem 0;
+            width: 50%;
+        }
+
+        .timeline-item:nth-child(odd) {
+            padding-right: 3rem;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) {
+            margin-left: 50%;
+            padding-left: 3rem;
+            text-align: left;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0a0f1c;
+            border: 2px solid #10b981;
+            top: 2.5rem;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -8px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -8px;
+        }
+
+        .timeline-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 100%; padding-left: 3rem !important; padding-right: 0 !important; margin-left: 0 !important; text-align: left !important; }
+            .timeline-item:nth-child(odd) .timeline-dot, .timeline-item:nth-child(even) .timeline-dot { left: 12px !important; right: auto !important; }
+        }
+
+        /* ─── Founder's Letter ─── */
+        .letter-section {
+            background: linear-gradient(135deg, #faf6f1 0%, #f5efe6 100%);
+            color: #2d2a26;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4c5b0' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .letter-paper {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 8px;
+            box-shadow: 
+                0 1px 3px rgba(0,0,0,0.08),
+                0 10px 30px rgba(0,0,0,0.06);
+            padding: 4rem;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            border: 1px solid rgba(212, 197, 176, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .letter-paper { padding: 2rem; }
+        }
+
+        .signature {
+            font-family: 'Caveat', cursive;
+            font-size: 2.5rem;
+            color: #1e3a5f;
+            transform: rotate(-2deg);
+            margin-top: 1rem;
+        }
+
+        /* ─── FAQ Accordion ─── */
+        .faq-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .faq-question {
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: #e2e8f0;
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: #f8fafc;
+        }
+
+        .faq-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 1rem;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+            padding: 0 2rem;
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding: 0 2rem 1.5rem;
+        }
+
+        /* ─── Footer ─── */
+        .footer-link {
+            color: #64748b;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .footer-link:hover {
+            color: #e2e8f0;
+        }
+
+        /* ─── Decorative Elements ─── */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .quote-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 6rem;
+            line-height: 1;
+            color: rgba(16, 185, 129, 0.2);
+            position: absolute;
+            top: -1rem;
+            left: -1rem;
+        }
+
+        /* ─── Scrollbar ─── */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0f1c;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ─── Mobile Menu ─── */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 15, 28, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .mobile-menu.open {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            font-size: 1.5rem;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg"></div>
+
+    <!-- ─── SECTION 1: Navigation ─── -->
+    <nav id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50 py-5">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <a href="index.html" class="text-xl font-semibold tracking-tight text-white" target="_self">
+                VE LORA
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="nav-link text-sm font-medium" target="_self">Home</a>
+                <a href="index.html#academies" class="nav-link text-sm font-medium" target="_self">Academies</a>
+                <a href="#" class="nav-link text-sm font-medium" target="_self">Community</a>
+                <a href="#" class="nav-link text-sm font-medium" target="_self">Pricing</a>
+                <a href="our-story.html" class="nav-link active text-sm font-medium" target="_self">Our Story</a>
+            </div>
+
+            <div class="hidden md:block">
+                <a href="register.html" class="btn-primary text-sm" target="_self">Start Learning</a>
+            </div>
+
+            <button id="menuBtn" class="md:hidden text-white p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu">
+        <button id="closeMenu" class="absolute top-6 right-6 text-white">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <a href="index.html" target="_self">Home</a>
+        <a href="index.html#academies" target="_self">Academies</a>
+        <a href="#" target="_self">Community</a>
+        <a href="#" target="_self">Pricing</a>
+        <a href="our-story.html" target="_self">Our Story</a>
+        <a href="register.html" class="btn-primary mt-4" target="_self">Start Learning</a>
+    </div>
+
+    <!-- ─── SECTION 2: Hero ─── -->
+    <section class="min-h-screen flex items-center pt-24 pb-16 px-6 relative overflow-hidden">
+        <div class="glow-orb w-96 h-96 bg-emerald-500/20 -top-20 -right-20"></div>
+        <div class="glow-orb w-80 h-80 bg-blue-500/15 bottom-0 left-0"></div>
+
+        <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-16 items-center">
+            <div class="reveal">
+                <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-medium text-white leading-tight mb-8">
+                    We're Building the<br>
+                    <span class="bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">Future of Practical Learning.</span>
+                </h1>
+                <p class="text-lg text-slate-400 leading-relaxed mb-10 max-w-lg">
+                    Ve Lora isn't simply a website full of videos. It is a place where people learn practical skills that genuinely improve their lives, one lesson at a time.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="register.html" class="btn-primary" target="_self">
+                        Start Learning
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </a>
+                    <a href="#story" class="btn-outline" target="_self">Discover Our Story</a>
+                </div>
+            </div>
+
+            <div class="flex justify-center reveal" style="transition-delay: 0.2s;">
+                <div class="glass-sphere">
+                    <div class="sphere-content">
+                        <div class="sphere-word">Learn</div>
+                        <div class="sphere-arrow">↓</div>
+                        <div class="sphere-word">Grow</div>
+                        <div class="sphere-arrow">↓</div>
+                        <div class="sphere-word">Lead</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 3: Our Story ─── -->
+    <section class="py-24 px-6 relative">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Our Story</span>
+            <h2 class="font-serif text-4xl md:text-5xl text-white mb-12">It Started With One Simple Belief</h2>
+
+            <div class="space-y-8 text-lg text-slate-400 leading-relaxed max-w-3xl mx-auto">
+                <p>
+                    Ve Lora started with one simple belief: <span class="text-slate-200 font-medium">Education should create opportunities. Not barriers.</span>
+                </p>
+                <p>
+                    We built this platform because we were tired of seeing passionate people held back by systems that prioritized profit over progress. Every course, every lesson, every feature exists for one reason — to help someone become more capable, more confident, more prepared for what's next.
+                </p>
+                <p>
+                    This isn't about making money. It isn't about selling subscriptions. It's about helping people become more confident through practical learning that actually matters in the real world.
+                </p>
+            </div>
+
+            <div class="mt-16 relative inline-block">
+                <div class="quote-mark">"</div>
+                <blockquote class="font-serif text-2xl md:text-3xl text-white italic leading-relaxed pl-8">
+                    When our learners grow,<br>our purpose grows with them.
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 4: Mission & Vision ─── -->
+    <section class="py-24 px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-card reveal">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-white mb-4">Our Mission</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Help people build practical skills that create real opportunities in their lives and careers. We exist to bridge the gap between what people know and what they can actually do.
+                    </p>
+                </div>
+
+                <div class="glass-card reveal" style="transition-delay: 0.15s;">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl text-white mb-4">Our Vision</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Become one of the world's most trusted learning ecosystems. Notice — not the biggest. <span class="text-slate-200 font-medium">Most trusted.</span> That word is intentional, and it guides every decision we make.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 5: Core Values ─── -->
+    <section class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">What We Stand For</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-white">Core Values</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="value-card reveal">
+                    <div class="value-icon">💚</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Learners First</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Every decision starts with one question: Will this genuinely help learners?</p>
+                </div>
+
+                <div class="value-card reveal" style="transition-delay: 0.1s;">
+                    <div class="value-icon">🤝</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Trust</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Trust isn't requested. It's earned through every interaction, every lesson, every promise kept.</p>
+                </div>
+
+                <div class="value-card reveal" style="transition-delay: 0.2s;">
+                    <div class="value-icon">🚀</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Excellence</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Small improvements every single day. We believe greatness is built through consistency, not bursts.</p>
+                </div>
+
+                <div class="value-card reveal" style="transition-delay: 0.3s;">
+                    <div class="value-icon">🌱</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Growth</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">We never stop learning. The moment we think we know everything is the moment we stop improving.</p>
+                </div>
+
+                <div class="value-card reveal" style="transition-delay: 0.4s;">
+                    <div class="value-icon">🌍</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Community</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Success grows faster together. We believe in the power of collective learning and shared journeys.</p>
+                </div>
+
+                <div class="value-card reveal" style="transition-delay: 0.5s;">
+                    <div class="value-icon">❤️</div>
+                    <h3 class="font-serif text-xl text-white mb-3">Giving Back</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">As Ve Lora grows, so does our impact. More scholarships. More opportunities. More change.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 6: Why Ve Lora ─── -->
+    <section class="py-24 px-6 relative">
+        <div class="glow-orb w-72 h-72 bg-emerald-500/10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+        <div class="max-w-5xl mx-auto relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">The Difference</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-white">Why Ve Lora?</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-card reveal">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl text-white mb-2">Practical Learning</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Real skills you can use immediately. Not endless theory that never translates to action.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card reveal" style="transition-delay: 0.1s;">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0121 18.382V7.618a1 1 0 01-.553-.894L15 7m0 13V7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl text-white mb-2">Clear Learning Paths</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Every academy has a roadmap. No guessing where to start or what comes next.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card reveal" style="transition-delay: 0.2s;">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl text-white mb-2">Motivation Built In</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">XP, achievements, certificates, and rewards. Progress you can see and feel proud of.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card reveal" style="transition-delay: 0.3s;">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl text-white mb-2">Continuous Improvement</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Every course improves through learner feedback. We listen, adapt, and get better together.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 7: Community & Giving Back ─── -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Together</span>
+            <h2 class="font-serif text-4xl md:text-5xl text-white mb-8">Learning Is Better Together</h2>
+            <p class="text-lg text-slate-400 leading-relaxed mb-12 max-w-2xl mx-auto">
+                This isn't a lonely learning platform. It is a community of people who genuinely want to see each other succeed.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-6 text-left">
+                <div class="glass-card reveal" style="transition-delay: 0.1s;">
+                    <h4 class="font-serif text-lg text-white mb-2">Study Groups</h4>
+                    <p class="text-slate-400 text-sm">Connect with peers, share insights, and learn collaboratively.</p>
+                </div>
+                <div class="glass-card reveal" style="transition-delay: 0.2s;">
+                    <h4 class="font-serif text-lg text-white mb-2">Discussions</h4>
+                    <p class="text-slate-400 text-sm">Meaningful conversations that deepen understanding.</p>
+                </div>
+                <div class="glass-card reveal" style="transition-delay: 0.3s;">
+                    <h4 class="font-serif text-lg text-white mb-2">Scholarships</h4>
+                    <p class="text-slate-400 text-sm">Making quality education accessible to everyone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 8: Our Journey ─── -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">The Road So Far</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-white">Our Journey</h2>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item reveal">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="text-emerald-400 text-sm font-semibold">The Beginning</span>
+                        <h4 class="font-serif text-xl text-white mt-2 mb-2">One Idea</h4>
+                        <p class="text-slate-400 text-sm">A simple belief that education should create opportunities, not barriers. The seed was planted.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" style="transition-delay: 0.2s;">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="text-blue-400 text-sm font-semibold">Today</span>
+                        <h4 class="font-serif text-xl text-white mt-2 mb-2">Building Ve Lora</h4>
+                        <p class="text-slate-400 text-sm">Launching academies, growing our learner community, and proving that practical learning works.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" style="transition-delay: 0.4s;">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="text-purple-400 text-sm font-semibold">Tomorrow</span>
+                        <h4 class="font-serif text-xl text-white mt-2 mb-2">Global Impact</h4>
+                        <p class="text-slate-400 text-sm">Millions of learners. Many academies. Scholarships. Institutions. Changing how the world learns.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 9: Founder's Letter ─── -->
+    <section class="letter-section py-24 px-6">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="text-center mb-12 reveal">
+                <span class="text-amber-700 text-sm font-semibold tracking-widest uppercase mb-4 block">From the Heart</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-gray-900">A Letter From Our Founder</h2>
+            </div>
+
+            <div class="letter-paper reveal">
+                <p class="font-serif text-xl text-gray-800 mb-6">Dear Future Learner,</p>
+
+                <div class="space-y-4 text-gray-700 leading-relaxed">
+                    <p>Thank you for stopping by. It means more than you know.</p>
+
+                    <p>Ve Lora is still growing. We're not a giant corporation with infinite resources. We're a team of people who genuinely believe that practical education can change lives — and we're building this platform one lesson at a time.</p>
+
+                    <p>Every lesson, every improvement, and every new feature is built with learners in mind. We read your feedback. We fix what breaks. We celebrate your wins as if they were our own.</p>
+
+                    <p>Here's our promise to you:</p>
+
+                    <div class="pl-6 border-l-2 border-amber-400/50 my-6 space-y-2">
+                        <p class="font-medium text-gray-900">We will keep improving.</p>
+                        <p class="font-medium text-gray-900">We will keep listening.</p>
+                        <p class="font-medium text-gray-900">We will never stop learning ourselves.</p>
+                    </div>
+
+                    <p>The world needs more people who are confident in their abilities. We hope Ve Lora can be part of your journey to becoming one of them.</p>
+
+                    <p>With gratitude and excitement for what's ahead,</p>
+                </div>
+
+                <div class="mt-10">
+                    <p class="signature">Wilfred Kiplagat Kosgei</p>
+                    <p class="text-gray-600 font-medium mt-2">Founder & Fellow Learner</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 10: FAQ ─── -->
+    <section class="py-24 px-6">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Questions</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-white">Frequently Asked</h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="faq-item reveal">
+                    <div class="faq-question">
+                        <span>Why is Explorer free?</span>
+                        <div class="faq-icon">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer">
+                        We believe everyone deserves access to quality learning. Explorer gives you a real taste of what Ve Lora offers, so you can experience the value before deciding to invest in your growth.
+                    </div>
+                </div>
+
+                <div class="faq-item reveal" style="transition-delay: 0.1s;">
+                    <div class="faq-question">
+                        <span>Will more academies be added?</span>
+                        <div class="faq-icon">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer">
+                        Absolutely. We're continuously expanding our academies based on learner demand and industry needs. Have a suggestion? We'd love to hear it.
+                    </div>
+                </div>
+
+                <div class="faq-item reveal" style="transition-delay: 0.2s;">
+                    <div class="faq-question">
+                        <span>How can I support Ve Lora?</span>
+                        <div class="faq-icon">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer">
+                        Share Ve Lora with friends, provide feedback on courses, engage in the community, or upgrade your membership. Every bit of support helps us grow and reach more learners.
+                    </div>
+                </div>
+
+                <div class="faq-item reveal" style="transition-delay: 0.3s;">
+                    <div class="faq-question">
+                        <span>What makes Ve Lora different from other platforms?</span>
+                        <div class="faq-icon">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer">
+                        We focus on practical, actionable skills rather than passive consumption. Our learning paths are clear, our community is supportive, and we genuinely care about your success — not just your subscription.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 11: Final CTA ─── -->
+    <section class="py-24 px-6 relative overflow-hidden">
+        <div class="glow-orb w-96 h-96 bg-emerald-500/15 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+        <div class="max-w-3xl mx-auto text-center relative z-10 reveal">
+            <h2 class="font-serif text-5xl md:text-6xl text-white mb-6">Your Journey Starts Today.</h2>
+            <p class="text-xl text-slate-400 mb-4">Every expert once began as a beginner.</p>
+            <p class="text-lg text-slate-500 mb-10">The only difference between them and you is that they started.</p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="register.html" class="btn-primary text-lg px-8 py-4" target="_self">
+                    Start Learning
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </a>
+                <a href="#" class="btn-outline text-lg px-8 py-4" target="_self">View Memberships</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── SECTION 12: Footer ─── -->
+    <footer class="border-t border-white/5 py-16 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <a href="#" class="text-xl font-semibold text-white tracking-tight" target="_self">VE LORA</a>
+                    <p class="text-slate-500 text-sm mt-4 leading-relaxed">Building the future of practical learning, one lesson at a time.</p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-medium mb-4 text-sm">Platform</h4>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="footer-link text-sm" target="_self">Home</a></li>
+                        <li><a href="index.html#academies" class="footer-link text-sm" target="_self">Academies</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Community</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Pricing</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-medium mb-4 text-sm">Company</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="footer-link text-sm" target="_self">Our Story</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Contact</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Careers</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-medium mb-4 text-sm">Legal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="footer-link text-sm" target="_self">Privacy Policy</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Terms of Service</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Cookie Policy</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-medium mb-4 text-sm">Connect</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="footer-link text-sm" target="_self">Twitter</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">LinkedIn</a></li>
+                        <li><a href="#" class="footer-link text-sm" target="_self">Instagram</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/5 pt-8 text-center">
+                <p class="text-slate-600 text-sm mb-3">© 2026 Ve Lora. All rights reserved.</p>
+                <p class="text-slate-700 text-sm font-medium">Built with purpose. Guided by learners. Inspired by possibility.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ─── Scroll Reveal ───
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ─── Navbar Scroll Effect ───
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        // ─── FAQ Accordion ───
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+
+                // Close all others
+                faqItems.forEach(other => {
+                    if (other !== item) other.classList.remove('active');
+                });
+
+                // Toggle current
+                item.classList.toggle('active', !isActive);
+            });
+        });
+
+        // ─── Mobile Menu ───
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.remove('open');
+            document.body.style.overflow = '';
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // ─── Smooth Scroll for Anchor Links ───
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ─── Parallax Effect for Glow Orbs ───
+        document.addEventListener('mousemove', (e) => {
+            const orbs = document.querySelectorAll('.glow-orb');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            orbs.forEach((orb, index) => {
+                const speed = (index + 1) * 10;
+                const xOffset = (0.5 - x) * speed;
+                const yOffset = (0.5 - y) * speed;
+                orb.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

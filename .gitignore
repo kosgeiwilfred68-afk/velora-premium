@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+**/data/velora.json
+backend/data/*.tmp
+*.log
+.cloudflared-*
+npm-debug.log*
