@@ -215,8 +215,9 @@
         closeMenu.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; });
         mobileMenu.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; }); });
 
-        const veloraServer = 'http://127.0.0.1:3000';
-        const veloraApi = location.hostname === '127.0.0.1' && location.port === '3000' ? '' : veloraServer;
+        const isServedPage = location.protocol === 'http:' || location.protocol === 'https:';
+        const veloraServer = isServedPage ? location.origin : 'http://127.0.0.1:3000';
+        const veloraApi = isServedPage ? '' : veloraServer;
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitButton = e.target.querySelector('button[type="submit"]');
@@ -238,6 +239,13 @@
                 localStorage.setItem('velora-remembered-email', email);
                 window.location.replace(`${veloraServer}/velora-dashboard-upgraded.html`);
             } catch (error) {
+                if (error instanceof TypeError && isServedPage) {
+                    message.textContent = 'VE LORA could not connect right now. Check your internet connection and try again.';
+                    message.className = 'form-message error show';
+                    submitButton.textContent = 'Create Free Account';
+                    submitButton.disabled = false;
+                    return;
+                }
                 message.innerHTML = error.message.includes('already exists') ? 'An account already exists for this email. <a href="login.html" class="text-purple-300 underline">Log in instead</a>.' : (error instanceof TypeError ? 'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.' : error.message);
                 message.className = 'form-message error show';
                 submitButton.textContent = 'Create Free Account';

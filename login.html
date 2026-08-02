@@ -213,6 +213,11 @@
         // Start VE LORA opens this page first. Restore a valid saved session
         // automatically so returning learners go straight to their dashboard.
         const restoreSavedAccount = async () => {
+            if (new URLSearchParams(window.location.search).get('switch') === '1') {
+                localStorage.removeItem('velora-session-token');
+                localStorage.removeItem('velora-account');
+                return;
+            }
             const token = localStorage.getItem('velora-session-token');
             if (!token) return;
             const message = document.getElementById('loginMessage');
@@ -258,6 +263,13 @@
                 const destination = nextPage === 'admin' ? 'admin.html' : 'velora-dashboard-upgraded.html';
                 window.location.replace(`${veloraServer}/${destination}`);
             } catch (error) {
+                if (error instanceof TypeError && isServedPage) {
+                    message.textContent = 'VE LORA could not connect right now. Check your internet connection and try again.';
+                    message.className = 'form-message error show';
+                    submitButton.textContent = 'Log In';
+                    submitButton.disabled = false;
+                    return;
+                }
                 message.textContent = error instanceof TypeError ? 'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.' : error.message;
                 message.className = 'form-message error show';
                 submitButton.textContent = 'Log In';
