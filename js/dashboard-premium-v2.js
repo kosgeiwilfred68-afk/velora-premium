@@ -13,8 +13,11 @@
   const button=(text,action,secondary='')=>`<button class="vl2-btn ${secondary}" onclick="${action}">${text}</button>`;
   function enhanceShell(){
     const head=document.querySelector('.sidebar-header');if(head&&!head.querySelector('.vl-collapse'))head.insertAdjacentHTML('beforeend','<button class="vl-collapse" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>');
-    head?.querySelector('.vl-collapse')?.addEventListener('click',()=>{document.body.classList.toggle('vl-sidebar-mini');localStorage.setItem('vl-sidebar-mini',document.body.classList.contains('vl-sidebar-mini')?'1':'0')});
-    if(localStorage.getItem('vl-sidebar-mini')==='1')document.body.classList.add('vl-sidebar-mini');
+    if(!document.querySelector('.vl-sidebar-restore'))document.body.insertAdjacentHTML('beforeend','<button class="vl-sidebar-restore" aria-label="Expand sidebar" title="Expand sidebar">›</button>');
+    const setMini=value=>{document.body.classList.toggle('vl-sidebar-mini',value);localStorage.setItem('vl-sidebar-mini',value?'1':'0');const collapse=head?.querySelector('.vl-collapse');if(collapse){collapse.setAttribute('aria-label',value?'Expand sidebar':'Collapse sidebar');collapse.title=value?'Expand sidebar':'Collapse sidebar'}};
+    head?.querySelector('.vl-collapse')?.addEventListener('click',()=>setMini(!document.body.classList.contains('vl-sidebar-mini')));
+    document.querySelector('.vl-sidebar-restore')?.addEventListener('click',()=>setMini(false));
+    if(localStorage.getItem('vl-sidebar-mini')==='1')setMini(true);
     const actions=document.querySelector('.header-actions');if(actions&&!actions.querySelector('.vl-quick-top'))actions.insertAdjacentHTML('afterbegin','<div class="vl-quick-top"><button onclick="navigateTo(\'wallet\')">Wallet</button><button onclick="navigateTo(\'community\')">Messages</button><button onclick="showLevel(\'crypto-basics\')">Continue</button></div>');
     document.querySelectorAll('.nav-item,.nav-child,.profile-btn,.icon-btn').forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click();}})});
     document.querySelector('.search-box input')?.setAttribute('aria-label','Search lessons, topics, and coins');
