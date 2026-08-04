@@ -18,10 +18,9 @@
     document.documentElement.style.colorScheme=mode;
     localStorage.setItem(THEME,mode);
     document.querySelectorAll('.vl54-theme-toggle').forEach(button=>{
-      const markup=mode==='light'?'☾<span>Dark</span>':'☀<span>Light</span>',label=`Switch to ${mode==='light'?'dark':'light'} theme`;
-      if(button.innerHTML!==markup)button.innerHTML=markup;
-      if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
-      if(button.title!==label)button.title=label;
+      button.innerHTML=mode==='light'?'☾<span>Dark</span>':'☀<span>Light</span>';
+      button.setAttribute('aria-label',`Switch to ${mode==='light'?'dark':'light'} theme`);
+      button.title=`Switch to ${mode==='light'?'dark':'light'} theme`;
     });
     document.querySelectorAll('.vls-themes button').forEach(x=>x.classList.toggle('active',x.dataset.vlMode===mode));
     if(announce)window.vlNotify?.(`${mode==='light'?'Light':'Dark'} theme applied`,'Your appearance choice is saved on this device.',mode==='light'?'☀':'☾',{store:false,type:'info'});
@@ -70,7 +69,6 @@
   }
 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-  let controlsFrame=0;
-  const observer=new MutationObserver(()=>{cancelAnimationFrame(controlsFrame);controlsFrame=requestAnimationFrame(controls)});
+  const observer=new MutationObserver(controls);
   document.addEventListener('DOMContentLoaded',()=>{controls();observer.observe(document.body,{childList:true,subtree:true});poll()});
 })();
