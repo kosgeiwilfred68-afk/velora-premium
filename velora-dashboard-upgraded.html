@@ -2424,6 +2424,9 @@
             const container = document.getElementById('content-area');
             const lessonAccessType = lesson.requiredTier || level.levelType;
             const lessonAccessLabel = lesson.requiredTier === 'premium' ? 'VIP PREMIUM' : lesson.requiredTier === 'pro' ? 'VIP PRO' : level.level;
+            const labGrounding = lesson.grounding || { scenario:`Apply ${lesson.title} to a realistic crypto-learning decision.`, evidence:'the lesson definition, observable facts, assumptions, risk, and invalidation', decision:`Use ${lesson.title} only after checking evidence and choosing a reversible next step.`, boundary:'Understanding a concept does not guarantee an outcome.' };
+            const labVariant = (lesson.id + lesson.title.length + level.title.length) % 6;
+            const labNames = ['Evidence Lab','Scenario Studio','Decision Clinic','Research Room','Risk Workshop','Review Chamber'];
 
             container.innerHTML = `<div class="fade-in"><div style="margin-bottom:24px;"><button class="nav-btn prev" onclick="showLevel('${levelId}')">&#8592; Back to ${level.title}</button></div>
                 <div class="lesson-content"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;"><span class="badge-${lessonAccessType}">${lessonAccessLabel}</span><span style="color:var(--text-muted);font-size:13px;">Lesson ${lessonIdx + 1} of ${level.lessons.length}</span></div>
@@ -2431,7 +2434,7 @@
                 <div class="lesson-body">${renderLessonBody(levelId, lesson)}
                     <h2>Mastery check</h2><p>Answer all three questions. A score of 2/3 unlocks completion and the lesson lab. You can retry as often as you need.</p>${renderQuestions(levelId, lesson)}
                     <button class="nav-btn next" onclick="submitLessonCheck('${levelId}', ${lessonIdx})">Check my understanding</button><div id="check-result" class="check-result"></div>
-                    <div class="v26-lab-launch"><span>INTERACTIVE · ZERO CAPITAL</span><h2>Your decision lab</h2><p><strong>Included in this lesson:</strong> practise the concept through three guided decisions. Use evidence, identify uncertainty, and choose a defensible response—without a wallet, live trade, or real funds.</p><button class="nav-btn next" onclick="document.querySelector('[data-v26-lab]')?.scrollIntoView({behavior:'smooth',block:'start'})">Open ${lesson.title} Decision Lab &#8594;</button></div>
+                    <div class="v26-lab-launch v26-lab-style-${labVariant}"><span>${labNames[labVariant].toUpperCase()} · ${lesson.title.toUpperCase()}</span><h2>${lesson.title}: your applied mission</h2><p class="v26-lab-launch-scenario">${labGrounding.scenario}</p><div class="v26-lab-launch-grid"><article><b>WHAT YOU MUST VERIFY</b><p>${labGrounding.evidence}</p></article><article><b>YOUR DECISION RULE</b><p>${labGrounding.decision}</p></article><article><b>THE BOUNDARY</b><p>${labGrounding.boundary}</p></article></div><footer><small>Three lesson-specific stages · zero capital · no wallet · no live trade</small><button class="nav-btn next" onclick="document.querySelector('[data-v26-lab]')?.scrollIntoView({behavior:'smooth',block:'start'})">Open this mission &#8594;</button></footer></div>
                 </div><div class="lesson-navigation"><button class="nav-btn prev" ${lessonIdx === 0 ? 'style="visibility:hidden"' : `onclick="openLesson('${levelId}', ${lessonIdx - 1})"`}>Previous Lesson</button><button id="complete-lesson-btn" class="nav-btn next" ${lesson.status === 'completed' || lesson.checkPassed ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'} onclick="completeLesson('${levelId}', ${lessonIdx})">${lesson.status === 'completed' ? 'Lesson Complete ✓' : 'Complete Lesson ✓'}</button></div></div></div>`;
         }
 
@@ -2666,8 +2669,9 @@
     <script src="js/dashboard-polish-v23.js?v=23.0"></script>
     <link rel="stylesheet" href="css/academy-pathways-v25.css?v=25.0">
     <script src="js/academy-pathways-v25.js?v=25.0"></script>
-    <link rel="stylesheet" href="css/academy-masterpiece-v26.css?v=26.2">
-    <script src="js/academy-masterpiece-v26.js?v=26.2"></script>
+    <script src="js/academy-grounding-v58.js?v=58.0"></script>
+    <link rel="stylesheet" href="css/academy-masterpiece-v26.css?v=26.3">
+    <script src="js/academy-masterpiece-v26.js?v=26.3"></script>
     <link rel="stylesheet" href="css/platform-signature-v27.css?v=27.0">
     <script src="js/platform-signature-v27.js?v=27.0"></script>
     <link rel="stylesheet" href="css/community-live-v37.css?v=37.0">
