@@ -12,4 +12,16 @@ document.addEventListener('pointerdown',ripple,{passive:true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTopLayer()});
 document.addEventListener('click',event=>{const layer=event.target.closest('.vl19-center');if(layer&&event.target===layer)layer.remove()});
 window.vlExperience={syncPreferences,describeButtons,closeTopLayer};
+
+// Optional reviewed enhancements are connected here so the restored Dashboard
+// HTML remains byte-for-byte unchanged.
+function connectReviewedEnhancements(){
+  const addStyle=href=>{if(document.querySelector(`link[data-vl-enhancement="${href}"]`))return;const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.dataset.vlEnhancement=href;document.head.appendChild(link)};
+  const addScript=src=>{if(document.querySelector(`script[data-vl-enhancement="${src}"]`))return;const script=document.createElement('script');script.src=src;script.defer=true;script.dataset.vlEnhancement=src;document.head.appendChild(script)};
+  addStyle('css/themes-community-alerts-v54.css?v=54.2');
+  addStyle('css/market-learning-v55.css?v=55.2');
+  addScript('js/themes-community-alerts-v54.js?v=54.2');
+  addScript('js/market-learning-v55.js?v=55.2');
+}
+connectReviewedEnhancements();
 })();
