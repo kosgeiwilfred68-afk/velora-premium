@@ -204,7 +204,15 @@
 
   function profileFor(level, lesson) {
     const source = `${lesson.title} ${lesson.content || ''} ${level.title}`;
-    return profiles.find(([pattern]) => pattern.test(source))?.[1] || fallback;
+    const base = profiles.find(([pattern]) => pattern.test(source))?.[1] || fallback;
+    const g = lesson.grounding;
+    if (!g) return base;
+    return {...base, mechanism:g.mechanism, measurable:g.evidence, tension:g.boundary, failure:g.boundary, scenario:g.scenario,
+      choices:[
+        `${g.decision} Record the evidence used, the remaining uncertainty, and the condition that changes the decision.`,
+        `For ${lesson.title}, treat urgency or popularity as sufficient proof and skip the lesson's evidence standard.`,
+        `For ${lesson.title}, choose the conclusion first and rewrite the evidence after seeing the outcome.`
+      ]};
   }
 
   function tierFor(level, lesson) {
@@ -225,7 +233,7 @@
       : tier === 'premium'
         ? `Apply ${title} through a repeatable research and paper-practice workflow, with measurements, invalidation, and a written post-decision review.`
         : `Explain ${title} in plain language, recognize its boundary, and complete a safe zero-capital decision rehearsal.`;
-    return { level, profile, tier, title, original, course, key, depth };
+    return { level, profile, tier, title, original, course, key, depth, grounding:lesson.grounding || null };
   }
 
   function learningBody(levelId, lesson) {
@@ -235,13 +243,14 @@
     const sourceText = x.original || `${x.title} is taught here as a practical crypto-learning skill, not as a promise, signal, or shortcut.`;
     return `<article class="v26-lesson vla-lesson" data-v11="true" data-v12="true" data-tier="${x.tier}">
       <section class="v26-hero"><div><span>${esc(tierLabel)}</span><h2>${esc(x.title)}</h2><p>${esc(sourceText)}</p></div><aside><b>18–25 min</b><small>guided learning studio</small><i>Concept → mechanism → decision → lab → mastery</i></aside></section>
+      <section class="v26-section v26-connected"><div class="v26-eyebrow">THE LESSON IN ONE CONNECTED PARAGRAPH</div><h2>Put the whole idea together</h2><p>${esc(p.mechanism)} To judge ${esc(x.title)} responsibly, examine ${esc(p.measurable)}. ${esc(p.tension)} The practical decision rule is: ${esc(x.grounding?.decision || 'state the evidence, the uncertainty, the downside, and the condition that changes the conclusion before acting.')}</p></section>
       <section class="v26-contract"><div><b>By the end, you can</b><p>${esc(x.depth)}</p></div><div class="v26-contract-grid"><span><strong>01</strong>Explain it</span><span><strong>02</strong>Measure it</span><span><strong>03</strong>Challenge it</span><span><strong>04</strong>Use it safely</span></div></section>
       <section class="v26-section v26-foundation"><div class="v26-eyebrow">FIRST-PRINCIPLES EXPLANATION</div><h2>What is actually happening?</h2><p class="v26-lead">${esc(p.mechanism)}</p><div class="v26-causal"><div><b>INPUT</b><p>${esc(x.title)} begins with conditions, participants, rules, or market information.</p></div><i>→</i><div><b>MECHANISM</b><p>${esc(p.mechanism)}</p></div><i>→</i><div><b>OBSERVABLE OUTPUT</b><p>Measure ${esc(p.measurable)}.</p></div></div><div class="v26-boundary"><b>Boundary of the idea</b><p>${esc(p.tension)}</p></div></section>
       <section class="v26-section"><div class="v26-eyebrow">SEE BOTH SIDES</div><h2>The trade-off, not the slogan</h2><div class="v26-two"><article><span>WHAT IT HELPS WITH</span><p>${esc(x.depth)}</p></article><article><span>WHERE LEARNERS GET HURT</span><p>${esc(p.failure)}</p></article></div><div class="v26-fact"><span>◆</span><div><b>DID YOU KNOW?</b><p>${esc(p.fact)}</p></div></div></section>
       <section class="v26-section v26-worked"><div class="v26-eyebrow">WORKED CRYPTO CASE</div><h2>Watch the reasoning—not just the answer</h2><p class="v26-case">${esc(p.scenario)}</p><ol><li><b>Frame.</b> Name the decision and separate known facts from assumptions.</li><li><b>Inspect.</b> Measure ${esc(p.measurable)}.</li><li><b>Challenge.</b> Ask how ${esc(p.failure).toLowerCase()}</li><li><b>Protect.</b> Choose a reversible next step and write the condition that changes the conclusion.</li></ol><div class="v26-verdict"><b>Professional verdict</b><p>${esc(p.choices[0])}</p></div></section>
-      <section class="v26-lab" data-v26-lab><div class="v26-lab-head"><div><div class="v26-eyebrow">INTERACTIVE DECISION LAB · ZERO CAPITAL</div><h2>You are now the decision-maker</h2><p>${esc(p.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>
+      <section class="v26-lab" data-v26-lab data-topic="${esc(x.title)}"><div class="v26-lab-head"><div><div class="v26-eyebrow">INTERACTIVE DECISION LAB · ZERO CAPITAL</div><h2>${esc(x.title)} decision room</h2><p>${esc(p.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>
         ${['Define the real problem','Select the strongest response','Write the review rule'].map((heading,index)=>`<div class="v26-round ${index===0?'active':''}" data-round="${index}"><small>ROUND ${index+1}</small><h3>${heading}</h3><p>${index===0?`Which information matters most for ${esc(x.title)}?`:index===1?'Which response protects both learning and decision quality?':'What makes the decision reviewable later?'}</p><div class="v26-options">${rotate(index===0?[`Measure ${p.measurable}.`,`Use only the most exciting visible outcome.`,`Replace missing information with confidence.`]:index===1?p.choices:[`Record the evidence, assumption, invalidation, and result for a later review.`,`Judge quality only by whether the outcome was profitable.`,`Rewrite the original plan after seeing the result.`],hash(x.key+index)%3).map(option=>`<button data-good="${option=== (index===0?`Measure ${p.measurable}.`:index===1?p.choices[0]:`Record the evidence, assumption, invalidation, and result for a later review.`)}" onclick="v26Choose(this)">${esc(option)}</button>`).join('')}</div><div class="v26-feedback"></div></div>`).join('')}
-        <div class="v26-lab-done"><b>Decision lab complete</b><p>You used the lesson’s actual mechanism, evidence, and boundary. That is the skill—not guessing a price.</p></div></section>
+        <div class="v26-lab-done"><b>${esc(x.title)} lab complete</b><p>You used this lesson’s mechanism, evidence standard, decision rule, and boundary. That is the skill—not guessing a price.</p></div></section>
       <section class="v26-section v26-misconception"><div class="v26-eyebrow">MISCONCEPTION CLINIC</div><h2>Correct a believable mistake</h2><button onclick="v26Reveal(this)"><b>“If I understand ${esc(x.title)}, the outcome should become predictable.”</b><span>Reveal correction +</span></button><div><p>${esc(p.failure)} The stronger standard is to use understanding to improve probability, evidence quality, and protection—not to manufacture certainty.</p></div></section>
       <section class="v26-section v26-teachback"><div class="v26-eyebrow">RETRIEVAL & TEACH-BACK</div><h2>Make the knowledge yours</h2><p>Without scrolling upward, explain the lesson in three sentences. Your note stays on this device.</p><textarea data-v26-note="${hash(x.key)}" oninput="v26Save(this)" placeholder="1. ${esc(x.title)} means…\n2. I would measure…\n3. The idea fails or changes when…"></textarea><small>Strong answers name the mechanism, one measurement, and one boundary.</small></section>
       <section class="v26-standard"><span>${esc(tierLabel)}</span><h2>${x.tier==='explorer'?'Free should create clarity—not give a teaser.':x.tier==='premium'?'VIP earns its value through application.':'Pro earns its value through integration and defence.'}</h2><p>${esc(x.depth)}</p></section>
@@ -265,7 +274,9 @@
   }
 
   function renderQuestions(levelId, lesson) {
-    return questionSet(levelId, lesson).map((item,index)=>`<div class="question-card vla-unique-question v26-question"><span>LESSON ${lesson.id} · CHALLENGE ${index+1}</span><p>${index+1}. ${esc(item.q)}</p>${item.answers.map((answer,answerIndex)=>`<label class="answer-option"><input type="radio" name="lesson-q-${index}" value="${answerIndex}" data-correct="${answerIndex===item.correctIndex}"><span>${esc(answer)}</span></label>`).join('')}<button type="button" class="vla-clue-btn" onclick="vlaToggleClue(this)">Need a clue?</button><div class="vla-clue">${esc(item.clue)}</div></div>`).join('');
+    const x=lessonData(levelId,lesson),p=x.profile;
+    const summary=`<section class="v26-explained-summary"><div class="v26-eyebrow">EXPLAINED SUMMARY · READ BEFORE THE QUESTIONS</div><h2>${esc(x.title)} in review</h2><p>${esc(p.mechanism)} The evidence to carry into the questions is ${esc(p.measurable)}. The important limitation is that ${esc(p.tension).replace(/^./,c=>c.toLowerCase())} A strong answer therefore applies this rule: ${esc(x.grounding?.decision || 'use observable evidence, name uncertainty, and keep the decision reviewable.')}</p><div><span><b>MECHANISM</b>${esc(p.mechanism)}</span><span><b>EVIDENCE</b>Measure ${esc(p.measurable)}.</span><span><b>BOUNDARY</b>${esc(p.tension)}</span></div></section>`;
+    return summary+questionSet(levelId, lesson).map((item,index)=>`<div class="question-card vla-unique-question v26-question"><span>LESSON ${lesson.id} · CHALLENGE ${index+1}</span><p>${index+1}. ${esc(item.q)}</p>${item.answers.map((answer,answerIndex)=>`<label class="answer-option"><input type="radio" name="lesson-q-${index}" value="${answerIndex}" data-correct="${answerIndex===item.correctIndex}"><span>${esc(answer)}</span></label>`).join('')}<button type="button" class="vla-clue-btn" onclick="vlaToggleClue(this)">Need a clue?</button><div class="vla-clue">${esc(item.clue)}</div></div>`).join('');
   }
 
   window.v26Choose = button => {
@@ -274,7 +285,8 @@
     const good = button.dataset.good === 'true';
     round.querySelectorAll('button').forEach(item => { item.disabled = true; if (item.dataset.good === 'true') item.classList.add('good'); });
     if (!good) button.classList.add('bad');
-    round.querySelector('.v26-feedback').textContent = good ? 'Strong. This choice is observable, reviewable, and consistent with the lesson.' : 'Close, but this choice adds confidence without improving the evidence or protection. The strongest response is highlighted.';
+    const topic=lab.dataset.topic||'this lesson';
+    round.querySelector('.v26-feedback').textContent = good ? `Strong. This choice applies the ${topic} evidence standard and keeps the decision reviewable.` : `Not yet. For ${topic}, this choice bypasses the lesson's evidence or boundary. The lesson-grounded response is highlighted.`;
     const index = +round.dataset.round;
     lab.querySelectorAll('.v26-lab-progress i')[index].classList.add('done');
     lab.querySelector('.v26-lab-head > span').textContent = `${index+1} / 3`;

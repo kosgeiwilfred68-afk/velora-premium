@@ -405,3 +405,16 @@ body.vl-light :is(.vls-shell,.vls-profile,.vlw-tabs) :is(h2,h3,h4,b,strong){colo
 body.vl-light :is(.vls-shell,.vls-profile,.vlw-tabs) :is(p,small,span){color:#6f647f!important}
 body.vl-light .v40-pfp-grid :is(button,label){color:#625775!important;border-color:#ddd4e9!important;background:linear-gradient(145deg,#fff,#f4f0fa)!important;box-shadow:0 8px 20px rgba(55,37,88,.07)}
 body.vl-light .v40-pfp-grid label i{color:#6744ac!important;background:#f8f4ff!important}
+body.vl-light .v26-connected{background:linear-gradient(145deg,#f5efff,#fff9ed)!important}
+body.vl-light .v26-connected>p{color:#4f4561!important}
+body.vl-light .v26-explained-summary{color:#2d2541!important;border-color:#d9cdea!important;background:linear-gradient(145deg,#fff,#f7f2fc)!important;box-shadow:0 18px 42px rgba(55,37,88,.08)!important}
+body.vl-light .v26-explained-summary>p{color:#625775!important}
+body.vl-light .v26-explained-summary span{color:#625775!important;border-color:#e1d9eb!important;background:#fff!important}
+body.vl-light .v26-explained-summary b{color:#6744ac!important}
+body.vl-light .lesson-content{color:#211936!important;border-color:#ded6e9!important;background:linear-gradient(145deg,#fff,#f7f4fb)!important;box-shadow:0 24px 62px rgba(55,37,88,.1)!important}
+body.vl-light .lesson-body{color:#211936!important;background:transparent!important}
+body.vl-light .lesson-navigation{border-color:#ded6e9!important;background:#fbf8ff!important}
+body.vl-light .lesson-content :is(h1,h2,h3,h4,h5,b,strong){color:#211936!important}
+body.vl-light .lesson-content :is(p,li,small,label,em){color:#625775!important}
+body.vl-light .lesson-content :is(.v26-eyebrow,.v26-hero>div>span,.v26-standard>span,.v26-question>span){color:#6744ac!important}
+body.vl-light .lesson-content .v26-teachback textarea{color:#2d2541!important;border-color:#ded6e9!important;background:#fff!important}
