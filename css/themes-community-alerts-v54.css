@@ -368,3 +368,40 @@ body.vl-light .v11-session,
 body.vl-light .v12-case,
 body.vl-light .v26-lesson{animation-duration:.32s}
 @media(prefers-reduced-motion:reduce){body.vl-light *{scroll-behavior:auto!important}body.vl-light :is(.stat-card,.vl2-course,.v37-post,.vl55-cards article,.vlw-product){transform:none!important}}
+
+/* Complete the Pearl theme across full-height pages and remaining dark cards. */
+html:has(body.vl-light),
+body.vl-light,
+body.vl-light .app-container,
+body.vl-light .main-content,
+body.vl-light .content-area{background:#f5f7fb!important}
+body.vl-light .app-container,
+body.vl-light .main-content{min-height:100vh!important}
+body.vl-light .content-area{min-height:calc(100vh - 72px)!important}
+
+body.vl-light :is(.vl31-hero>aside,.vlex-hero>aside,.vls-status){
+  color:#26334a!important;
+  border-color:#cfe8df!important;
+  background:linear-gradient(145deg,#eefaf6,#fff)!important;
+  box-shadow:0 14px 36px rgba(42,92,76,.09)!important
+}
+body.vl-light :is(.vl31-hero>aside,.vlex-hero>aside,.vls-status) :is(h2,h3,h4,b,strong,p,span,small){color:#26334a!important}
+body.vl-light :is(.vl31-hero>aside,.vlex-hero>aside,.vls-status) :is(.up,.good,.success){color:#087d5d!important}
+
+body.vl-light .vlex-side{background:#eef1f6!important;border-color:#e1e6ef!important}
+body.vl-light .vlex-side button{color:#65728a!important}
+body.vl-light .vlex-side .buy.active{color:#087d5d!important;background:#d9f5eb!important}
+body.vl-light .vlex-side .sell.active{color:#bd354f!important;background:#fde8ed!important}
+body.vl-light .vlex-ticket dl{color:#68758d!important;border-color:#e5deed!important}
+body.vl-light .vlex-ticket dd{color:#211936!important}
+
+body.vl-light :is(.vls-shell,.vls-profile,.vlw-tabs){
+  color:#2d2541!important;
+  border-color:#e1d9eb!important;
+  background:linear-gradient(145deg,#fff,#f8f5fc)!important;
+  box-shadow:0 14px 34px rgba(55,37,88,.075)!important
+}
+body.vl-light :is(.vls-shell,.vls-profile,.vlw-tabs) :is(h2,h3,h4,b,strong){color:#2d2541!important}
+body.vl-light :is(.vls-shell,.vls-profile,.vlw-tabs) :is(p,small,span){color:#6f647f!important}
+body.vl-light .v40-pfp-grid :is(button,label){color:#625775!important;border-color:#ddd4e9!important;background:linear-gradient(145deg,#fff,#f4f0fa)!important;box-shadow:0 8px 20px rgba(55,37,88,.07)}
+body.vl-light .v40-pfp-grid label i{color:#6744ac!important;background:#f8f4ff!important}
