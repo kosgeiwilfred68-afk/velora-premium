@@ -265,11 +265,8 @@
       { q: `Which review statement meets the ${x.course}, Lesson ${lesson.id} standard for ${x.title}?`, correct: `${p.tension} ${p.failure}`, wrong: [`Once ${x.title} is understood, surrounding conditions can be treated as secondary.`, `A successful outcome proves that every step in the ${x.title} process was high quality.`], clue: 'Use the trade-off and misconception clinic. The best answer keeps both usefulness and limitation visible.' }
     ];
     return raw.map((q,index)=>{
-      const lessonContext = `In ${x.course}, Lesson ${lesson.id} (${x.title})`;
-      const contextualCorrect = `${lessonContext}: ${q.correct}`;
-      const contextualWrong = q.wrong.map(answer=>`${lessonContext}: ${answer}`);
-      const answers = rotate([contextualCorrect,...contextualWrong],hash(`${x.key}:q:${index}`)%3);
-      return {...q, answers, correctIndex: answers.indexOf(contextualCorrect)};
+      const answers = rotate([q.correct,...q.wrong],hash(`${x.key}:q:${index}`)%3);
+      return {...q, answers, correctIndex: answers.indexOf(q.correct)};
     });
   }
 
