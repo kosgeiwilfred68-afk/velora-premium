@@ -40,9 +40,9 @@
   const readSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch{return new Set()}};
   const saveSeen=set=>localStorage.setItem(SEEN,JSON.stringify([...set].slice(-500)));
   async function api(path){const response=await fetch('/api'+path,{headers:{accept:'application/json',authorization:'Bearer '+token()}});if(!response.ok)throw Error('Live alerts unavailable');return response.json()}
-  function notify(title,copy,icon,type='message'){
+  function notify(title,copy,icon,type='message',sourceId=null){
     if(app()?.prefs?.notifications===false)return;
-    window.vlNotify?.(title,copy,icon,{type});
+    window.vlNotify?.(title,copy,icon,{type,sourceId,sourceKind:sourceId?'notice':null});
   }
   function messageItems(payload){
     const groups=(payload.groups||[]).flatMap(group=>(group.messages||[]).map(message=>({...message,kind:'group',room:group.name})));
@@ -62,7 +62,7 @@
         notify(item.kind==='group'?`New message in ${item.room}`:`Message from ${item.author||'a learner'}`,item.text||'Open Community to view the message.',item.kind==='group'?'◎':'◉');
       });
       notices.filter(x=>!seen.has('n:'+x.id)).slice(-3).forEach(item=>{
-        notify(item.type==='announcement'?`Announcement · ${item.title}`:item.title,item.body,item.type==='announcement'?'◇':'✦',item.type==='announcement'?'info':'message');
+        notify(item.type==='announcement'?`Announcement · ${item.title}`:item.title,item.body,item.type==='announcement'?'◇':'✦',item.type==='announcement'?'announcement':'message',item.id);
       });
       all.forEach(x=>seen.add(x));saveSeen(seen);
     }catch{}
