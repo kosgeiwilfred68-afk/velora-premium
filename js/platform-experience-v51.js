@@ -20,10 +20,8 @@ function connectReviewedEnhancements(){
   const addScript=src=>{if(document.querySelector(`script[data-vl-enhancement="${src}"]`))return;const script=document.createElement('script');script.src=src;script.async=false;script.dataset.vlEnhancement=src;document.head.appendChild(script)};
   addStyle('css/themes-community-alerts-v54.css?v=54.3');
   addStyle('css/market-learning-v55.css?v=55.2');
-  addStyle('css/shell-notifications-v59.css?v=59.0');
   addScript('js/route-render-guard-v53.js?v=53.2');
   addScript('js/academy-grounding-v58.js?v=58.0');
-  addScript('js/shell-notifications-v59.js?v=59.0');
   addScript('js/themes-community-alerts-v54.js?v=54.2');
   addScript('js/market-learning-v55.js?v=55.2');
 }
