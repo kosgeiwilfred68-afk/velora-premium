@@ -20,6 +20,7 @@
     if(localStorage.getItem('vl-sidebar-mini')==='1')setMini(true);
     const actions=document.querySelector('.header-actions');if(actions&&!actions.querySelector('.vl-quick-top'))actions.insertAdjacentHTML('afterbegin','<div class="vl-quick-top"><button onclick="navigateTo(\'wallet\')">Wallet</button><button onclick="navigateTo(\'community\')">Messages</button><button onclick="showLevel(\'crypto-basics\')">Continue</button></div>');
     document.querySelectorAll('.nav-item,.nav-child,.profile-btn,.icon-btn').forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click();}})});
+    document.querySelectorAll('.nav-item').forEach(item=>{const label=[...item.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join(' ').trim().replace(/\s+/g,' ')||item.dataset.view||'Navigation';item.setAttribute('aria-label',label)});
     document.querySelector('.search-box input')?.setAttribute('aria-label','Search lessons, topics, and coins');
   }
   window.renderDashboard=()=>{
