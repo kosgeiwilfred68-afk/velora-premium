@@ -1,2 +1,9 @@
-/* VE LORA branded page transition. */
-(()=>{const reveal=()=>requestAnimationFrame(()=>setTimeout(()=>document.documentElement.classList.remove('vl-brand-loading'),180));if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal,{once:true});else reveal();setTimeout(()=>document.documentElement.classList.remove('vl-brand-loading'),5000)})();
+/* VE LORA non-blocking branded reveal. */
+(()=>{
+  let closed=false;
+  const reveal=()=>{if(closed)return;closed=true;document.documentElement.classList.remove('vl-brand-loading')};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(reveal,320)));
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(reveal,120),{once:true});
+  addEventListener('pageshow',()=>setTimeout(reveal,80),{once:true});
+  setTimeout(reveal,900);
+})();
