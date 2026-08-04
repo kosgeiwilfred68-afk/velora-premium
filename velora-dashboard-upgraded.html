@@ -2075,7 +2075,7 @@
                             </div>
                             <div class="stat-card-progress">
                                 <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width:${Math.min(100,(account.streak||0)*10)}%"></div></div>
-                                <div class="progress-text">Complete a lesson to begin your streak</div>
+                                <div class="progress-text">${account.todayActive ? 'Today is secured—return tomorrow to extend it' : account.streak ? 'Complete one lesson today to protect your streak' : 'Complete a lesson to begin your streak'}</div>
                             </div>
                         </div>
                     </div>
@@ -2431,7 +2431,7 @@
                 <div class="lesson-body">${renderLessonBody(levelId, lesson)}
                     <h2>Mastery check</h2><p>Answer all three questions. A score of 2/3 unlocks completion and the lesson lab. You can retry as often as you need.</p>${renderQuestions(levelId, lesson)}
                     <button class="nav-btn next" onclick="submitLessonCheck('${levelId}', ${lessonIdx})">Check my understanding</button><div id="check-result" class="check-result"></div>
-                    <h2>Apply it in the lab</h2><div class="lesson-callout">${level.levelType === 'free' ? 'VIP Premium and VIP Pro members unlock guided practice labs after each lesson—built for safe, zero-capital decision practice.' : 'This lab is a simulated decision environment: no wallet connection, no live prices, and no real funds. The aim is a defensible process, not a guaranteed outcome.'}</div><button class="nav-btn prev" style="visibility:visible" onclick="${level.levelType === 'free' ? "showVipLock('Practice Labs')" : `openLessonSimulation('${levelId}', ${lessonIdx})`}">${level.levelType === 'free' ? 'Unlock VIP Practice Labs &#8594;' : `Open ${lesson.title} Lab &#8594;`}</button>
+                    <div class="v26-lab-launch"><span>INTERACTIVE · ZERO CAPITAL</span><h2>Your decision lab</h2><p><strong>Included in this lesson:</strong> practise the concept through three guided decisions. Use evidence, identify uncertainty, and choose a defensible response—without a wallet, live trade, or real funds.</p><button class="nav-btn next" onclick="document.querySelector('[data-v26-lab]')?.scrollIntoView({behavior:'smooth',block:'start'})">Open ${lesson.title} Decision Lab &#8594;</button></div>
                 </div><div class="lesson-navigation"><button class="nav-btn prev" ${lessonIdx === 0 ? 'style="visibility:hidden"' : `onclick="openLesson('${levelId}', ${lessonIdx - 1})"`}>Previous Lesson</button><button id="complete-lesson-btn" class="nav-btn next" ${lesson.status === 'completed' || lesson.checkPassed ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'} onclick="completeLesson('${levelId}', ${lessonIdx})">${lesson.status === 'completed' ? 'Lesson Complete ✓' : 'Complete Lesson ✓'}</button></div></div></div>`;
         }
 
