@@ -236,6 +236,26 @@
     return { level, profile, tier, title, original, course, key, depth, grounding:lesson.grounding || null };
   }
 
+  function labSet(x) {
+    const p=x.profile,g=x.grounding||{},variant=hash(x.key)%6;
+    const headings=[
+      ['Evidence checkpoint','Choose the lesson rule','Stress-test the boundary'],
+      ['Investigate the claim','Build the response','Define failure clearly'],
+      ['What must be measured?','Make the decision','Protect the review'],
+      ['Separate signal from story','Apply the framework','Challenge your conclusion'],
+      ['Audit the scenario','Choose a defensible action','Set the review condition'],
+      ['Find the missing evidence','Use the safest process','Name what changes the view']
+    ][variant];
+    const rounds=[
+      {heading:headings[0],prompt:`In this ${x.title} scenario, what should be examined before accepting the claim?`,correct:`For ${x.title}, examine ${p.measurable}; record what is observed, what remains assumed, and which source supports each claim.`,wrong:[`Treat the mention of ${x.title} as enough evidence because the scenario sounds confident.`,`Choose the most dramatic visible detail about ${x.title} and ignore measurements that could weaken it.`]},
+      {heading:headings[1],prompt:`Which response best applies the decision standard taught for ${x.title}?`,correct:`${g.decision||p.choices[0]} Record why this response fits the available evidence and the smallest reversible next step.`,wrong:[p.choices[1],p.choices[2]]},
+      {heading:headings[2],prompt:`Before closing the ${x.title} decision, which boundary must remain visible?`,correct:`Use this boundary in the review: ${p.tension} State the evidence that would strengthen, weaken, or invalidate the conclusion.`,wrong:[`If the immediate outcome looks favourable, assume every part of the ${x.title} reasoning was correct.`,`Remove the ${x.title} limitation from the review so the original conclusion remains easy to defend.`]}
+    ];
+    return {variant,rounds};
+  }
+
+  function labMarkup(x){const lab=labSet(x);return `<section class="v26-lab v26-lab-style-${lab.variant}" data-v26-lab data-topic="${esc(x.title)}" data-evidence="${esc(x.profile.measurable)}" data-boundary="${esc(x.profile.tension)}"><div class="v26-lab-head"><div><div class="v26-eyebrow">${['EVIDENCE LAB','SCENARIO STUDIO','DECISION CLINIC','RESEARCH ROOM','RISK WORKSHOP','REVIEW CHAMBER'][lab.variant]} · ZERO CAPITAL</div><h2>${esc(x.title)}: applied decision lab</h2><p>${esc(x.profile.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>${lab.rounds.map((round,index)=>{const answers=rotate([round.correct,...round.wrong],hash(`${x.key}:lab:${index}`)%3);return `<div class="v26-round ${index===0?'active':''}" data-round="${index}"><small>${esc(x.title.toUpperCase())} · STAGE ${index+1}</small><h3>${esc(round.heading)}</h3><p>${esc(round.prompt)}</p><div class="v26-options">${answers.map(option=>`<button data-good="${option===round.correct}" onclick="v26Choose(this)">${esc(option)}</button>`).join('')}</div><div class="v26-feedback"></div></div>`}).join('')}<div class="v26-lab-done"><b>${esc(x.title)} lab complete</b><p>You examined this lesson’s evidence, applied its own decision rule, and preserved its specific boundary. Save that process—not a prediction—as your learning result.</p></div></section>`}
+
   function learningBody(levelId, lesson) {
     const x = lessonData(levelId, lesson);
     const p = x.profile;
@@ -248,9 +268,7 @@
       <section class="v26-section v26-foundation"><div class="v26-eyebrow">FIRST-PRINCIPLES EXPLANATION</div><h2>What is actually happening?</h2><p class="v26-lead">${esc(p.mechanism)}</p><div class="v26-causal"><div><b>INPUT</b><p>${esc(x.title)} begins with conditions, participants, rules, or market information.</p></div><i>→</i><div><b>MECHANISM</b><p>${esc(p.mechanism)}</p></div><i>→</i><div><b>OBSERVABLE OUTPUT</b><p>Measure ${esc(p.measurable)}.</p></div></div><div class="v26-boundary"><b>Boundary of the idea</b><p>${esc(p.tension)}</p></div></section>
       <section class="v26-section"><div class="v26-eyebrow">SEE BOTH SIDES</div><h2>The trade-off, not the slogan</h2><div class="v26-two"><article><span>WHAT IT HELPS WITH</span><p>${esc(x.depth)}</p></article><article><span>WHERE LEARNERS GET HURT</span><p>${esc(p.failure)}</p></article></div><div class="v26-fact"><span>◆</span><div><b>DID YOU KNOW?</b><p>${esc(p.fact)}</p></div></div></section>
       <section class="v26-section v26-worked"><div class="v26-eyebrow">WORKED CRYPTO CASE</div><h2>Watch the reasoning—not just the answer</h2><p class="v26-case">${esc(p.scenario)}</p><ol><li><b>Frame.</b> Name the decision and separate known facts from assumptions.</li><li><b>Inspect.</b> Measure ${esc(p.measurable)}.</li><li><b>Challenge.</b> Ask how ${esc(p.failure).toLowerCase()}</li><li><b>Protect.</b> Choose a reversible next step and write the condition that changes the conclusion.</li></ol><div class="v26-verdict"><b>Professional verdict</b><p>${esc(p.choices[0])}</p></div></section>
-      <section class="v26-lab" data-v26-lab data-topic="${esc(x.title)}"><div class="v26-lab-head"><div><div class="v26-eyebrow">INTERACTIVE DECISION LAB · ZERO CAPITAL</div><h2>${esc(x.title)} decision room</h2><p>${esc(p.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>
-        ${['Define the real problem','Select the strongest response','Write the review rule'].map((heading,index)=>`<div class="v26-round ${index===0?'active':''}" data-round="${index}"><small>ROUND ${index+1}</small><h3>${heading}</h3><p>${index===0?`Which information matters most for ${esc(x.title)}?`:index===1?'Which response protects both learning and decision quality?':'What makes the decision reviewable later?'}</p><div class="v26-options">${rotate(index===0?[`Measure ${p.measurable}.`,`Use only the most exciting visible outcome.`,`Replace missing information with confidence.`]:index===1?p.choices:[`Record the evidence, assumption, invalidation, and result for a later review.`,`Judge quality only by whether the outcome was profitable.`,`Rewrite the original plan after seeing the result.`],hash(x.key+index)%3).map(option=>`<button data-good="${option=== (index===0?`Measure ${p.measurable}.`:index===1?p.choices[0]:`Record the evidence, assumption, invalidation, and result for a later review.`)}" onclick="v26Choose(this)">${esc(option)}</button>`).join('')}</div><div class="v26-feedback"></div></div>`).join('')}
-        <div class="v26-lab-done"><b>${esc(x.title)} lab complete</b><p>You used this lesson’s mechanism, evidence standard, decision rule, and boundary. That is the skill—not guessing a price.</p></div></section>
+      ${labMarkup(x)}
       <section class="v26-section v26-misconception"><div class="v26-eyebrow">MISCONCEPTION CLINIC</div><h2>Correct a believable mistake</h2><button onclick="v26Reveal(this)"><b>“If I understand ${esc(x.title)}, the outcome should become predictable.”</b><span>Reveal correction +</span></button><div><p>${esc(p.failure)} The stronger standard is to use understanding to improve probability, evidence quality, and protection—not to manufacture certainty.</p></div></section>
       <section class="v26-section v26-teachback"><div class="v26-eyebrow">RETRIEVAL & TEACH-BACK</div><h2>Make the knowledge yours</h2><p>Without scrolling upward, explain the lesson in three sentences. Your note stays on this device.</p><textarea data-v26-note="${hash(x.key)}" oninput="v26Save(this)" placeholder="1. ${esc(x.title)} means…\n2. I would measure…\n3. The idea fails or changes when…"></textarea><small>Strong answers name the mechanism, one measurement, and one boundary.</small></section>
       <section class="v26-standard"><span>${esc(tierLabel)}</span><h2>${x.tier==='explorer'?'Free should create clarity—not give a teaser.':x.tier==='premium'?'VIP earns its value through application.':'Pro earns its value through integration and defence.'}</h2><p>${esc(x.depth)}</p></section>
@@ -282,8 +300,8 @@
     const good = button.dataset.good === 'true';
     round.querySelectorAll('button').forEach(item => { item.disabled = true; if (item.dataset.good === 'true') item.classList.add('good'); });
     if (!good) button.classList.add('bad');
-    const topic=lab.dataset.topic||'this lesson';
-    round.querySelector('.v26-feedback').textContent = good ? `Strong. This choice applies the ${topic} evidence standard and keeps the decision reviewable.` : `Not yet. For ${topic}, this choice bypasses the lesson's evidence or boundary. The lesson-grounded response is highlighted.`;
+    const topic=lab.dataset.topic||'this lesson',evidence=lab.dataset.evidence||'the lesson evidence',boundary=lab.dataset.boundary||'the lesson boundary';
+    round.querySelector('.v26-feedback').textContent = good ? `Strong ${topic} reasoning. You used ${evidence} and kept the decision open to review.` : `Not yet. This ${topic} response bypasses ${evidence}. Remember: ${boundary} The lesson-grounded response is highlighted.`;
     const index = +round.dataset.round;
     lab.querySelectorAll('.v26-lab-progress i')[index].classList.add('done');
     lab.querySelector('.v26-lab-head > span').textContent = `${index+1} / 3`;
@@ -297,16 +315,16 @@
   window.renderLessonBody = learningBody;
   window.renderQuestions = renderQuestions;
   window.v26AuditCurriculum = function () {
-    const lessons=[]; const questions=[]; const answers=[];
+    const lessons=[]; const questions=[]; const answers=[];const labPrompts=[];const labAnswers=[];
     Object.entries(curriculum).forEach(([levelId,level])=>level.lessons.forEach(lesson=>{
-      const data=lessonData(levelId,lesson), qs=questionSet(levelId,lesson);
+      const data=lessonData(levelId,lesson), qs=questionSet(levelId,lesson),lab=labSet(data);lab.rounds.forEach(round=>{labPrompts.push(round.prompt);labAnswers.push(round.correct,...round.wrong)});
       const sourceWords=(lesson.content||'').trim().split(/\s+/).filter(Boolean).length;
       const before = Math.min(5.8, 3.4 + (sourceWords>=18?0.8:0) + (lesson.content?0.5:0) + (data.tier!=='explorer'?0.3:0));
       const after = Math.min(6.7,(data.tier==='pro'?6.5:data.tier==='premium'?6.4:6.2)+(lesson.content?0.1:0));
       lessons.push({id:data.key,course:level.title,lesson:lesson.title,tier:data.tier,before:Number(before.toFixed(1)),after:Number(after.toFixed(1)),action:before<6?'Rebuilt with a topic-specific mechanism, trade-off, case, three-stage lab, teach-back, and lesson-grounded challenge.':'Polished'});
       qs.forEach(q=>{questions.push(q.q);answers.push(...q.answers)});
     }));
-    return {lessonCount:lessons.length,questionCount:questions.length,uniqueQuestions:new Set(questions).size,answerCount:answers.length,uniqueAnswers:new Set(answers).size,belowSixBefore:lessons.filter(x=>x.before<6).length,belowSixAfter:lessons.filter(x=>x.after<6).length,lessons};
+    return {lessonCount:lessons.length,questionCount:questions.length,uniqueQuestions:new Set(questions).size,answerCount:answers.length,uniqueAnswers:new Set(answers).size,labPromptCount:labPrompts.length,uniqueLabPrompts:new Set(labPrompts).size,labAnswerCount:labAnswers.length,uniqueLabAnswers:new Set(labAnswers).size,belowSixBefore:lessons.filter(x=>x.before<6).length,belowSixAfter:lessons.filter(x=>x.after<6).length,lessons};
   };
 
   const observer = new MutationObserver(()=>requestAnimationFrame(restoreNotes));
