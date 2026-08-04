@@ -237,24 +237,34 @@
   }
 
   function labSet(x) {
-    const p=x.profile,g=x.grounding||{},variant=hash(x.key)%6;
-    const headings=[
-      ['Evidence checkpoint','Choose the lesson rule','Stress-test the boundary'],
-      ['Investigate the claim','Build the response','Define failure clearly'],
-      ['What must be measured?','Make the decision','Protect the review'],
-      ['Separate signal from story','Apply the framework','Challenge your conclusion'],
-      ['Audit the scenario','Choose a defensible action','Set the review condition'],
-      ['Find the missing evidence','Use the safest process','Name what changes the view']
+    const p=x.profile,g=x.grounding||{},variant=hash(x.key)%12;
+    const scenario=g.scenario||p.scenario;
+    const evidence=g.evidence||p.measurable;
+    const boundary=g.boundary||p.tension;
+    const decision=g.decision||p.choices[0];
+    const formats=[
+      ['Evidence audit','Locate the missing proof','Approve, pause, or reject','Write the invalidation'],
+      ['Scenario desk','Separate fact from assumption','Choose the next move','Schedule the review'],
+      ['Risk clinic','Expose the hidden weakness','Reduce the vulnerable step','Define the safety limit'],
+      ['Research room','Rank the useful evidence','Build a defensible conclusion','Challenge the conclusion'],
+      ['Decision path','Identify the first fork','Select the reversible path','Name the exit condition'],
+      ['Verification board','Check the strongest claim','Choose the verification route','Record what remains unknown'],
+      ['Signal laboratory','Filter noise from evidence','Respond to the confirmed signal','Test the failure case'],
+      ['Trade-off studio','Identify what is gained','Accept the responsible compromise','Protect against the cost'],
+      ['Red-team chamber','Attack the original claim','Replace the weak process','State the strongest objection'],
+      ['Systems workshop','Trace the moving parts','Repair the broken link','Test the repaired system'],
+      ['Case conference','Diagnose the learner error','Prescribe the disciplined action','Set the follow-up test'],
+      ['Review tribunal','Present the evidence','Defend the decision','Declare what overturns it']
     ][variant];
     const rounds=[
-      {heading:headings[0],prompt:`In this ${x.title} scenario, what should be examined before accepting the claim?`,correct:`For ${x.title}, examine ${p.measurable}; record what is observed, what remains assumed, and which source supports each claim.`,wrong:[`Treat the mention of ${x.title} as enough evidence because the scenario sounds confident.`,`Choose the most dramatic visible detail about ${x.title} and ignore measurements that could weaken it.`]},
-      {heading:headings[1],prompt:`Which response best applies the decision standard taught for ${x.title}?`,correct:`${g.decision||p.choices[0]} Record why this response fits the available evidence and the smallest reversible next step.`,wrong:[p.choices[1],p.choices[2]]},
-      {heading:headings[2],prompt:`Before closing the ${x.title} decision, which boundary must remain visible?`,correct:`Use this boundary in the review: ${p.tension} State the evidence that would strengthen, weaken, or invalidate the conclusion.`,wrong:[`If the immediate outcome looks favourable, assume every part of the ${x.title} reasoning was correct.`,`Remove the ${x.title} limitation from the review so the original conclusion remains easy to defend.`]}
+      {heading:formats[1],prompt:`${scenario} Which evidence set answers the specific problem in “${x.title}”?`,correct:`Examine ${evidence}; distinguish the observed facts from assumptions before continuing.`,wrong:[`Treat confidence about ${x.title} as a substitute for evidence.`,`Use only the detail that supports the first conclusion and leave conflicting evidence unrecorded.`]},
+      {heading:formats[2],prompt:`The evidence review is incomplete. Which action follows the rule taught in “${x.title}”?`,correct:`${decision} Document why that choice fits this scenario before taking the next step.`,wrong:[p.choices[1],p.choices[2]]},
+      {heading:formats[3],prompt:`The team must now close its “${x.title}” case. What limitation must remain in the final record?`,correct:`${boundary} Record the exact observation that would strengthen, weaken, or overturn this conclusion.`,wrong:[`A favourable immediate result removes the need to review the ${x.title} process.`,`Keep the conclusion fixed even if later evidence contradicts the original ${x.title} assumption.`]}
     ];
-    return {variant,rounds};
+    return {variant,format:formats[0],scenario,evidence,boundary,rounds};
   }
 
-  function labMarkup(x){const lab=labSet(x);return `<section class="v26-lab v26-lab-style-${lab.variant}" data-v26-lab data-topic="${esc(x.title)}" data-evidence="${esc(x.profile.measurable)}" data-boundary="${esc(x.profile.tension)}"><div class="v26-lab-head"><div><div class="v26-eyebrow">${['EVIDENCE LAB','SCENARIO STUDIO','DECISION CLINIC','RESEARCH ROOM','RISK WORKSHOP','REVIEW CHAMBER'][lab.variant]} · ZERO CAPITAL</div><h2>${esc(x.title)}: applied decision lab</h2><p>${esc(x.profile.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>${lab.rounds.map((round,index)=>{const answers=rotate([round.correct,...round.wrong],hash(`${x.key}:lab:${index}`)%3);return `<div class="v26-round ${index===0?'active':''}" data-round="${index}"><small>${esc(x.title.toUpperCase())} · STAGE ${index+1}</small><h3>${esc(round.heading)}</h3><p>${esc(round.prompt)}</p><div class="v26-options">${answers.map(option=>`<button data-good="${option===round.correct}" onclick="v26Choose(this)">${esc(option)}</button>`).join('')}</div><div class="v26-feedback"></div></div>`}).join('')}<div class="v26-lab-done"><b>${esc(x.title)} lab complete</b><p>You examined this lesson’s evidence, applied its own decision rule, and preserved its specific boundary. Save that process—not a prediction—as your learning result.</p></div></section>`}
+  function labMarkup(x){const lab=labSet(x);return `<section class="v26-lab v26-lab-style-${lab.variant%6}" data-v26-lab data-topic="${esc(x.title)}" data-evidence="${esc(lab.evidence)}" data-boundary="${esc(lab.boundary)}"><div class="v26-lab-head"><div><div class="v26-eyebrow">${esc(lab.format.toUpperCase())} · ZERO CAPITAL</div><h2>${esc(x.title)}: ${esc(lab.format.toLowerCase())}</h2><p>${esc(lab.scenario)}</p></div><span>0 / 3</span></div><div class="v26-lab-progress"><i></i><i></i><i></i></div>${lab.rounds.map((round,index)=>{const answers=rotate([round.correct,...round.wrong],hash(`${x.key}:lab:${index}`)%3);return `<div class="v26-round ${index===0?'active':''}" data-round="${index}"><small>${esc(x.course.toUpperCase())} · ${esc(lab.format.toUpperCase())} · ${index+1}/3</small><h3>${esc(round.heading)}</h3><p>${esc(round.prompt)}</p><div class="v26-options">${answers.map(option=>`<button data-good="${option===round.correct}" onclick="v26Choose(this)">${esc(option)}</button>`).join('')}</div><div class="v26-feedback"></div></div>`}).join('')}<div class="v26-lab-done"><b>${esc(x.title)} case resolved</b><p>Your final record used ${esc(lab.evidence)} and preserved this boundary: ${esc(lab.boundary)}</p></div></section>`}
 
   function learningBody(levelId, lesson) {
     const x = lessonData(levelId, lesson);
