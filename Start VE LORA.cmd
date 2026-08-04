@@ -2,9 +2,9 @@
 setlocal
 title VE LORA
 echo.
-echo Opening VE LORA Production...
-echo Your account, progress, Community and membership are connected online.
+echo Opening VE LORA...
+echo Connecting your account and learning progress.
 echo.
-start "" "https://ve-lora.onrender.com/login.html"
-timeout /t 2 /nobreak >nul
+start "" "https://ve-lora.onrender.com/login.html?release=f7e47a3"
+timeout /t 1 /nobreak >nul
 exit
