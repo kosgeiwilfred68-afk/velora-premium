@@ -27,6 +27,7 @@ const lessonRewards = {
 const courseAccess = {
   'crypto-basics': 'explorer', blockchain: 'explorer', 'wallet-security': 'explorer', 'market-vocab': 'explorer',
   'technical-analysis': 'premium', candlestick: 'premium', 'risk-management': 'premium', 'trading-psychology': 'premium',
+  'trading-platform-lab': 'explorer',
   institutional: 'pro', 'smart-money': 'pro', 'ai-trading': 'pro', 'mastery-lab': 'pro',
   'bitcoin-academy': 'explorer', 'ethereum-academy': 'explorer', 'solana-academy': 'explorer', 'bnb-academy': 'explorer', 'meme-academy': 'explorer'
 };
@@ -34,7 +35,8 @@ const tierRank = { explorer: 0, premium: 1, pro: 2 };
 function rewardFor(lessonId, user) {
   if (lessonRewards[lessonId]) return lessonRewards[lessonId];
   const [course, rawIndex] = lessonId.split(':'); const index = Number(rawIndex);
-  if (!Number.isInteger(index) || index < 0 || index > 11 || !courseAccess[course]) return null;
+  const finalLessonIndex = course === 'trading-platform-lab' ? 14 : 11;
+  if (!Number.isInteger(index) || index < 0 || index > finalLessonIndex || !courseAccess[course]) return null;
   let tier = courseAccess[course];
   if (course.endsWith('-academy')) tier = index < 2 ? 'explorer' : index < 7 ? 'premium' : 'pro';
   if (tierRank[accessPlan(user)] < tierRank[tier]) return { denied: tier };
