@@ -27,7 +27,7 @@ const lessonRewards = {
 const courseAccess = {
   'crypto-basics': 'explorer', blockchain: 'explorer', 'wallet-security': 'explorer', 'market-vocab': 'explorer',
   'technical-analysis': 'premium', candlestick: 'premium', 'risk-management': 'premium', 'trading-psychology': 'premium',
-  'trading-platform-lab': 'explorer',
+  'trading-platform-lab': 'explorer', 'crypto-awareness-hub': 'explorer',
   institutional: 'pro', 'smart-money': 'pro', 'ai-trading': 'pro', 'mastery-lab': 'pro',
   'bitcoin-academy': 'explorer', 'ethereum-academy': 'explorer', 'solana-academy': 'explorer', 'bnb-academy': 'explorer', 'meme-academy': 'explorer'
 };
@@ -35,10 +35,11 @@ const tierRank = { explorer: 0, premium: 1, pro: 2 };
 function rewardFor(lessonId, user) {
   if (lessonRewards[lessonId]) return lessonRewards[lessonId];
   const [course, rawIndex] = lessonId.split(':'); const index = Number(rawIndex);
-  const finalLessonIndex = course === 'trading-platform-lab' ? 14 : 11;
+  const finalLessonIndex = course === 'trading-platform-lab' ? 14 : course === 'crypto-awareness-hub' ? 24 : 11;
   if (!Number.isInteger(index) || index < 0 || index > finalLessonIndex || !courseAccess[course]) return null;
   let tier = courseAccess[course];
   if (course.endsWith('-academy')) tier = index < 2 ? 'explorer' : index < 7 ? 'premium' : 'pro';
+  if (course === 'crypto-awareness-hub') tier = index < 8 ? 'explorer' : index < 17 ? 'premium' : 'pro';
   if (tierRank[accessPlan(user)] < tierRank[tier]) return { denied: tier };
   return { xp: tier === 'pro' ? 100 : tier === 'premium' ? 75 : 50, coins: tier === 'pro' ? 30 : tier === 'premium' ? 20 : 12 };
 }
@@ -168,7 +169,7 @@ const cleanFeedbackText=(value,limit=1500)=>String(value||'').replace(/[\u0000-\
 function feedbackRateLimit(db,userId){const now=Date.now(),recent=db.feedback.filter(item=>item.userId===userId&&now-new Date(item.createdAt).getTime()<3600000);if(recent.some(item=>now-new Date(item.createdAt).getTime()<30000))return 'Please wait 30 seconds before sending more feedback.';if(recent.length>=5)return 'You have shared several responses recently. Please try again in about an hour.';return null}
 function feedbackPublic(item){const {adminNotes:_,userId:__,updatedBy:___,...safe}=item;return safe}
 function feedbackMetrics(items){const ratings=items.filter(x=>Number.isInteger(x.rating)),recommend=items.filter(x=>x.recommendation),count=(fn)=>items.filter(fn).length,by=field=>Object.fromEntries([...new Set(items.map(x=>x[field]).filter(Boolean))].map(value=>[value,count(x=>x[field]===value)]));const featureWords=new Map();items.filter(x=>x.category==='feature-request').forEach(x=>cleanFeedbackText([x.add,x.improve,x.clarity].join(' '),1000).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>4&&!['would','should','could','about','please','there','their','better','feature'].includes(w)).forEach(w=>featureWords.set(w,(featureWords.get(w)||0)+1)));return{total:items.length,averageRating:ratings.length?Number((ratings.reduce((n,x)=>n+x.rating,0)/ratings.length).toFixed(2)):0,recommendationRate:recommend.length?Math.round(count(x=>x.recommendation==='yes')/recommend.length*100):0,new:count(x=>x.status==='new'),unresolved:count(x=>!['implemented','declined','duplicate'].includes(x.status)),featureRequests:count(x=>x.category==='feature-request'),technical:count(x=>['technical','security','payments'].includes(x.category)),contentComplaints:count(x=>['lessons','labs','quizzes','academy'].includes(x.category)&&(x.rating||5)<=2),negative:count(x=>(x.rating||5)<=2||x.recommendation==='no'),positive:count(x=>(x.rating||0)>=4&&x.recommendation==='yes'),byPlan:by('plan'),byCategory:by('category'),byStatus:by('status'),byPriority:by('priority'),topFeatureTerms:[...featureWords].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([term,count])=>({term,count}))}}
-const configuredLessonTotal=219;
+const configuredLessonTotal=244;
 const dayMs=86400000;
 const dateMs=value=>{const stamp=new Date(value||0).getTime();return Number.isFinite(stamp)?stamp:0};
 const adminPage=(items,query,defaultSize=25)=>{const page=Math.max(1,Number(query.get('page'))||1),pageSize=Math.min(100,Math.max(10,Number(query.get('pageSize'))||defaultSize)),total=items.length,start=(page-1)*pageSize;return{items:items.slice(start,start+pageSize),page,pageSize,total,pages:Math.max(1,Math.ceil(total/pageSize))}};
