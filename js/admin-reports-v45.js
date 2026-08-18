@@ -8,7 +8,7 @@
     if(!cards.length||busy||(cards.length===lastCount&&cards.every(card=>card.dataset.enriched)))return;
     busy=true;
     try{
-      const response=await fetch('/api/admin/reports',{headers:{authorization:'Bearer '+localStorage.getItem('velora-session-token')}}),result=await response.json();
+      const response=await fetch('/api/admin/reports',{headers:{authorization:'Bearer '+localStorage.getItem('velora-admin-session-token')}}),result=await response.json();
       if(!response.ok)return;
       cards.forEach((card,index)=>{
         const report=result.reports[index];

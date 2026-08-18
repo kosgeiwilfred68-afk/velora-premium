@@ -27,6 +27,8 @@ for(const script of scripts){const result=spawnSync(process.execPath,['--check',
 for(const script of ['backend/server.mjs','backend/config.mjs','backend/providers.mjs']){const full=join(root,script),result=spawnSync(process.execPath,['--check',full],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script}: ${String(result.stderr).split('\n')[0]}`)}
 const dashboard=readFileSync(join(root,'velora-dashboard-upgraded.html'),'utf8');
 const server=readFileSync(join(root,'backend/server.mjs'),'utf8');
+const adminSessionFiles=['admin-login.html','js/admin-control-v21.js','js/admin-live-v36.js','js/admin-reports-v45.js','js/admin-feedback-v80.js','js/founder-control-v81.js'];
+const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,file),'utf8'));
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
@@ -38,7 +40,8 @@ const serverInvariants={
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
   requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
-  paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server)
+  paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),
+  isolatedAdminSession:adminSessionSources.every(source=>source.includes('velora-admin-session-token')&&!source.includes("'velora-session-token'"))
 };
 const checks={
   pages:pages.length,

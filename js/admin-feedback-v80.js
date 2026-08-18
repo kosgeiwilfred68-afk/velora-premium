@@ -1,7 +1,7 @@
 /* VE LORA Admin v80 — protected founder listening dashboard. */
 (()=>{'use strict';
 let timer=null,lastData=null;
-const token=()=>localStorage.getItem('velora-session-token');
+const token=()=>localStorage.getItem('velora-admin-session-token');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,options={})=>{const response=await fetch(`/api${path}`,{...options,headers:{'content-type':'application/json',authorization:`Bearer ${token()}`,...(options.headers||{})}}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Feedback request failed.');return data};
 function injectNav(){const nav=document.querySelector('.vlad-nav');if(!nav||nav.querySelector('[data-admin-view="feedback"]')||nav.querySelector('.v80-admin-nav'))return;const footer=nav.querySelector('footer'),button=document.createElement('button');button.className='v80-admin-nav';button.innerHTML='<i>💬</i><span>Student Feedback</span>';button.onclick=window.v80AdminFeedback;nav.insertBefore(button,footer)}
