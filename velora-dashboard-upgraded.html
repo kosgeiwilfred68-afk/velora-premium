@@ -2229,12 +2229,12 @@
                                     <div class="action-desc">Stay updated with<br>latest crypto news</div>
                                     <div class="action-btn secondary">View Market &#8250;</div>
                                 </div>
-                                <div class="action-card locked-overlay" onclick="showVipLock('Trading Simulator')">
+                                <div class="action-card" onclick="navigateTo('simulator')">
                                     <div class="action-icon" style="background:rgba(16,185,129,0.15)">&#128202;</div>
                                     <div class="action-title">Trading Simulator</div>
                                     <div class="action-desc">Practice trading<br>risk-free</div>
                                     <div class="action-btn secondary">Start Trading &#8250;</div>
-                                    <div class="locked-badge"><span>&#128274;</span> VIP Only</div>
+                                    <div class="locked-badge"><span>&#9671;</span> FREE PRACTICE</div>
                                 </div>
                                 <div class="action-card">
                                     <div class="action-icon" style="background:rgba(245,158,11,0.15)">&#128101;</div>
@@ -2591,7 +2591,7 @@
         function renderSimulator() {
             const fallback = { levelId: 'crypto-basics', lessonIdx: 3 };
             const active = currentLesson || fallback, level = curriculum[active.levelId], lesson = level.lessons[active.lessonIdx], model = lessonModel(active.levelId, lesson);
-            if (level.levelType === 'free') { showVipLock('Trading Simulator'); return; }
+            // Explorer can use the market-order practice desk; deeper tools are tiered inside it.
             document.getElementById('content-area').innerHTML = `<div class="fade-in"><div style="display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px;flex-wrap:wrap;"><div><div class="badge-${level.levelType}" style="display:inline-flex;margin-bottom:10px;">VE LORA PRACTICE LAB</div><h1 style="font-size:32px;font-weight:800;">${lesson.title}: Decision Lab</h1><p style="color:var(--text-secondary);margin-top:8px;">A scenario built from the lesson you are studying. No live trades. No real money.</p></div><button class="nav-btn prev" onclick="openLesson('${active.levelId}', ${active.lessonIdx})">&#8592; Back to lesson</button></div>
                 <div class="sim-grid"><div class="simulation-card"><div style="font-size:12px;color:var(--accent-gold);font-weight:700;letter-spacing:1px;margin-bottom:12px;">SCENARIO</div><h2 style="margin:0 0 12px;">A high-confidence claim arrives</h2><p style="color:var(--text-secondary);line-height:1.75;">A friend shares a time-sensitive post connected to <strong>${model.focus}</strong>. It sounds convincing, but the source, incentives, and downside are unclear. Your task is to choose the next action that best protects learning and capital.</p><div class="lesson-callout"><strong>Lab objective:</strong> ${model.theme[1]}. A good answer is the one with a clear process—not the most exciting story.</div><div id="simulation-choices"><button class="sim-choice" onclick="gradeSimulation(this, false)">Act immediately so I do not miss the opportunity.</button><button class="sim-choice" onclick="gradeSimulation(this, true)">Pause, verify the claim with reliable sources, define the downside, then choose a reversible next step.</button><button class="sim-choice" onclick="gradeSimulation(this, false)">Ask strangers online to confirm that the claim is guaranteed.</button></div><div id="simulation-result" class="check-result"></div></div>
                 <div class="simulation-card"><div style="font-size:12px;color:var(--accent-purple-light);font-weight:700;letter-spacing:1px;margin-bottom:12px;">YOUR PROCESS CARD</div><h3 style="margin:0 0 16px;">Before any real decision</h3><ul style="color:var(--text-secondary);line-height:2;padding-left:20px;"><li>What exactly is the claim?</li><li>What evidence would verify it?</li><li>What is the downside if I am wrong?</li><li>What is my smallest reversible next step?</li></ul><div style="border-top:1px solid var(--border-color);padding-top:16px;color:var(--text-muted);font-size:13px;line-height:1.6;">Completion is based on the quality of the process, not a profit outcome. Continue through the Academy to unlock deeper, discipline-specific labs.</div></div></div></div>`;
@@ -2741,7 +2741,7 @@
     <script src="js/community-command.js"></script>
     <script src="js/settings-world-class.js"></script>
     <script src="js/community-live-chat.js"></script>
-    <script src="js/platform-application.js?v=9f587ba"></script>
+    <script src="js/platform-application.js?v=88.0"></script>
     <script src="js/dashboard-premium-v2.js"></script>
     <script src="js/community-hub-v3.js"></script>
     <script src="js/community-groups-v4.js"></script>
@@ -2810,8 +2810,8 @@
     <link rel="stylesheet" href="css/academy-meme-studios-v77.css?v=77.0">
     <script src="js/academy-meme-studios-v77.js?v=77.0"></script>
     <script src="js/academy-masterpiece-v26.js?v=26.19"></script>
-    <link rel="stylesheet" href="css/platform-signature-v27.css?v=27.0">
-    <script src="js/platform-signature-v27.js?v=27.0"></script>
+    <link rel="stylesheet" href="css/platform-signature-v27.css?v=88.0">
+    <script src="js/platform-signature-v27.js?v=88.0"></script>
     <link rel="stylesheet" href="css/community-live-v37.css?v=37.0">
     <script src="js/community-live-v37.js?v=37.0"></script>
     <link rel="stylesheet" href="css/community-profile-v38.css?v=38.0">
@@ -2838,6 +2838,8 @@
     <script src="js/crypto-awareness-hub-v85.js?v=85.0"></script>
     <link rel="stylesheet" href="css/awareness-depth-v86.css?v=86.0">
     <script src="js/awareness-depth-v86.js?v=86.0"></script>
+    <link rel="stylesheet" href="css/market-simulator-v88.css?v=88.0">
+    <script src="js/market-simulator-v88.js?v=88.0"></script>
     <link rel="stylesheet" href="css/student-feedback-v80.css?v=80.0">
     <script src="js/student-feedback-v80.js?v=80.0"></script>
 </body>
