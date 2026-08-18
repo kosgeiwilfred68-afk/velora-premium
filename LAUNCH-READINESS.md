@@ -11,6 +11,7 @@ The application code is suitable for continued real-user testing, but paid publi
 - HTTPS production hosting with security headers and an honest health endpoint.
 - Registration with duplicate-email protection and mandatory one-time email verification for new accounts.
 - Secure password reset, password change, session revocation and optional student email two-step verification.
+- Password-confirmed self-service learner-account deletion, with associated VE LORA learning and Community records removed and the deleted session invalidated.
 - Administrator access protected by role checks plus a 2FA-verified Admin session.
 - Explorer, VIP Premium and VIP Pro lesson-progress permissions enforced by the server.
 - Server-recorded progress, streak activity, educational XP/VLC rewards and completion-based certificates.

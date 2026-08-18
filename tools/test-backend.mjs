@@ -90,8 +90,9 @@ try{
   await check('ordinary learners cannot access Admin APIs',async()=>{await expect('/api/admin/v2/founder',403,{token:explorer})});
   await check('Admin requires and accepts a second factor',async()=>{const initial=await expect('/api/auth/login',503,{method:'POST',body:{email:'admin@example.com',password}});assert.equal(initial.data.fallbackAvailable,true);const {data}=await expect('/api/auth/login',200,{method:'POST',body:{email:'admin@example.com',password,authenticatorFallback:true,otp:totp(adminSecret)}});assert.ok(data.token);const founder=await expect('/api/admin/v2/founder',200,{token:data.token});assert.equal(founder.data.metrics.students,4)});
   await check('password change revokes the previous session',async()=>{const changed=await expect('/api/auth/password',200,{method:'PUT',token:premium,body:{currentPassword:password,newPassword:'NewLaunch!43'}});assert.ok(changed.data.token);await expect('/api/me',401,{token:premium});await expect('/api/auth/login',200,{method:'POST',body:{email:'premium@example.com',password:'NewLaunch!43'}})});
+  await check('password-confirmed account deletion removes the learner and revokes the session',async()=>{await expect('/api/me',422,{method:'DELETE',token:pro,body:{password:'wrong-password',confirm:'DELETE MY ACCOUNT'}});await expect('/api/me',200,{method:'DELETE',token:pro,body:{password,confirm:'DELETE MY ACCOUNT'}});await expect('/api/me',401,{token:pro});await expect('/api/auth/login',401,{method:'POST',body:{email:'pro@example.com',password}});const community=await expect('/api/community',200,{token:explorer});assert.ok(community.data.people.every(person=>person.id!=='usr_pro'))});
   const persisted=JSON.parse(await readFile(dbFile,'utf8'));
-  assert.equal(persisted.users.length,5,'Failed registration must not leave an account behind.');
+  assert.equal(persisted.users.length,4,'Failed registration must not leave an account behind, and the deleted learner must be removed.');
   console.log(JSON.stringify({passed:results.length,checks:results},null,2));
 }finally{
   child.kill();
