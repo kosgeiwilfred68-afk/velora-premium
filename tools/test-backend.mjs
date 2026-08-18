@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { createHash, createHmac } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, normalize } from 'node:path';
+import { spawn } from 'node:child_process';
+
+const root=normalize(join(import.meta.dirname,'..'));
+const node=process.execPath;
+const port=43127;
+const origin=`http://127.0.0.1:${port}`;
+const password='LaunchTest!42';
+const adminSecret='JBSWY3DPEHPK3PXP';
+const temp=await mkdtemp(join(tmpdir(),'velora-backend-test-'));
+const dbFile=join(temp,'velora-test.json');
+const now=new Date().toISOString();
+const legacyHash=value=>{const salt='velora-test-salt';return`${salt}:${createHash('sha512').update(`${salt}:${value}`).digest('hex')}`};
+const user=(id,name,email,plan='explorer',extra={})=>({id,name,email,plan,role:'learner',emailVerifiedAt:now,passwordHash:legacyHash(password),xp:0,coins:0,createdAt:now,...extra});
+const db={
+  users:[
+    user('usr_explorer','Explorer Learner','explorer@example.com'),
+    user('usr_premium','Premium Learner','premium@example.com','premium'),
+    user('usr_pro','Pro Learner','pro@example.com','pro'),
+    user('usr_unverified','Unverified Learner','unverified@example.com','explorer',{emailVerifiedAt:null}),
+    user('usr_admin','Launch Administrator','admin@example.com','pro',{role:'admin',adminTotpSecret:adminSecret,adminTotpEnrolledAt:now})
+  ],
+  groups:[{id:'global',name:'VE LORA Lounge',private:false,members:[]},{id:'markets',name:'Market Study Room',private:false,members:[]},{id:'vip-lab',name:'VIP Practice Lab',private:true,tier:'premium',members:[]}],
+  messages:[],progress:[],certificates:[],notifications:[],purchases:[],emailVerifications:[],reports:[],feedback:[],audit:[],adminSecurity:[],adminEmailChallenges:[]
+};
+await writeFile(dbFile,JSON.stringify(db,null,2));
+
+const child=spawn(node,['backend/server.mjs'],{
+  cwd:root,
+  env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',APP_ORIGIN:origin,SESSION_SECRET:'test-session-secret-with-more-than-thirty-two-characters',VELORA_DATA_FILE:dbFile,ADMIN_EMAILS:'admin@example.com'},
+  stdio:['ignore','pipe','pipe']
+});
+let serverOutput='';
+child.stdout.on('data',chunk=>serverOutput+=chunk);
+child.stderr.on('data',chunk=>serverOutput+=chunk);
+
+async function waitForServer(){
+  const deadline=Date.now()+12000;
+  while(Date.now()<deadline){
+    if(child.exitCode!==null)throw Error(`Test server stopped early.\n${serverOutput}`);
+    try{const response=await fetch(`${origin}/api/health`);if(response.ok)return}catch{}
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  throw Error(`Test server did not start.\n${serverOutput}`);
+}
+async function request(path,{method='GET',token,body}={}){
+  const headers={};
+  if(token)headers.authorization=`Bearer ${token}`;
+  if(body)headers['content-type']='application/json';
+  const response=await fetch(`${origin}${path}`,{method,headers,body:body?JSON.stringify(body):undefined});
+  const data=await response.json().catch(()=>({}));
+  return{response,data};
+}
+async function expect(path,status,options){const result=await request(path,options);assert.equal(result.response.status,status,`${options?.method||'GET'} ${path}: ${JSON.stringify(result.data)}`);return result}
+async function login(email,input={}){const {data}=await expect('/api/auth/login',200,{method:'POST',body:{email,password,...input}});assert.ok(data.token);return data.token}
+const b32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function decodeBase32(value){let bits='';for(const char of value.replace(/=+$/,'').toUpperCase())bits+=b32.indexOf(char).toString(2).padStart(5,'0');const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));return Buffer.from(bytes)}
+function totp(secret){const counter=Math.floor(Date.now()/30000),buffer=Buffer.alloc(8);buffer.writeBigUInt64BE(BigInt(counter));const digest=createHmac('sha1',decodeBase32(secret)).update(buffer).digest(),offset=digest.at(-1)&15;return(String((digest.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0'))}
+
+const results=[];
+const check=async(name,work)=>{await work();results.push(name)};
+try{
+  await waitForServer();
+  await check('health and security headers',async()=>{const {response,data}=await expect('/api/health',200);assert.equal(data.ok,true);assert.ok(response.headers.get('x-request-id'));assert.equal(response.headers.get('x-frame-options'),'DENY')});
+  await check('private API rejects anonymous access',async()=>{await expect('/api/me',401)});
+  await check('registration validation and duplicate protection',async()=>{await expect('/api/auth/register',422,{method:'POST',body:{name:'A',email:'not-an-email',password:'weak'}});await expect('/api/auth/register',409,{method:'POST',body:{name:'Existing',email:'explorer@example.com',password}})});
+  await check('registration rolls back when verification delivery is unavailable',async()=>{await expect('/api/auth/register',503,{method:'POST',body:{name:'New Learner',email:'new@example.com',password}});await expect('/api/auth/register',503,{method:'POST',body:{name:'New Learner',email:'new@example.com',password}})});
+  await check('login failures do not expose account details',async()=>{await expect('/api/auth/login',401,{method:'POST',body:{email:'missing@example.com',password}});const {data}=await expect('/api/auth/login',403,{method:'POST',body:{email:'unverified@example.com',password}});assert.equal(data.requiresEmailVerification,true)});
+  const explorer=await login('explorer@example.com');
+  const premium=await login('premium@example.com');
+  const pro=await login('pro@example.com');
+  await check('membership gates execute at runtime',async()=>{await expect('/api/progress/technical-analysis%3A0',403,{method:'POST',token:explorer});await expect('/api/progress/technical-analysis%3A0',201,{method:'POST',token:premium});await expect('/api/progress/institutional%3A0',403,{method:'POST',token:premium});await expect('/api/progress/institutional%3A0',201,{method:'POST',token:pro})});
+  await check('progress is idempotent and streak data is returned',async()=>{const first=await expect('/api/progress/crypto-basics%3A0',201,{method:'POST',token:explorer});assert.equal(first.data.awarded,true);assert.equal(first.data.streak.current,1);const repeat=await expect('/api/progress/crypto-basics%3A0',200,{method:'POST',token:explorer});assert.equal(repeat.data.awarded,false)});
+  await check('Explorer certificate is server issued and publicly verifiable',async()=>{for(const course of['crypto-basics','blockchain','wallet-security','market-vocab'])for(let index=0;index<12;index++)await expect(`/api/progress/${encodeURIComponent(`${course}:${index}`)}`,index===0&&course==='crypto-basics'?200:201,{method:'POST',token:explorer});const {data}=await expect('/api/certificates',200,{token:explorer});const certificate=data.certificates.find(item=>item.certificateId==='explorer');assert.ok(certificate?.verificationId);const verified=await expect(`/api/certificates/verify/${encodeURIComponent(certificate.verificationId)}`,200);assert.equal(verified.data.verified,true);assert.equal(verified.data.certificate.learnerName,'Explorer Learner')});
+  await check('Community rejects unsafe claims and persists genuine activity',async()=>{await expect('/api/community/posts',422,{method:'POST',token:explorer,body:{text:'Guaranteed risk-free profit for everyone'}});const created=await expect('/api/community/posts',201,{method:'POST',token:explorer,body:{text:'I verified the wallet address before confirming the simulated transfer.',type:'learning-achievement'}});const community=await expect('/api/community',200,{token:explorer});assert.ok(community.data.posts.some(post=>post.id===created.data.post.id));assert.ok(community.data.people.every(person=>person.id&&person.name))});
+  await check('group privacy, membership and message notifications execute',async()=>{const privateGroup=await expect('/api/chats/groups',201,{method:'POST',token:explorer,body:{name:'Private Wallet Safety',private:true}}),privateId=privateGroup.data.group.id;await expect(`/api/chats/${privateId}/messages`,403,{method:'POST',token:premium,body:{text:'Should not send'}});await expect(`/api/community/groups/${privateId}/join`,403,{method:'POST',token:premium});const openGroup=await expect('/api/chats/groups',201,{method:'POST',token:explorer,body:{name:'Open Wallet Safety',private:false}}),openId=openGroup.data.group.id;await expect(`/api/community/groups/${openId}/join`,200,{method:'POST',token:premium});await expect(`/api/chats/${openId}/messages`,201,{method:'POST',token:premium,body:{text:'A verified group message'}});const notices=await expect('/api/notifications',200,{token:explorer});assert.ok(notices.data.notifications.some(item=>item.type==='message'&&item.sourceId))});
+  await check('ordinary learners cannot access Admin APIs',async()=>{await expect('/api/admin/v2/founder',403,{token:explorer})});
+  await check('Admin requires and accepts a second factor',async()=>{const initial=await expect('/api/auth/login',503,{method:'POST',body:{email:'admin@example.com',password}});assert.equal(initial.data.fallbackAvailable,true);const {data}=await expect('/api/auth/login',200,{method:'POST',body:{email:'admin@example.com',password,authenticatorFallback:true,otp:totp(adminSecret)}});assert.ok(data.token);const founder=await expect('/api/admin/v2/founder',200,{token:data.token});assert.equal(founder.data.metrics.students,4)});
+  await check('password change revokes the previous session',async()=>{const changed=await expect('/api/auth/password',200,{method:'PUT',token:premium,body:{currentPassword:password,newPassword:'NewLaunch!43'}});assert.ok(changed.data.token);await expect('/api/me',401,{token:premium});await expect('/api/auth/login',200,{method:'POST',body:{email:'premium@example.com',password:'NewLaunch!43'}})});
+  const persisted=JSON.parse(await readFile(dbFile,'utf8'));
+  assert.equal(persisted.users.length,5,'Failed registration must not leave an account behind.');
+  console.log(JSON.stringify({passed:results.length,checks:results},null,2));
+}finally{
+  child.kill();
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);setTimeout(resolve,1500)});
+  await rm(temp,{recursive:true,force:true});
+}

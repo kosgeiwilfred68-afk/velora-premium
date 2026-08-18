@@ -24,6 +24,7 @@ The application code is suitable for continued real-user testing, but paid publi
 - Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
 - Legacy fabricated Community presence, rankings, certificate identities, wallet balances and transaction history removed from active and fallback dashboard code.
 - Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification, serialized writes and known fabricated fallback values.
+- An isolated 13-scenario backend runtime suite covering authentication failures, verified login, membership enforcement, idempotent progress, streaks, certificate issuance and public verification, Community safety, group permissions, message notifications, Admin MFA and session revocation. It uses a temporary database and never touches production accounts.
 
 ## Owner and provider actions
 

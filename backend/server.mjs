@@ -11,7 +11,7 @@ import { pricingConfig, pricingQuote, stripePriceId } from './pricing.mjs';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = normalize(join(here, '..'));
 const dataDir = join(here, 'data');
-const dbFile = join(dataDir, 'velora.json');
+const dbFile = env.VELORA_DATA_FILE ? normalize(String(env.VELORA_DATA_FILE)) : join(dataDir, 'velora.json');
 const port = Number(env.PORT || 3000);
 const host = env.HOST || '127.0.0.1';
 const secret = env.SESSION_SECRET || 'development-only-change-before-production';
