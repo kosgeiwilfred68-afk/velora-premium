@@ -75,3 +75,15 @@ services:
         sync: false
       - key: SUPPORT_EMAIL
         sync: false
+      - key: PAYMENT_E2E_VERIFIED_AT
+        sync: false
+      - key: LEGAL_APPROVED_AT
+        sync: false
+      - key: BACKUP_RESTORE_VERIFIED_AT
+        sync: false
+      - key: DEVICE_MATRIX_VERIFIED_AT
+        sync: false
+      - key: SECURITY_REVIEW_APPROVED_AT
+        sync: false
+      - key: ACCESSIBILITY_REVIEW_APPROVED_AT
+        sync: false

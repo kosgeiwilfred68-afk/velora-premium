@@ -19,6 +19,10 @@ export const providerStatus=()=>({
   email:Boolean(env.RESEND_API_KEY&&env.RESEND_FROM),
   markets:true
 });
+const verifiedDate=value=>{
+  const raw=String(value||'').trim(),time=Date.parse(raw);
+  return Boolean(raw&&Number.isFinite(time)&&time<=Date.now());
+};
 export const launchReadiness=()=>{
   const providers=providerStatus(),publicOrigin=String(env.APP_ORIGIN||env.RENDER_EXTERNAL_URL||''),support=String(env.SUPPORT_EMAIL||'').trim();
   const checks={
@@ -29,7 +33,13 @@ export const launchReadiness=()=>{
     transactionalEmail:providers.email,
     supportContact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(support),
     payments:providers.payments,
-    marketData:providers.markets
+    marketData:providers.markets,
+    paymentFlowVerified:verifiedDate(env.PAYMENT_E2E_VERIFIED_AT),
+    legalApproval:verifiedDate(env.LEGAL_APPROVED_AT),
+    backupRestoreVerified:verifiedDate(env.BACKUP_RESTORE_VERIFIED_AT),
+    physicalDeviceMatrix:verifiedDate(env.DEVICE_MATRIX_VERIFIED_AT),
+    independentSecurityReview:verifiedDate(env.SECURITY_REVIEW_APPROVED_AT),
+    independentAccessibilityReview:verifiedDate(env.ACCESSIBILITY_REVIEW_APPROVED_AT)
   };
   return{ready:Object.values(checks).every(Boolean),checks};
 };
