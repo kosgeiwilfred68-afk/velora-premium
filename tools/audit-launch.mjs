@@ -33,6 +33,8 @@ const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,fil
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
 const communitySource=readFileSync(join(root,'js/community-profile-v38.js'),'utf8');
 const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css'),'utf8');
+const signatureSource=readFileSync(join(root,'css/platform-signature-v27.css'),'utf8');
+const signatureScript=readFileSync(join(root,'js/platform-signature-v27.js'),'utf8');
 const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
 const simulatorSource=readFileSync(join(root,'js/trading-desk-v5.js'),'utf8');
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
@@ -52,6 +54,8 @@ const serverInvariants={
 };
 const mobileAndAccountInvariants={
   obsoleteMobileToggleHidden:/body>\.mobile-toggle\{display:none!important\}/.test(mobileMessageSource)&&/aria-hidden','true'/.test(sidebarSource),
+  workingMobileNavigation:/\.vl27-mobile-menu\{display:grid\}/.test(signatureSource)&&/aria-label="Open navigation"/.test(signatureScript)&&/body\.vl27-nav-open \.sidebar\{transform:translateX\(0\)\}/.test(signatureSource),
+  mobileSidebarRemainsAboveOverlay:/\.sidebar\{z-index:1120!important\}/.test(mobileMessageSource)&&/\.vl27-shell-overlay\{z-index:1110!important\}/.test(mobileMessageSource),
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
