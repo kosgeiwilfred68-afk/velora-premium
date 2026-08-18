@@ -27,6 +27,7 @@ const serverInvariants={
   tierCheckedProgress:/reward\.denied[\s\S]{0,180}requires \$\{reward\.denied\} membership/.test(server),
   serverIssuedCertificates:/function issueEligibleCertificates\(db,user\)/.test(server)&&/certificateRequirements\(certificateId\)\.every/.test(server),
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
+  requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
   paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server)
 };
