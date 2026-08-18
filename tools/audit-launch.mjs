@@ -27,6 +27,8 @@ for(const script of scripts){const result=spawnSync(process.execPath,['--check',
 for(const script of ['backend/server.mjs','backend/config.mjs','backend/providers.mjs']){const full=join(root,script),result=spawnSync(process.execPath,['--check',full],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script}: ${String(result.stderr).split('\n')[0]}`)}
 const dashboard=readFileSync(join(root,'velora-dashboard-upgraded.html'),'utf8');
 const server=readFileSync(join(root,'backend/server.mjs'),'utf8');
+const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Verification ID: VL-'];
+const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>dashboard.includes(token));
 const serverInvariants={
   authenticatedPrivateApi:/const user = requireUser\(req, res, db\); if \(!user\) return;/.test(server),
   adminMfaGate:/path\.startsWith\('\/api\/admin'\) && !requireAdmin\(user,res\)/.test(server),
@@ -43,10 +45,11 @@ const checks={
   missingAssets:missing.length,
   syntaxFailures:syntax.length,
   inlineSyntaxFailures:inlineSyntax.length,
+  fabricatedFallbacks,
   unresolvedCoinTitle:dashboard.includes("['How the ${profile.name} Network Works'"),
   securityHeaders:/content-security-policy/.test(server),
   serverInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;

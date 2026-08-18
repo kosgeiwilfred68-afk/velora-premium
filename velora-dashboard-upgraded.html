@@ -2296,22 +2296,10 @@
                             <div class="panel-card">
                                 <div class="panel-card-header">
                                     <div class="panel-card-title">&#127942; Weekly Leaderboard</div>
-                                    <div class="panel-card-link">View All</div>
+                                    <div class="panel-card-link">Verified activity</div>
                                 </div>
-                                <div class="leaderboard-item">
-                                    <div class="leaderboard-rank gold">1</div>
-                                    <div class="leaderboard-name">CryptoKing</div>
-                                    <div class="leaderboard-xp">12,450 XP</div>
-                                </div>
-                                <div class="leaderboard-item">
-                                    <div class="leaderboard-rank silver">2</div>
-                                    <div class="leaderboard-name">VeloraMaster</div>
-                                    <div class="leaderboard-xp">9,870 XP</div>
-                                </div>
-                                <div class="leaderboard-item">
-                                    <div class="leaderboard-rank bronze">3</div>
-                                    <div class="leaderboard-name">BlockHunter</div>
-                                    <div class="leaderboard-xp">8,420 XP</div>
+                                <div style="padding:18px;color:var(--text-muted);font-size:13px;line-height:1.6;">
+                                    Rankings appear only when verified learner activity is available. VE LORA never invents names, scores, or engagement.
                                 </div>
                             </div>
                         </div>
@@ -2339,7 +2327,7 @@
             container.innerHTML = `
                 <div class="fade-in">
                     <div class="welcome-section">
-                        <div class="welcome-title">Welcome back, Wilfred! &#128075;</div>
+                        <div class="welcome-title">Welcome back, Learner! &#128075;</div>
                         <h1 class="welcome-heading">Your <span>Command Center</span></h1>
                         <p class="welcome-sub">Learn. Practice. Earn. Become a Crypto Master.</p>
                     </div>
@@ -2605,23 +2593,21 @@
         }
 
         const communityChannels = {
-            'global-lounge': { title:'# global-lounge', subtitle:'Introduce yourself, share a learning win, and ask thoughtful questions.', messages:[['Amina K.','Just finished the wallet security check. Writing my own checklist made it feel much more real.','10:14'],['CryptoKing','Great habit. The best security setup is the one you can explain and maintain.','10:18'],['David M.','What is everyone’s one rule for avoiding rushed decisions?','10:23']] },
-            'market-desk': { title:'# market-desk', subtitle:'Discuss market context, research methods, and risk—not signals or guaranteed calls.', messages:[['Nia O.','Today’s Market Desk reminder was useful: a trend line is a hypothesis, not a trade.','09:42'],['James T.','I wrote down the catalyst and invalidation point before opening a chart. Huge difference.','09:51'],['Coach VE LORA','That is the process. Evidence first, risk always.','10:02']] },
-            'study-room': { title:'# study-room', subtitle:'Find an accountability partner and work through Academy lessons together.', messages:[['Maya L.','Anyone revising tokenomics this evening?','08:35'],['Kelvin R.','I am. I can join after the Explorer assessment.','08:41']] },
-            'vip-lab': { title:'# vip-practice-lab', subtitle:'For VIP members: compare simulated decision processes and post-trade reviews.', messages:[['VIP Mentor','Share the reasoning, invalidation, and review—not just the outcome.','Yesterday'],['Ari P.','My simulation score improved when I reduced the position before adding more indicators.','Yesterday']] }
+            'global-lounge': { title:'# global-lounge', subtitle:'Verified Community activity loads from your VE LORA account.', messages:[] },
+            'market-desk': { title:'# market-desk', subtitle:'Verified Community activity loads from your VE LORA account.', messages:[] },
+            'study-room': { title:'# study-room', subtitle:'Verified Community activity loads from your VE LORA account.', messages:[] },
+            'vip-lab': { title:'# vip-practice-lab', subtitle:'Verified Community activity loads from your VE LORA account.', messages:[] }
         };
-        const communityDirects = { 'Mentor Maya':[['Mentor Maya','Welcome, Wilfred. What are you working on this week?','Yesterday']], 'Amina K.':[['Amina K.','Want to compare our security checklists after the lesson?','Yesterday']], 'Kelvin R.':[['Kelvin R.','I’m starting the Bitcoin Academy foundations tonight.','Mon']] };
+        const communityDirects = {};
         let activeCommunityChannel = 'global-lounge', activeDirect = null, activeFame = 'xp';
         const hallOfFame = {
-            xp:[['CryptoKing','12,450 XP'],['Amina K.','10,820 XP'],['Maya L.','9,760 XP']], coins:[['CoinSage','3,440 coins'],['Nia O.','2,980 coins'],['Kelvin R.','2,615 coins']], streak:[['Maya L.','63-day streak'],['David M.','48-day streak'],['Amina K.','41-day streak']], discipline:[['RiskFirst','0.4% avg. simulated loss'],['Nia O.','0.6% avg. simulated loss'],['David M.','0.7% avg. simulated loss']], simulator:[['Maya L.','78% plan adherence'],['CryptoKing','74% plan adherence'],['Ari P.','71% plan adherence']]
+            xp:[], coins:[], streak:[], discipline:[], simulator:[]
         };
         function selectCommunityChannel(id, direct=false) { if (direct) { activeDirect=id; } else { activeCommunityChannel=id; activeDirect=null; } renderCommunity(); }
-        function sendCommunityMessage() { const input=document.getElementById('community-input'); if (!input || !input.value.trim()) return; const target=activeDirect ? communityDirects[activeDirect] : communityChannels[activeCommunityChannel].messages; target.push(['Wilfred',input.value.trim(),'now']); renderCommunity(); }
+        function sendCommunityMessage() { window.vlNotify?.('Community is syncing','Wait for your verified Community workspace to finish loading.','◇',{type:'info'}); }
         function setFame(tab) { activeFame=tab; renderCommunity(); }
         function renderCommunity() {
-            const source = activeDirect ? {title:activeDirect,subtitle:'Private conversation • be respectful and never share passwords, seed phrases, or personal financial information.',messages:communityDirects[activeDirect]} : communityChannels[activeCommunityChannel];
-            const fameLabels={xp:'Top XP',coins:'Most coins',streak:'Longest streak',discipline:'Least loss',simulator:'Best simulator'};
-            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div class="welcome-section" style="margin-bottom:20px;"><div class="welcome-title">VE LORA COMMUNITY</div><h1 class="welcome-heading">Learn together. <span>Grow with discipline.</span></h1><p class="welcome-sub">A focused space for questions, accountability, and process—not hype, signals, or financial promises.</p></div><div class="community-grid"><aside class="community-panel"><div class="community-panel-head"><strong>Community spaces</strong><div style="font-size:11px;color:var(--accent-green);margin-top:5px">● 1,284 members learning</div></div><div style="padding:12px 8px 4px;font-size:10px;color:var(--text-muted);font-weight:800;letter-spacing:1px">GROUP CHATS</div>${Object.entries(communityChannels).map(([id,c])=>`<div class="channel ${!activeDirect&&activeCommunityChannel===id?'active':''}" onclick="selectCommunityChannel('${id}')"><span>${c.title}</span><span style="color:var(--text-muted)">${c.messages.length}</span></div>`).join('')}<div style="padding:17px 8px 4px;font-size:10px;color:var(--text-muted);font-weight:800;letter-spacing:1px">DIRECT MESSAGES</div>${Object.keys(communityDirects).map(name=>`<div class="channel ${activeDirect===name?'active':''}" onclick="selectCommunityChannel('${name}',true)"><span>◉ ${name}</span><span style="color:var(--accent-green);font-size:10px">online</span></div>`).join('')}</aside><main class="community-panel"><div class="community-panel-head"><strong>${source.title}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:5px">${source.subtitle}</div></div><div class="chat-feed">${source.messages.map(m=>`<div class="chat-msg"><div class="chat-avatar">${m[0].split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div><span class="chat-name">${m[0]}</span><span class="chat-time">${m[2]}</span><div class="chat-bubble">${m[1]}</div></div></div>`).join('')}</div><div class="chat-compose"><input id="community-input" placeholder="Share a thoughtful question or learning insight…" onkeydown="if(event.key==='Enter') sendCommunityMessage()"><button class="nav-btn next" onclick="sendCommunityMessage()">Send</button></div></main><aside class="community-panel"><div class="community-panel-head"><div style="font-size:11px;color:var(--accent-gold);font-weight:800;letter-spacing:1px">HALL OF FAME</div><strong style="display:block;margin-top:6px">Progress celebrated</strong><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:13px">${Object.entries(fameLabels).map(([key,label])=>`<button class="fame-tab ${activeFame===key?'active':''}" onclick="setFame('${key}')">${label}</button>`).join('')}</div></div><div style="padding:7px 17px"><div style="font-size:11px;color:var(--text-muted);line-height:1.5;padding:8px 0">${activeFame==='discipline'?'Lowest average simulated loss—process and risk control matter.':activeFame==='simulator'?'Best plan adherence in simulated practice—outcomes are not guarantees.':'Celebrating consistent learning, not financial outcomes.'}</div>${hallOfFame[activeFame].map((row,i)=>`<div class="fame-row"><div class="fame-rank">${i+1}</div><div class="chat-avatar" style="width:27px;height:27px;border-radius:9px">${row[0].slice(0,1)}</div><div class="fame-name">${row[0]}</div><div class="fame-score">${row[1]}</div></div>`).join('')}</div><div class="lesson-callout" style="margin:10px 17px 17px;font-size:12px"><strong>Fair play:</strong> rankings reward verified Academy activity and safe simulated practice—not deposits or risky behaviour.</div></aside></div></div>`;
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><div class="welcome-section"><div class="welcome-title">VE LORA COMMUNITY</div><h1 class="welcome-heading">Loading your verified community…</h1><p class="welcome-sub">Posts, groups, announcements, and conversations come from your connected VE LORA account. No fabricated activity is shown.</p></div></div>`;
         }
 
         const academyCertificates = [
@@ -2640,10 +2626,7 @@
                 pro: ['institutional','smart-money','ai-trading','mastery-lab'],
                 coins: ['bitcoin-academy','ethereum-academy','solana-academy','bnb-academy','meme-academy']
             };
-            academyCertificates.forEach(certificate => {
-                const required = certificate.id === 'master' ? Object.values(groups).flat() : groups[certificate.id];
-                certificate.earned = Array.isArray(required) && required.every(completed);
-            });
+            academyCertificates.forEach(certificate => { certificate.earned = false; });
         }
 
         function renderAchievements() {
@@ -2660,7 +2643,7 @@
 
         function viewCertificate(id) {
             const certificate = academyCertificates.find(c => c.id === id); if (!certificate) return;
-            document.getElementById('content-area').innerHTML = `<div class="fade-in"><button class="nav-btn prev" style="margin-bottom:24px" onclick="renderAchievements()">&#8592; Back to Certificate Vault</button><div class="certificate-preview"><div class="seal">&#10022;</div><div style="color:var(--accent-gold);font-size:12px;font-weight:800;letter-spacing:2px;">VE LORA ACADEMY</div><h1 style="font-family:Georgia,serif;font-size:38px;margin:18px 0 10px;">Certificate of ${certificate.earned ? 'Completion' : 'Achievement'}</h1><p style="color:var(--text-secondary);font-size:15px;">This ${certificate.earned ? 'certifies that' : 'certificate preview is reserved for'}</p><div style="font-family:Georgia,serif;font-size:30px;color:#fff;margin:16px 0;">Wilfred</div><p style="color:var(--text-secondary);font-size:15px;">${certificate.earned ? 'has successfully completed' : 'upon successful completion of'}</p><h2 style="color:var(--accent-gold);font-size:25px;margin:12px 0 24px;">${certificate.title}</h2><p style="max-width:600px;margin:0 auto 30px;color:var(--text-secondary);line-height:1.7;">${certificate.desc}</p><div style="display:flex;justify-content:center;gap:50px;color:var(--text-muted);font-size:12px;"><div>VE LORA ACADEMY<br><strong style="color:#fff">Curriculum Authority</strong></div><div>${certificate.earned ? 'ISSUED: ' + new Date().toLocaleDateString() : 'STATUS: LOCKED'}<br><strong style="color:#fff">${certificate.earned ? 'Verification ID: VL-' + certificate.id.toUpperCase() + '-2026' : certificate.requirement}</strong></div></div>${certificate.earned ? '<button class="nav-btn next" style="margin-top:34px" onclick="window.print()">Print certificate</button>' : '<div class="lesson-callout" style="text-align:left;margin-top:30px"><strong>How to earn it:</strong> ' + certificate.requirement + '. Complete the final assessment to receive an issued, printable certificate.</div>'}</div></div>`;
+            document.getElementById('content-area').innerHTML = `<div class="fade-in"><button class="nav-btn prev" style="margin-bottom:24px" onclick="renderAchievements()">&#8592; Back to Certificate Vault</button><div class="certificate-preview"><div class="seal">&#10022;</div><div style="color:var(--accent-gold);font-size:12px;font-weight:800;letter-spacing:2px;">VE LORA ACADEMY</div><h1 style="font-family:Georgia,serif;font-size:38px;margin:18px 0 10px;">Certificate verification</h1><h2 style="color:var(--accent-gold);font-size:25px;margin:12px 0 24px;">${certificate.title}</h2><p style="max-width:600px;margin:0 auto 24px;color:var(--text-secondary);line-height:1.7;">Issued certificates load from your authenticated account and include the verified learner name, completion date, and server-issued reference.</p><div class="lesson-callout" style="text-align:left;margin-top:24px"><strong>Status:</strong> Waiting for verified certificate data. ${certificate.requirement}.</div></div></div>`;
         }
 
         function renderWallet() {
@@ -2736,14 +2719,9 @@
     </script>
     <script src="js/lesson-experience.js"></script>
     <script src="js/lesson-deep-dive.js"></script>
-    <script src="js/community-world-class.js"></script>
-    <script src="js/community-command.js"></script>
     <script src="js/settings-world-class.js"></script>
-    <script src="js/community-live-chat.js"></script>
     <script src="js/platform-application.js?v=88.0"></script>
     <script src="js/dashboard-premium-v2.js"></script>
-    <script src="js/community-hub-v3.js"></script>
-    <script src="js/community-groups-v4.js"></script>
     <script src="js/trading-desk-v5.js"></script>
     <script src="js/market-intelligence-v6.js"></script>
     <link rel="stylesheet" href="css/market-live-v24.css?v=24.0">
@@ -2756,13 +2734,10 @@
     <link rel="stylesheet" href="css/profile-wallet-community-v13.css">
     <script src="js/profile-wallet-community-v13.js"></script>
     <link rel="stylesheet" href="css/community-hybrid-v14.css?v=15.2">
-    <script src="js/community-hybrid-v14.js?v=15.2"></script>
     <link rel="stylesheet" href="css/community-platform-v15.css?v=15.2">
-    <script src="js/community-platform-v15.js?v=15.2"></script>
     <link rel="stylesheet" href="css/community-chat-polish-v16.css?v=16.0">
     <link rel="stylesheet" href="css/community-luxe-v17.css?v=17.1">
     <link rel="stylesheet" href="css/community-quality-v18.css?v=18.0">
-    <script src="js/community-quality-v18.js?v=18.0"></script>
     <link rel="stylesheet" href="css/platform-notifications-v19.css?v=19.0">
     <script src="js/platform-notifications-v19.js?v=19.0"></script>
     <link rel="stylesheet" href="css/production-connectors-v20.css?v=20.0">
@@ -2812,7 +2787,6 @@
     <link rel="stylesheet" href="css/platform-signature-v27.css?v=88.0">
     <script src="js/platform-signature-v27.js?v=88.0"></script>
     <link rel="stylesheet" href="css/community-live-v37.css?v=37.0">
-    <script src="js/community-live-v37.js?v=37.0"></script>
     <link rel="stylesheet" href="css/community-profile-v38.css?v=38.0">
     <script src="js/community-profile-v38.js?v=84.0"></script>
     <link rel="stylesheet" href="css/profile-avatars-v40.css?v=40.0">
