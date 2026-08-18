@@ -24,16 +24,50 @@ services:
       - key: SUPABASE_MEDIA_BUCKET
         value: community-media
       - key: MPESA_ENV
-        value: sandbox
+        sync: false
       - key: MPESA_BASE_URL
-        value: https://sandbox.safaricom.co.ke
+        sync: false
       - key: MPESA_SHORTCODE
-        value: 174379
+        sync: false
       - key: MPESA_TRANSACTION_TYPE
         value: CustomerPayBillOnline
-      - key: MPESA_PREMIUM_AMOUNT_KES
+      - key: MPESA_CONSUMER_KEY
+        sync: false
+      - key: MPESA_CONSUMER_SECRET
+        sync: false
+      - key: MPESA_PASSKEY
+        sync: false
+      - key: MPESA_CALLBACK_URL
+        sync: false
+      - key: PREMIUM_NORMAL_PRICE_KES
+        value: 2499
+      - key: PREMIUM_LAUNCH_PRICE_KES
+        value: 1499
+      - key: PRO_NORMAL_PRICE_KES
         value: 4999
-      - key: MPESA_PRO_AMOUNT_KES
-        value: 9999
+      - key: PRO_LAUNCH_PRICE_KES
+        value: 2999
+      - key: LAUNCH_PRICE_START
+        sync: false
+      - key: LAUNCH_PRICE_END
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PREMIUM_PRICE_ID
+        sync: false
+      - key: STRIPE_PRO_PRICE_ID
+        sync: false
+      - key: STRIPE_PREMIUM_LAUNCH_PRICE_ID
+        sync: false
+      - key: STRIPE_PRO_LAUNCH_PRICE_ID
+        sync: false
+      - key: STRIPE_PREMIUM_TO_PRO_PRICE_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
       - key: ADMIN_EMAILS
         sync: false

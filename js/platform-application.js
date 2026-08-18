@@ -4,7 +4,7 @@
   const defaults = { plan:'explorer', profile:{name:'Learner', bio:''}, prefs:{theme:'midnight', motion:'balanced', notifications:true, mentions:true, online:true, autoContinue:true, dailyGoal:'45 minutes'}, paper:{cash:50000, holdings:{BTC:0,ETH:0,SOL:0,BNB:0}, orders:[]} };
   const read = () => { try { return {...defaults, ...JSON.parse(localStorage.getItem(APP_KEY) || '{}'), prefs:{...defaults.prefs,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').prefs||{})}, paper:{...defaults.paper,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').paper||{}),holdings:{...defaults.paper.holdings,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').paper?.holdings||{})}}}; } catch { return structuredClone(defaults); } };
   const save = s => localStorage.setItem(APP_KEY, JSON.stringify(s));
-  const planInfo = { explorer:{name:'Explorer', price:'Free', color:'#87a8d8'}, premium:{name:'VIP Premium', price:'$49 / KES 4,999 once', color:'#cbb5ff'}, pro:{name:'VIP Pro', price:'$99 / KES 9,999 once', color:'#ffcf70'} };
+  const planInfo = { explorer:{name:'Explorer', price:'Free', color:'#87a8d8'}, premium:{name:'VIP Premium', price:'Secure price shown at checkout', color:'#cbb5ff'}, pro:{name:'VIP Pro', price:'Secure price shown at checkout', color:'#ffcf70'} };
   const allowed = (plan, tier) => tier === 'free' || !tier || plan === 'pro' || (plan === 'premium' && tier === 'premium');
   const escape = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   window.vlApp = { read, save, allowed };

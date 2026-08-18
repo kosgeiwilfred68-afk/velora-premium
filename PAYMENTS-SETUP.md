@@ -12,11 +12,15 @@ Paid Academy access is activated only after a provider-confirmed backend event. 
 Set whole-number KES prices for both tiers in `.env`:
 
 ```env
-MPESA_PREMIUM_AMOUNT_KES=4999
-MPESA_PRO_AMOUNT_KES=9999
+PREMIUM_NORMAL_PRICE_KES=2499
+PREMIUM_LAUNCH_PRICE_KES=1499
+PRO_NORMAL_PRICE_KES=4999
+PRO_LAUNCH_PRICE_KES=2999
+LAUNCH_PRICE_START=2026-08-18T00:00:00Z
+LAUNCH_PRICE_END=2026-09-18T23:59:59Z
 ```
 
-These are the approved one-time prices: **KES 4,999 for VIP Premium** and **KES 9,999 for VIP Pro**. International card checkout remains **USD 49** and **USD 99** respectively. Do not derive either price from a live exchange rate during checkout.
+These are the approved one-time normal prices: **KES 2,499 for VIP Premium** and **KES 4,999 for VIP Pro**. The launch prices are **KES 1,499** and **KES 2,999**, active only inside the configured UTC launch window. Stripe Price objects must match the prices they represent; VE LORA does not derive checkout prices from a live exchange rate.
 
 ## 2. Configure Safaricom Daraja sandbox
 

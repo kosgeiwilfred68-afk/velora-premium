@@ -2,9 +2,9 @@
 setlocal
 title VE LORA Admin
 echo.
-echo Opening the live VE LORA Admin Control Center...
-echo Sign in with an administrator account if requested.
+echo Opening the secure VE LORA Founder Control Center V2...
+echo Administrator sign-in and email security verification are required.
 echo.
-start "" "https://ve-lora.onrender.com/admin.html"
+start "" "https://ve-lora.onrender.com/admin-login.html?release=9486ac5"
 timeout /t 2 /nobreak >nul
 exit
