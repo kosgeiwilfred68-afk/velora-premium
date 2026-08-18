@@ -20,7 +20,10 @@ The application code is suitable for continued real-user testing, but paid publi
 - Live-reference market prices and candles with caching and honest unavailable states; no invented live figures.
 - Simulated trading clearly separated from real-money execution.
 - A serialized state-mutation path so simultaneous activity on the current single server cannot overwrite a newer request.
-- Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification and serialized writes.
+- Per-request tracing plus private recent-error summaries in the Admin health view.
+- Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
+- Legacy fabricated Community presence, rankings, certificate identities, wallet balances and transaction history removed from active and fallback dashboard code.
+- Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification, serialized writes and known fabricated fallback values.
 
 ## Owner and provider actions
 
