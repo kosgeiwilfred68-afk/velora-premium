@@ -58,9 +58,8 @@
       if(!initialized&&seen.size===0){all.forEach(x=>seen.add(x));initialized=true;saveSeen(seen);timer=setTimeout(poll,12000);return}
       initialized=true;
       const currentUserId=localStorage.getItem('velora-active-user-id');
-      messages.filter(x=>!seen.has('m:'+x.id)&&x.userId!==currentUserId).slice(-3).forEach(item=>{
-        notify(item.kind==='group'?`New message in ${item.room}`:`Message from ${item.author||'a learner'}`,item.text||'Open Community to view the message.',item.kind==='group'?'◎':'◉');
-      });
+      /* Message banners are owned by the persistent notification centre (v19).
+         Keep these ids synchronized here, but never create a duplicate banner. */
       notices.filter(x=>!seen.has('n:'+x.id)).slice(-3).forEach(item=>{
         notify(item.type==='announcement'?`Announcement · ${item.title}`:item.title,item.body,item.type==='announcement'?'◇':'✦',item.type==='announcement'?'info':'message');
       });
