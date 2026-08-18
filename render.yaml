@@ -71,3 +71,5 @@ services:
         sync: false
       - key: ADMIN_EMAILS
         sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

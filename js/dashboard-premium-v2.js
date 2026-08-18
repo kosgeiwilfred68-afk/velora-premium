@@ -1,7 +1,7 @@
 /* VE LORA Premium Dashboard v2 — view composition only; backend remains source of truth. */
 (()=>{
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const state=()=>window.vlDashboardState||{name:'Learner',xp:0,coins:0,completed:0,total:144,streak:0};
+  const state=()=>window.vlDashboardState||{name:'Learner',xp:0,coins:0,completed:0,total:204,streak:0};
   const app=()=>window.vlApp?.read?.()||{plan:'explorer',profile:{name:state().name,bio:''},prefs:{}};
   const allCourses=()=>Object.entries(window.curriculum||curriculum||{});
   const completedLessons=()=>allCourses().flatMap(([id,c])=>c.lessons.map((l,i)=>({...l,course:id,index:i}))).filter(x=>x.status==='completed');

@@ -1410,8 +1410,6 @@
             }
         }
     </style>
-<base target="_blank">
-<base target="_blank">
 </head>
 <body>
     <div class="mobile-toggle" onclick="toggleSidebar()">
@@ -2117,7 +2115,7 @@
         // Dashboard
         function renderDashboard() {
             const container = document.getElementById('content-area');
-            const account = window.vlDashboardState || { name: 'Learner', xp: 0, coins: 0, completed: 0, total: 144, streak: 0 };
+            const account = window.vlDashboardState || { name: 'Learner', xp: 0, coins: 0, completed: 0, total: 204, streak: 0 };
             const completion = account.total ? Math.round((account.completed / account.total) * 100) : 0;
             const firstName = String(account.name || 'Learner').trim().split(/\s+/)[0];
             const academyProgress = curriculum['crypto-basics']?.progress || 0;
@@ -2394,7 +2392,7 @@
                                 <div class="chapter-number ${lesson.status}">${lesson.status === 'completed' ? '&#10003;' : lesson.status === 'current' ? '&#9654;' : lesson.status === 'locked' ? '&#128274;' : idx + 1}</div>
                                 <div class="chapter-info">
                                     <div class="chapter-title">${idx + 1}. ${lesson.title}</div>
-                                    <div class="chapter-desc">${lesson.requiredTier === 'premium' ? 'VIP Premium module • $49 Academy Access' : lesson.requiredTier === 'pro' ? 'VIP Pro module • $99 Academy Access' : lesson.status === 'locked' ? 'Complete previous chapter to unlock' : lesson.status === 'completed' ? 'Completed' : 'Ready to start'}</div>
+                                    <div class="chapter-desc">${lesson.requiredTier === 'premium' ? 'VIP Premium module • one-time learning access' : lesson.requiredTier === 'pro' ? 'VIP Pro module • one-time learning access' : lesson.status === 'locked' ? 'Complete previous chapter to unlock' : lesson.status === 'completed' ? 'Completed' : 'Ready to start'}</div>
                                 </div>
                                 <div class="chapter-xp">+${lesson.xp} XP &#8226; +${lesson.coins} Coins</div>
                                 <div class="chapter-status">${lesson.status === 'completed' ? '<span style="color:var(--accent-green)">&#10003;</span>' : lesson.status === 'current' ? '<span style="color:var(--accent-orange)">&#9654;</span>' : lesson.requiredTier === 'premium' ? '<span style="color:var(--accent-orange);font-size:10px;font-weight:800">VIP</span>' : lesson.requiredTier === 'pro' ? '<span style="color:var(--accent-purple-light);font-size:10px;font-weight:800">PRO</span>' : '<span style="color:var(--text-muted)">&#128274;</span>'}</div>
@@ -2847,5 +2845,9 @@
     <script src="js/access-value-v89.js?v=89.0"></script>
     <link rel="stylesheet" href="css/learning-tools-v90.css?v=90.0">
     <script src="js/learning-tools-v90.js?v=90.0"></script>
+    <link rel="stylesheet" href="css/platform-qol-v91.css?v=91.0">
+    <script src="js/platform-qol-v91.js?v=91.0"></script>
+    <link rel="stylesheet" href="css/prelaunch-v92.css?v=92.0">
+    <script src="js/prelaunch-v92.js?v=92.0"></script>
 </body>
 </html>

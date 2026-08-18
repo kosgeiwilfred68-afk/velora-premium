@@ -18,7 +18,7 @@ const products=[
 ];
 const goals={galaxy:{name:'Galaxy Theme',icon:'🌌',price:25000},owl:{name:'Scholar Owl',icon:'🦉',price:3200},pioneer:{name:'2026 Pioneer Badge',icon:'🏅',price:5000}};
 let tab='overview',filter='All',pending=null;
-const state=()=>window.vlDashboardState||{name:'Learner',xp:0,coins:0,completed:0,total:144,streak:0};
+const state=()=>window.vlDashboardState||{name:'Learner',xp:0,coins:0,completed:0,total:204,streak:0};
 function read(){try{return Object.assign({delta:0,goal:'galaxy',inventory:[],scholarships:0,reputation:0,lastSpin:'',transactions:[]},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{delta:0,goal:'galaxy',inventory:[],scholarships:0,reputation:0,lastSpin:'',transactions:[]}}}
 function save(w){localStorage.setItem(KEY,JSON.stringify(w))}
 const balance=w=>Math.max(0,Number(state().coins||0)+Number(w.delta||0));
