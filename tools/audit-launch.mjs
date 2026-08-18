@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import vm from 'node:vm';
 
 const root=normalize(join(import.meta.dirname,'..'));
 const pages=['index.html','login.html','register.html','verify-email.html','forgot-password.html','our-story.html','admin.html','velora-dashboard-upgraded.html'];
-const missing=[],scripts=new Set(),warnings=[];
+const missing=[],scripts=new Set(),warnings=[],inlineSyntax=[];
 for(const page of pages){
   const full=join(root,page),html=readFileSync(full,'utf8');
   for(const match of html.matchAll(/(?:src|href)=["']([^"'?#]+)["']/g)){
@@ -13,6 +14,11 @@ for(const page of pages){
     const asset=normalize(join(dirname(full),ref));
     if(!existsSync(asset))missing.push(`${page} -> ${ref}`);
     if(extname(asset)==='.js')scripts.add(asset);
+  }
+  let inlineIndex=0;
+  for(const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)){
+    inlineIndex++;
+    try{new vm.Script(match[1],{filename:`${page}:inline-${inlineIndex}`})}catch(error){inlineSyntax.push(`${page} inline script ${inlineIndex}: ${String(error.message).split('\n')[0]}`)}
   }
   if(html.includes('cdn.tailwindcss.com'))warnings.push(`${page}: Tailwind development CDN`);
 }
@@ -36,10 +42,11 @@ const checks={
   activeScripts:scripts.size,
   missingAssets:missing.length,
   syntaxFailures:syntax.length,
+  inlineSyntaxFailures:inlineSyntax.length,
   unresolvedCoinTitle:dashboard.includes("['How the ${profile.name} Network Works'"),
   securityHeaders:/content-security-policy/.test(server),
   serverInvariants,
   warnings
 };
-console.log(JSON.stringify({checks,missing,syntax},null,2));
-if(missing.length||syntax.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;
+console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
+if(missing.length||syntax.length||inlineSyntax.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;

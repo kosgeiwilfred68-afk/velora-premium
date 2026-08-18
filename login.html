@@ -96,15 +96,15 @@
             <div class="hidden md:flex items-center gap-4">
                 <a href="register.html" class="btn-ghost text-sm" target="_self">Create Account</a>
             </div>
-            <button id="menuBtn" class="md:hidden text-white p-2">
+            <button id="menuBtn" class="md:hidden text-white p-2" type="button" aria-label="Open navigation menu" aria-controls="mobileMenu" aria-expanded="false">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
         </div>
     </nav>
-    <div id="mobileMenu" class="mobile-menu">
-        <button id="closeMenu" class="absolute top-6 right-6 text-white">
+    <div id="mobileMenu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden="true">
+        <button id="closeMenu" class="absolute top-6 right-6 text-white" type="button" aria-label="Close navigation menu">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -201,9 +201,11 @@
         const menuBtn = document.getElementById('menuBtn');
         const closeMenu = document.getElementById('closeMenu');
         const mobileMenu = document.getElementById('mobileMenu');
-        menuBtn.addEventListener('click', () => { mobileMenu.classList.add('open'); document.body.style.overflow = 'hidden'; });
-        closeMenu.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; });
-        mobileMenu.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => { mobileMenu.classList.remove('open'); document.body.style.overflow = ''; }); });
+        const setMobileMenu = open => { mobileMenu.classList.toggle('open',open);mobileMenu.setAttribute('aria-hidden',String(!open));menuBtn.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)closeMenu.focus();else menuBtn.focus(); };
+        menuBtn.addEventListener('click', () => setMobileMenu(true));
+        closeMenu.addEventListener('click', () => setMobileMenu(false));
+        document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mobileMenu.classList.contains('open'))setMobileMenu(false)});
+        mobileMenu.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => setMobileMenu(false)); });
 
         const loginEmail = document.getElementById('loginEmail');
         const isServedPage = location.protocol === 'http:' || location.protocol === 'https:';
