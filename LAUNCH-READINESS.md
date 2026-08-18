@@ -31,7 +31,7 @@ The application code is suitable for continued real-user testing, but paid publi
 
 These cannot be completed honestly from source code alone:
 
-1. Add and monitor `SUPPORT_EMAIL` in Render.
+1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
 3. Run successful and failed end-to-end payment tests, including duplicate callbacks, cancellation, entitlement activation and the refund workflow.
 4. Have a qualified Kenyan legal professional approve the Terms, Privacy, Refund, Disclaimer and Community Guidelines pages and replace every draft marker.
