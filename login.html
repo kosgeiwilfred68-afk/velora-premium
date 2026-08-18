@@ -256,6 +256,14 @@
             try {
                 const response = await fetch(`${veloraApi}/api/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password:document.getElementById('loginPassword').value }) });
                 let data = await response.json();
+                if (data.requiresEmailVerification) {
+                    message.textContent = 'Verify your email before signing in. ';
+                    const resendButton=document.createElement('button');resendButton.type='button';resendButton.className='text-purple-300 underline';resendButton.textContent='Resend verification email';resendButton.addEventListener('click',()=>resendVerification(email));message.appendChild(resendButton);
+                    message.className = 'form-message error show';
+                    submitButton.textContent = 'Log In';
+                    submitButton.disabled = false;
+                    return;
+                }
                 if (data.requiresStudent2fa) {
                     const password = document.getElementById('loginPassword').value;
                     const start = await fetch(`${veloraApi}/api/auth/student-2fa`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password }) });
@@ -289,6 +297,10 @@
                 submitButton.disabled = false;
             }
         });
+        window.resendVerification = async email => {
+            const message=document.getElementById('loginMessage');
+            try{const response=await fetch(`${veloraApi}/api/auth/email/resend`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Could not resend verification.');message.textContent=data.message;message.className='form-message success show'}catch(error){message.textContent=error.message;message.className='form-message error show'}
+        };
     </script>
 
 <script>

@@ -236,9 +236,16 @@
                 const response = await fetch(`${veloraApi}/api/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, password }) });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Could not create account.');
+                localStorage.setItem('velora-remembered-email', email);
+                if (data.requiresEmailVerification) {
+                    message.innerHTML = `<strong>Check your email.</strong><br>${data.message} The link expires in 24 hours.`;
+                    message.className = 'form-message success show';
+                    e.target.reset();
+                    submitButton.textContent = 'Verification email sent';
+                    return;
+                }
                 localStorage.setItem('velora-session-token', data.token);
                 localStorage.setItem('velora-account', JSON.stringify(data.user));
-                localStorage.setItem('velora-remembered-email', email);
                 window.location.replace(`${veloraServer}/velora-dashboard-upgraded.html`);
             } catch (error) {
                 if (error instanceof TypeError && isServedPage) {

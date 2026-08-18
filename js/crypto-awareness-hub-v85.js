@@ -1,4 +1,4 @@
-/* VE LORA v85 — standalone Crypto Awareness Hub and beta dashboard structure. */
+/* VE LORA v85 — standalone Crypto Awareness Hub and production dashboard structure. */
 (()=>{'use strict';
 const LEVEL='crypto-awareness-hub',rank={explorer:0,premium:1,pro:2};
 const topics=[

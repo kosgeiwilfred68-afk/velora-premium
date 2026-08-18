@@ -17,3 +17,17 @@ export const providerStatus=()=>({
   email:Boolean(env.RESEND_API_KEY&&env.RESEND_FROM),
   markets:true
 });
+export const launchReadiness=()=>{
+  const providers=providerStatus(),publicOrigin=String(env.APP_ORIGIN||env.RENDER_EXTERNAL_URL||''),support=String(env.SUPPORT_EMAIL||'').trim();
+  const checks={
+    productionRuntime:String(env.NODE_ENV).toLowerCase()==='production',
+    secureOrigin:/^https:\/\//i.test(publicOrigin),
+    strongSessionSecret:Boolean(env.SESSION_SECRET&&env.SESSION_SECRET!=='development-only-change-before-production'&&env.SESSION_SECRET!=='replace-this-with-a-long-random-secret-before-production'&&String(env.SESSION_SECRET).length>=32),
+    database:providers.database,
+    transactionalEmail:providers.email,
+    supportContact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(support),
+    payments:providers.payments,
+    marketData:providers.markets
+  };
+  return{ready:Object.values(checks).every(Boolean),checks};
+};

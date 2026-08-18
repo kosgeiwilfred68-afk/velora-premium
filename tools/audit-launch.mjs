@@ -3,7 +3,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root=normalize(join(import.meta.dirname,'..'));
-const pages=['index.html','login.html','register.html','our-story.html','admin.html','velora-dashboard-upgraded.html'];
+const pages=['index.html','login.html','register.html','verify-email.html','forgot-password.html','our-story.html','admin.html','velora-dashboard-upgraded.html'];
 const missing=[],scripts=new Set(),warnings=[];
 for(const page of pages){
   const full=join(root,page),html=readFileSync(full,'utf8');

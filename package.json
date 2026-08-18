@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node backend/server.mjs"
+    "start": "node backend/server.mjs",
+    "audit:launch": "node tools/audit-launch.mjs",
+    "audit:curriculum": "node tools/audit-curriculum-v26.mjs",
+    "test": "npm run audit:launch"
   }
 }
