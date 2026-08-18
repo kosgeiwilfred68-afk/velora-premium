@@ -120,6 +120,17 @@ async function database() {
   return seed;
 }
 async function save(db) { if(cloudDatabaseConfigured())return saveCloud(db);await writeFile(dbFile, JSON.stringify(db, null, 2)); }
+// The current production schema stores VE LORA's server state as one Supabase
+// document. Serialize every request that can save that document so two learners
+// cannot overwrite each other's newer activity after reading the same snapshot.
+let mutationQueue=Promise.resolve();
+const stateCleaningReads=new Set(['/api/certificates','/api/notifications','/api/community']);
+const mutatesState=(method,path)=>!['GET','HEAD','OPTIONS'].includes(method)||stateCleaningReads.has(path);
+function serializeMutation(work){
+  const running=mutationQueue.then(work,work);
+  mutationQueue=running.catch(()=>{});
+  return running;
+}
 const id = prefix => `${prefix}_${randomBytes(10).toString('hex')}`;
 const b64 = value => Buffer.from(value).toString('base64url');
 const unb64 = value => Buffer.from(value, 'base64url').toString('utf8');
@@ -323,7 +334,7 @@ async function api(req, res, path, query=new URLSearchParams()) {
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 async function staticFile(res, pathname) { const requested = pathname === '/' ? '/index.html' : pathname; const file = normalize(join(root, requested)); if (!file.startsWith(root)) return send(res, 403, { error: 'Forbidden.' }); try { await access(file); const content = await readFile(file); res.writeHead(200, { ...securityHeaders,'content-type': mime[extname(file)] || 'application/octet-stream', 'cache-control':'no-store, max-age=0' }); res.end(content); } catch { send(res, 404, { error: 'File not found.' }); } }
-createServer(async (req, res) => { try { if (req.method === 'OPTIONS') return send(res, 204, {}); const url = new URL(req.url, `http://${req.headers.host}`); if (url.pathname.startsWith('/api/')) return await api(req, res, url.pathname, url.searchParams); return await staticFile(res, url.pathname); } catch (error) { console.error(error); send(res, 500, { error: 'The request could not be completed. Please try again.' }); } }).listen(port, host, () => {
+createServer(async (req, res) => { try { if (req.method === 'OPTIONS') return send(res, 204, {}); const url = new URL(req.url, `http://${req.headers.host}`); if (url.pathname.startsWith('/api/')) { const work=()=>api(req,res,url.pathname,url.searchParams);return mutatesState(req.method,url.pathname)?await serializeMutation(work):await work(); } return await staticFile(res, url.pathname); } catch (error) { console.error(error); send(res, 500, { error: 'The request could not be completed. Please try again.' }); } }).listen(port, host, () => {
   const localUrl=env.START_PAGE==='admin'?`http://${host}:${port}/admin-login.html`:`http://${host}:${port}/login.html`;
   console.log(`VE LORA is running at ${localUrl}`);
   if(env.OPEN_BROWSER==='1' && process.platform==='win32')execFile('rundll32.exe',['url.dll,FileProtocolHandler',localUrl],{windowsHide:true},error=>{if(error)console.error('Open VE LORA:',error.message)});

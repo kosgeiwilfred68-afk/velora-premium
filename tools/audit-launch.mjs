@@ -20,14 +20,25 @@ const syntax=[];
 for(const script of scripts){const result=spawnSync(process.execPath,['--check',script],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script.slice(root.length+1)}: ${String(result.stderr).split('\n')[0]}`)}
 for(const script of ['backend/server.mjs','backend/config.mjs','backend/providers.mjs']){const full=join(root,script),result=spawnSync(process.execPath,['--check',full],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script}: ${String(result.stderr).split('\n')[0]}`)}
 const dashboard=readFileSync(join(root,'velora-dashboard-upgraded.html'),'utf8');
+const server=readFileSync(join(root,'backend/server.mjs'),'utf8');
+const serverInvariants={
+  authenticatedPrivateApi:/const user = requireUser\(req, res, db\); if \(!user\) return;/.test(server),
+  adminMfaGate:/path\.startsWith\('\/api\/admin'\) && !requireAdmin\(user,res\)/.test(server),
+  tierCheckedProgress:/reward\.denied[\s\S]{0,180}requires \$\{reward\.denied\} membership/.test(server),
+  serverIssuedCertificates:/function issueEligibleCertificates\(db,user\)/.test(server)&&/certificateRequirements\(certificateId\)\.every/.test(server),
+  serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
+  verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
+  paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
   missingAssets:missing.length,
   syntaxFailures:syntax.length,
   unresolvedCoinTitle:dashboard.includes("['How the ${profile.name} Network Works'"),
-  securityHeaders:/content-security-policy/.test(readFileSync(join(root,'backend/server.mjs'),'utf8')),
+  securityHeaders:/content-security-policy/.test(server),
+  serverInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax},null,2));
-if(missing.length||syntax.length||checks.unresolvedCoinTitle)process.exitCode=1;
+if(missing.length||syntax.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;

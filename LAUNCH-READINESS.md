@@ -1,39 +1,49 @@
-# VE LORA launch readiness
+# VE LORA public launch readiness
 
-Last reviewed: 2 August 2026
+Last reviewed: 18 August 2026
 
-## Verified in the local build
+## Current decision
 
-- Registration, duplicate-email protection, login, remembered email, and authenticated profile retrieval.
-- Strong password hashing for new credentials and automatic upgrade of legacy password hashes after login.
-- Keyed session signing, malformed-token rejection, suspended-account enforcement, and authentication rate limiting.
-- Learning completion rewards, saved progress, XP, coins, groups, group messages, notifications, and administrator metrics.
-- Role-protected Admin Control Center and administrator audit records.
-- Live CoinGecko figures for BTC, ETH, SOL, and BNB with an honest unavailable state.
-- Dashboard and Admin pages served successfully.
-- All active JavaScript and backend modules pass syntax validation.
-- No confirmed missing local assets across the six active HTML entry pages.
-- Public pages use locally compiled production CSS instead of a development CDN.
-- Security responses include CSP, anti-framing, MIME-sniffing protection, restricted browser permissions, referrer protection, and HSTS.
-- Landing, login, registration, and story pages pass a 390px phone-width overflow check without browser warnings.
-- Fixed illustrative dashboard portfolio and invented leaderboard content are replaced with learner-owned progress data.
-- Community feed posts, chat messages, reports, blocking, and administrator moderation are connected to the authenticated backend and recorded in the audit log.
+The application code is suitable for continued real-user testing, but paid public launch remains closed until every item in **Owner and provider actions** is confirmed. The live server exposes the same result at `/api/launch-readiness`, and the Founder Control Center displays it under System Health.
 
-## Required before a public launch
+## Completed in the launch build
 
-These items require a real domain, provider accounts, credentials, infrastructure, legal review, or external testing. They cannot be truthfully marked complete in a local folder.
+- HTTPS production hosting with security headers and an honest health endpoint.
+- Registration with duplicate-email protection and mandatory one-time email verification for new accounts.
+- Secure password reset, password change, session revocation and optional student email two-step verification.
+- Administrator access protected by role checks plus a 2FA-verified Admin session.
+- Explorer, VIP Premium and VIP Pro lesson-progress permissions enforced by the server.
+- Server-recorded progress, streak activity, educational XP/VLC rewards and completion-based certificates.
+- Consolidated Coins Academy certificate plus Explorer, Premium, Pro and Curriculum Master certificates.
+- Payment webhook validation, receipt/idempotency checks and server-owned entitlement activation.
+- Authenticated Community posts, groups, direct messages, media, reports, blocking, moderation and expiring announcements.
+- Live-reference market prices and candles with caching and honest unavailable states; no invented live figures.
+- Simulated trading clearly separated from real-money execution.
+- A serialized state-mutation path so simultaneous activity on the current single server cannot overwrite a newer request.
+- Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification and serialized writes.
 
-1. Deploy behind HTTPS on the final domain.
-2. Set a long unique `SESSION_SECRET`; never use the development fallback publicly.
-3. Move account, progress, chat, payment, and audit storage from the local JSON file to managed PostgreSQL/Supabase with backups.
-4. Add verified-email onboarding, secure password recovery, optional two-factor authentication, and server-managed secure cookies.
-5. Configure Stripe live products, webhook secret, refund operations, receipts, billing history, and end-to-end test transactions.
-6. Configure a verified Resend sender and a monitored support email address.
-7. Obtain legal review for Privacy Policy, Terms, Refund Policy, cookie behavior, educational disclaimers, and applicable data-protection obligations.
-8. Add production monitoring, error reporting, uptime alerts, audit retention, backup restoration tests, and incident procedures.
-9. Complete independent accessibility, physical-device, load, browser-compatibility, and penetration testing.
-10. Publish Community moderation response targets and appeals procedures, then staff and test the operational workflow.
+## Owner and provider actions
 
-## VE LORA trust rule
+These cannot be completed honestly from source code alone:
 
-Never display fabricated prices, users, reviews, earnings, rankings, transactions, certificates, partnerships, or live activity as real. Simulations must be labelled clearly, use no real funds, and teach judgement rather than promise financial outcomes.
+1. Add and monitor `SUPPORT_EMAIL` in Render.
+2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
+3. Run successful and failed end-to-end payment tests, including duplicate callbacks, cancellation, entitlement activation and the refund workflow.
+4. Have a qualified Kenyan legal professional approve the Terms, Privacy, Refund, Disclaimer and Community Guidelines pages and replace every draft marker.
+5. Confirm the final refund window, eligibility rules, business identity, jurisdiction, minimum age and support response target.
+6. Enable the chosen Supabase backup capability and perform a documented restore test.
+7. Complete physical-device tests on representative Android, iPhone, desktop and slow-network conditions.
+8. Arrange an independent accessibility and security review before unrestricted traffic.
+
+## Architecture work required before meaningful scale
+
+- Migrate the single Supabase state document to normalized tables and transactional updates before using multiple server instances or accepting meaningful traffic volume. The current request queue protects the present single-instance deployment only.
+- Move paid lesson bodies out of the public dashboard bundle and serve them from an authenticated tier-checked endpoint if curriculum confidentiality is required.
+- Replace browser `localStorage` bearer sessions with Secure, HttpOnly, SameSite cookies as part of a tested CSRF-safe authentication migration.
+- Move authentication and feedback rate limits to shared infrastructure before horizontal scaling.
+- Reduce the large dashboard script stack and inline code so the Content Security Policy can drop `unsafe-inline`.
+- Add production error reporting, uptime alerts and a written incident-response procedure.
+
+## Trust rule
+
+Never display fabricated prices, users, reviews, earnings, rankings, transactions, certificates, partnerships or live activity as real. All trading is educational simulation, VLC has no cash value, and no lesson may promise financial returns.
