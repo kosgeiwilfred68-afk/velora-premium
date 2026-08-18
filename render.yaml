@@ -41,6 +41,8 @@ services:
         sync: false
       - key: MPESA_CALLBACK_URL
         sync: false
+      - key: MPESA_CALLBACK_TOKEN
+        generateValue: true
       - key: PREMIUM_NORMAL_PRICE_KES
         value: 2499
       - key: PREMIUM_LAUNCH_PRICE_KES

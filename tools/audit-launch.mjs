@@ -41,7 +41,7 @@ const serverInvariants={
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
   requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
-  paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),
+  paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/secureTextMatch\(query\.get\('token'\),env\.MPESA_CALLBACK_TOKEN\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),
   isolatedAdminSession:adminSessionSources.every(source=>source.includes('velora-admin-session-token')&&!source.includes("'velora-session-token'")),
   comprehensiveLaunchGate:['PAYMENT_E2E_VERIFIED_AT','LEGAL_APPROVED_AT','BACKUP_RESTORE_VERIFIED_AT','DEVICE_MATRIX_VERIFIED_AT','SECURITY_REVIEW_APPROVED_AT','ACCESSIBILITY_REVIEW_APPROVED_AT'].every(name=>configSource.includes(name))
 };

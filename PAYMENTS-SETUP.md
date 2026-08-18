@@ -45,7 +45,10 @@ MPESA_SHORTCODE=174379
 MPESA_PASSKEY=
 MPESA_TRANSACTION_TYPE=CustomerPayBillOnline
 MPESA_CALLBACK_URL=https://your-test-domain.example/api/webhooks/mpesa
+MPESA_CALLBACK_TOKEN=use-a-long-random-server-secret
 ```
+
+VE LORA automatically appends the private callback token to the URL sent to Daraja and rejects callbacks that do not return it. Keep this token server-side and never place it in HTML, screenshots, support messages or public documentation.
 
 Never place these values in HTML, frontend JavaScript, screenshots or messages.
 
