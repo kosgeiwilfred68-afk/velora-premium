@@ -1,7 +1,7 @@
 /* VE LORA Community v38: student profiles and clean WhatsApp-style chats. */
 (()=>{
   'use strict';
-  let mode='home', data=null, chats=null, active='', profileId='', busy=false, poll=null, replyTo='',sending=false,forceBottom=false;
+  let mode='home', data=null, chats=null, active='', profileId='', busy=false, poll=null, replyTo='',sending=false,forceBottom=false,renderedState='';
   const token=()=>localStorage.getItem('velora-session-token');
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const initials=name=>String(name||'VL').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -86,7 +86,17 @@
     if(busy)return;busy=true;
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
     if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading">Opening your Community…</div>';
-    try{[data,chats]=await Promise.all([api('/community'),api('/chats')]);render();if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}clearTimeout(poll);if(mode==='chats')poll=setTimeout(()=>load(true),12000)}
+    try{
+      const [nextData,nextChats]=await Promise.all([api('/community'),api('/chats')]),nextState=JSON.stringify([nextData,nextChats]);
+      data=nextData;chats=nextChats;
+      const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
+      const shouldRender=!silent||forceBottom||nextState!==renderedState&&!(composerActive||draft);
+      if(shouldRender){
+        render();renderedState=nextState;
+        if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}
+      }
+      clearTimeout(poll);if(mode==='chats')poll=setTimeout(()=>load(true),shouldRender?12000:3000)
+    }
     catch(error){document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
     finally{busy=false}
   }

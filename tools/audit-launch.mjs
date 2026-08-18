@@ -31,6 +31,11 @@ const configSource=readFileSync(join(root,'backend/config.mjs'),'utf8');
 const adminSessionFiles=['admin-login.html','js/admin-control-v21.js','js/admin-live-v36.js','js/admin-reports-v45.js','js/admin-feedback-v80.js','js/founder-control-v81.js'];
 const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,file),'utf8'));
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
+const communitySource=readFileSync(join(root,'js/community-profile-v38.js'),'utf8');
+const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css'),'utf8');
+const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
+const simulatorSource=readFileSync(join(root,'js/trading-desk-v5.js'),'utf8');
+const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -45,6 +50,16 @@ const serverInvariants={
   isolatedAdminSession:adminSessionSources.every(source=>source.includes('velora-admin-session-token')&&!source.includes("'velora-session-token'")),
   comprehensiveLaunchGate:['PAYMENT_E2E_VERIFIED_AT','LEGAL_APPROVED_AT','BACKUP_RESTORE_VERIFIED_AT','DEVICE_MATRIX_VERIFIED_AT','SECURITY_REVIEW_APPROVED_AT','ACCESSIBILITY_REVIEW_APPROVED_AT'].every(name=>configSource.includes(name))
 };
+const mobileAndAccountInvariants={
+  obsoleteMobileToggleHidden:/body>\.mobile-toggle\{display:none!important\}/.test(mobileMessageSource)&&/aria-hidden','true'/.test(sidebarSource),
+  messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
+  messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
+  composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
+  backgroundPollPreservesDraft:/composerActive/.test(communitySource)&&/shouldRender\?12000:3000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
+  simulatorRefreshCannotHijackRoute:/querySelector\('#content-area \.vlt'\)/.test(simulatorSource)&&/if\(!root\)\{clearInterval\(ticker\);return\}/.test(simulatorSource),
+  privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
+  privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
@@ -55,7 +70,8 @@ const checks={
   unresolvedCoinTitle:dashboard.includes("['How the ${profile.name} Network Works'"),
   securityHeaders:/content-security-policy/.test(server),
   serverInvariants,
+  mobileAndAccountInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value))process.exitCode=1;

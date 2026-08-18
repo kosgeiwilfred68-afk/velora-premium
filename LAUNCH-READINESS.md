@@ -1,6 +1,6 @@
 # VE LORA public launch readiness
 
-Last reviewed: 18 August 2026
+Last reviewed: 19 August 2026
 
 ## Current decision
 
@@ -14,6 +14,7 @@ The application code is suitable for continued real-user testing, but paid publi
 - Administrator access protected by role checks plus a 2FA-verified Admin session.
 - Explorer, VIP Premium and VIP Pro lesson-progress permissions enforced by the server.
 - Server-recorded progress, streak activity, educational XP/VLC rewards and completion-based certificates.
+- Account-linked profile, plan, progress, safe preferences and paper-simulator state that can be restored consistently across signed-in devices; private simulator state is excluded from public Community profiles.
 - Consolidated Coins Academy certificate plus Explorer, Premium, Pro and Curriculum Master certificates.
 - Payment webhook validation, receipt/idempotency checks and server-owned entitlement activation.
 - Authenticated Community posts, groups, direct messages, media, reports, blocking, moderation and expiring announcements.
@@ -22,14 +23,19 @@ The application code is suitable for continued real-user testing, but paid publi
 - A serialized state-mutation path so simultaneous activity on the current single server cannot overwrite a newer request.
 - Per-request tracing plus private recent-error summaries in the Admin health view.
 - Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
+- Mobile Community messages use an independently scrollable history, phone-readable composer, visual-viewport keyboard inset, safe-area padding, a single working navigation control and polling that preserves active drafts and scroll position.
+- Simulator background refresh stops when the learner leaves the simulator and does not redraw while an order field is being edited.
 - Legacy fabricated Community presence, rankings, certificate identities, wallet balances and transaction history removed from active and fallback dashboard code.
 - Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification, serialized writes and known fabricated fallback values.
-- An isolated 13-scenario backend runtime suite covering authentication failures, verified login, membership enforcement, idempotent progress, streaks, certificate issuance and public verification, Community safety, group permissions, message notifications, Admin MFA and session revocation. It uses a temporary database and never touches production accounts.
+- An isolated 16-scenario backend runtime suite covering authentication failures, verified login, cross-device account state, membership enforcement, idempotent progress, streaks, certificate issuance and public verification, Community safety and privacy, group permissions, message notifications, verified payment processing, Admin MFA and session revocation. It uses a temporary database and never touches production accounts.
+- Launch-audit invariants that fail future builds if the obsolete mobile toggle returns, message scrolling/composer safeguards disappear, polling can erase a draft, simulator refresh can hijack navigation, or private account state can leak into public profiles.
 - Written production launch, incident-response, and isolated backup-restore drill procedures. Provider tests and owner sign-offs remain deliberately unconfirmed until evidence exists.
 
 ## Owner and provider actions
 
 These cannot be completed honestly from source code alone:
+
+Live readiness checked on 19 August 2026 currently confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
 
 1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
