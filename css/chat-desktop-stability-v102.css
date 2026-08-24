@@ -7,4 +7,20 @@
   .v94-message-page .v93-composer{flex:0 0 auto!important;min-width:0!important;align-items:center!important}
   .v94-message-page .v93-compose-field{min-width:0!important}
   .v94-message-page .v93-send{align-self:center!important;margin:0!important;transform:none!important}
+
+  /* Familiar WhatsApp-style conversation rhythm: readable bubbles, not tiny chips. */
+  .v94-message-page .v37-messages{padding:24px clamp(24px,3.5vw,58px)!important;background:radial-gradient(circle at 15% 10%,rgba(139,92,246,.09),transparent 28%),radial-gradient(circle at 88% 86%,rgba(39,184,151,.06),transparent 27%),#09111f!important}
+  .v94-message-page .v37-message{display:block!important;width:fit-content!important;min-width:124px;max-width:min(70%,700px)!important;margin:10px 0!important;padding:12px 14px 9px!important;border-radius:8px 18px 18px 18px!important;background:linear-gradient(145deg,#1a283d,#142035)!important;border-color:rgba(148,163,184,.16)!important;box-shadow:0 7px 18px rgba(2,6,23,.2)!important}
+  .v94-message-page .v37-message.mine{margin-left:auto!important;border-radius:18px 8px 18px 18px!important;background:linear-gradient(135deg,#7758d4,#51379d)!important;border-color:rgba(190,176,255,.24)!important}
+  .v94-message-page .v37-message b{font-size:10px!important;margin-bottom:5px!important}
+  .v94-message-page .v37-message p{margin:0!important;font-size:14px!important;line-height:1.55!important;letter-spacing:.002em}
+  .v94-message-page .v94-meta{margin-top:5px!important;font-size:10px!important;opacity:.82}
+  .v94-message-page .v94-day{margin:19px 0!important}
+  .v94-message-page .v94-day span{padding:6px 11px!important;font-size:9px!important;background:rgba(18,29,47,.82)!important}
+  .v94-message-page .v93-compose-field textarea{min-height:50px!important;padding:14px 78px 12px 15px!important;font-size:15px!important;line-height:1.45!important}
+  .v94-message-page .v93-send{width:50px!important;height:50px!important;flex-basis:50px!important;border-radius:16px!important}
+
+  body.light-theme .v94-message-page .v37-messages,body[data-theme="light"] .v94-message-page .v37-messages{background:radial-gradient(circle at 15% 10%,rgba(124,58,237,.09),transparent 28%),radial-gradient(circle at 88% 86%,rgba(16,185,129,.06),transparent 27%),#f4f6fb!important}
+  body.light-theme .v94-message-page .v37-message:not(.mine),body[data-theme="light"] .v94-message-page .v37-message:not(.mine){background:linear-gradient(145deg,#fff,#f6f8fc)!important;border-color:#dde4ef!important;box-shadow:0 7px 18px rgba(30,41,59,.08)!important}
+  body.light-theme .v94-message-page .v94-day span,body[data-theme="light"] .v94-message-page .v94-day span{background:#fff!important}
 }
