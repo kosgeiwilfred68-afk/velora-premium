@@ -42,6 +42,7 @@ const navigationSource=readFileSync(join(root,'js/navigation-stability-v95.js'),
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const loginSource=readFileSync(join(root,'login.html'),'utf8');
 const studentTwoFactorSource=readFileSync(join(root,'js/two-factor-ui-v100.js'),'utf8');
+const messageAlertSource=readFileSync(join(root,'js/message-alerts-v101.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -76,6 +77,11 @@ const learnerTwoFactorInvariants={
   verifiedCodeCompletesLogin:/completeLogin\(data,current\.email\);return/.test(loginSource),
   accountSecurityControl:/\/security\/2fa\/request/.test(studentTwoFactorSource)&&/\/security\/2fa\/confirm/.test(studentTwoFactorSource)&&/velora-session-token/.test(studentTwoFactorSource)
 };
+const messageAlertInvariants={
+  fastAuthenticatedPolling:/fetch\('\/api\/notifications'/.test(messageAlertSource)&&/authorization:`Bearer \$\{session\}`/.test(messageAlertSource),
+  unreadBannerAndBackgroundOption:/window\.vlNotify/.test(messageAlertSource)&&/Notification\.requestPermission/.test(messageAlertSource)&&/openMessages/.test(messageAlertSource),
+  mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
@@ -88,7 +94,8 @@ const checks={
   serverInvariants,
   mobileAndAccountInvariants,
   learnerTwoFactorInvariants,
+  messageAlertInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value))process.exitCode=1;
