@@ -17,6 +17,7 @@
     document.body.classList.toggle('vl-light',mode==='light');
     document.documentElement.style.colorScheme=mode;
     localStorage.setItem(THEME,mode);
+    const state=app();if(state?.prefs){state.prefs.theme=mode==='light'?'light':'midnight';window.vlApp?.save?.(state)}
     document.querySelectorAll('.vl54-theme-toggle').forEach(button=>{
       const markup=mode==='light'?'☾<span>Dark</span>':'☀<span>Light</span>',label=`Switch to ${mode==='light'?'dark':'light'} theme`;
       if(button.innerHTML!==markup)button.innerHTML=markup;
