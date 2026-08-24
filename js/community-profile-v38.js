@@ -19,10 +19,14 @@
     if(!response.ok)throw Error(result.error||'Community request failed.');
     return result;
   }
-  const stateSignature=(community,chatData)=>{
-    const {syncedAt,...stableCommunity}=community||{};
-    return JSON.stringify([stableCommunity,chatData||{}]);
-  };
+  // A chat refresh must stay small. Serializing the entire Community feed here
+  // used to make every poll process posts, profiles and image payloads again.
+  const stateSignature=(community,chatData)=>JSON.stringify({
+    groups:(chatData?.groups||[]).map(group=>[group.id,group.messages?.length||0,group.messages?.at(-1)?.id||'',group.messages?.at(-1)?.editedAt||'',group.unreadCount||0,!!group.pinned,!!group.muted]),
+    directs:(chatData?.directMessages||[]).map(message=>[message.id,message.createdAt,message.editedAt||'',message.deletedAt||'']),
+    directMeta:Object.entries(chatData?.directMeta||{}).map(([id,value])=>[id,value.unreadCount||0,!!value.pinned,!!value.muted]),
+    community:mode==='chats'?null:[community?.posts?.length||0,community?.groups?.length||0,community?.people?.length||0,community?.announcements?.length||0]
+  });
   function notify(title,message,error=false){
     window.vlNotify?.(title,message,error?'×':'✓',{type:error?'error':'success'})||window.toast?.(title,message,'◇');
   }
@@ -108,8 +112,9 @@
     if(chat){chat.style.height='100%';chat.style.minHeight='0'}
     if(conversation){conversation.style.height='100%';conversation.style.minHeight='0';conversation.style.overflow='hidden'}
     if(!history)return;
+    // Let the browser own scrolling. The old wheel listener intercepted every
+    // laptop scroll event and made long conversations feel delayed or sticky.
     Object.assign(history.style,{height:'0px',minHeight:'0',flex:'1 1 0',overflowY:'auto',overflowX:'hidden',overscrollBehavior:'contain',touchAction:'pan-y',WebkitOverflowScrolling:'touch'});
-    history.addEventListener('wheel',event=>{if(event.ctrlKey||!event.deltaY||history.scrollHeight<=history.clientHeight)return;event.preventDefault();history.scrollTop+=event.deltaY},{passive:false});
   }
   function enhanceCommunity(area){
     if(mode==='explore')for(const item of data.posts){const article=area.querySelector(`#community-post-${CSS.escape(item.id)}`),nav=article?.querySelector(':scope>nav');if(!nav||article.querySelector('.v83-response-choices'))continue;const choices=document.createElement('div');choices.className='v83-response-choices';choices.innerHTML=`<button onclick="v83PublicReply('${item.id}')">Reply publicly</button>${item.userId!==data.currentUser.id?`<button onclick="v83PrivateReply('${item.userId}')">Reply privately</button>`:''}`;nav.after(choices)}
@@ -128,7 +133,8 @@
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
     if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading">Opening your Community…</div>';
     try{
-      const [nextData,nextChats]=await Promise.all([api('/community'),api('/chats')]),nextState=stateSignature(nextData,nextChats);
+      const needsCommunity=!silent||mode!=='chats'||!data;
+      const [nextData,nextChats]=await Promise.all([needsCommunity?api('/community'):Promise.resolve(data),api('/chats')]),nextState=stateSignature(nextData,nextChats);
       data=nextData;chats=nextChats;
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
       const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
@@ -137,7 +143,7 @@
         render();renderedState=nextState;
         if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}
       }
-      clearTimeout(poll);if(mode==='chats'){const composing=!!(composerActive||draft),delay=active?(composing?30000:20000):45000;poll=setTimeout(()=>load(true),delay)}
+      clearTimeout(poll);if(mode==='chats'){const composing=!!(composerActive||draft),delay=document.hidden?120000:active?(composing?90000:60000):90000;poll=setTimeout(()=>load(true),delay)}
     }
     catch(error){document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
     finally{busy=false}
