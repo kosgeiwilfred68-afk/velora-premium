@@ -59,7 +59,7 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  backgroundPollPreservesDraft:/composerActive/.test(communitySource)&&/shouldRender\?12000:3000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
+  backgroundPollPreservesDraft:/composerActive/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=active\?\(composing\?30000:15000\):30000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   simulatorRefreshCannotHijackRoute:/querySelector\('#content-area \.vlt'\)/.test(simulatorSource)&&/if\(!root\)\{clearInterval\(ticker\);return\}/.test(simulatorSource),
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)

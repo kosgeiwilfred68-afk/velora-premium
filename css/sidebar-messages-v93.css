@@ -78,3 +78,26 @@ body.light-theme .v83-chat-actions button,body[data-theme="light"] .v83-chat-act
   .v83-chat-actions button span{display:none}.v83-chat-actions button i{font-size:14px}
 }
 @media(max-width:420px){.v93-composer .v83-emoji{display:none!important}.v95-chat-identity>small{max-width:120px}.v37-message{max-width:91%!important}}
+
+/* v94 — one dependable phone-sized message screen.
+   The Community stylesheet previously changed this area between grid, block and flex.
+   These final rules keep a single scroll owner and keep the composer inside the viewport. */
+@media(max-width:720px){
+  html.v93-mobile-community,html.v93-mobile-community body{height:100%;overflow:hidden!important;overscroll-behavior:none}
+  .v94-message-page{position:fixed!important;inset:var(--v93-chat-top,68px) 0 var(--v93-keyboard-inset,0px)!important;z-index:80;display:flex!important;flex-direction:column!important;box-sizing:border-box;height:auto!important;min-height:0!important;padding:8px!important;overflow:hidden!important;background:var(--bg-primary,#080d18)}
+  .v94-message-page>.v37-tabs{flex:0 0 auto!important}
+  .v94-message-page.v93-mobile-chat-open>.v37-tabs{display:none!important}
+  .v94-message-page .v38-chat{display:flex!important;flex:1 1 auto!important;grid-template-columns:none!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+  .v94-message-page .v38-chat>aside{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;border-right:0!important}
+  .v94-message-page .v38-chat>aside #v38-chat-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .v94-message-page .v38-chat>.v93-conversation{display:none!important}
+  .v94-message-page .v38-chat.v93-mobile-chat-open>aside{display:none!important}
+  .v94-message-page .v38-chat.v93-mobile-chat-open>.v93-conversation{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+  .v94-message-page .v93-conversation>header{flex:0 0 auto!important}
+  .v94-message-page .v37-safety{flex:0 0 auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v94-message-page .v37-messages{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+  .v94-message-page .v38-first-message{min-height:100%;padding:18px 8px}
+  .v94-message-page .v93-composer{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;flex:0 0 auto!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
+  .v94-message-page .v93-compose-field{min-width:0!important}
+  .v94-message-page .v93-compose-field textarea{font-size:16px!important}
+}

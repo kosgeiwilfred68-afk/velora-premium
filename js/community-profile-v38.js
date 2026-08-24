@@ -95,7 +95,7 @@
         render();renderedState=nextState;
         if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}
       }
-      clearTimeout(poll);if(mode==='chats')poll=setTimeout(()=>load(true),shouldRender?12000:3000)
+      clearTimeout(poll);if(mode==='chats'){const composing=!!(composerActive||draft),delay=active?(composing?30000:15000):30000;poll=setTimeout(()=>load(true),delay)}
     }
     catch(error){document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
     finally{busy=false}
