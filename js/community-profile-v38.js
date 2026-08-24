@@ -119,7 +119,8 @@
       const [nextData,nextChats]=await Promise.all([api('/community'),api('/chats')]),nextState=stateSignature(nextData,nextChats);
       data=nextData;chats=nextChats;
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
-      const shouldRender=!silent||forceBottom||nextState!==renderedState&&!(composerActive||draft);
+      const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
+      const shouldRender=!silent||forceBottom||nextState!==renderedState&&!(composerActive||draft||learnerIsReading);
       if(shouldRender){
         render();renderedState=nextState;
         if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}
