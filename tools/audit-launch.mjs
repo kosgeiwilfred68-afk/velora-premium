@@ -40,6 +40,8 @@ const simulatorSource=readFileSync(join(root,'js/trading-desk-v5.js'),'utf8');
 const marketSource=readFileSync(join(root,'js/market-live-v24.js'),'utf8');
 const navigationSource=readFileSync(join(root,'js/navigation-stability-v95.js'),'utf8');
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
+const loginSource=readFileSync(join(root,'login.html'),'utf8');
+const studentTwoFactorSource=readFileSync(join(root,'js/two-factor-ui-v100.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -50,6 +52,7 @@ const serverInvariants={
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
   requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
+  learnerEmailTwoFactor:/requiresStudent2fa/.test(server)&&/path==='\/api\/auth\/student-2fa'/.test(server)&&/path==='\/api\/security\/2fa\/request'/.test(server)&&/path==='\/api\/security\/2fa\/confirm'/.test(server),
   paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/secureTextMatch\(query\.get\('token'\),env\.MPESA_CALLBACK_TOKEN\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),
   isolatedAdminSession:adminSessionSources.every(source=>source.includes('velora-admin-session-token')&&!source.includes("'velora-session-token'")),
   comprehensiveLaunchGate:['PAYMENT_E2E_VERIFIED_AT','LEGAL_APPROVED_AT','BACKUP_RESTORE_VERIFIED_AT','DEVICE_MATRIX_VERIFIED_AT','SECURITY_REVIEW_APPROVED_AT','ACCESSIBILITY_REVIEW_APPROVED_AT'].every(name=>configSource.includes(name))
@@ -68,6 +71,11 @@ const mobileAndAccountInvariants={
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
 };
+const learnerTwoFactorInvariants={
+  inlineCodeEntry:/id="loginSecurityCode"/.test(loginSource)&&!/prompt\(/.test(loginSource),
+  verifiedCodeCompletesLogin:/completeLogin\(data,current\.email\);return/.test(loginSource),
+  accountSecurityControl:/\/security\/2fa\/request/.test(studentTwoFactorSource)&&/\/security\/2fa\/confirm/.test(studentTwoFactorSource)&&/velora-session-token/.test(studentTwoFactorSource)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
@@ -79,7 +87,8 @@ const checks={
   securityHeaders:/content-security-policy/.test(server),
   serverInvariants,
   mobileAndAccountInvariants,
+  learnerTwoFactorInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value))process.exitCode=1;

@@ -47,6 +47,8 @@
         .form-message { display:none; padding:12px 14px; border-radius:12px; font-size:.875rem; line-height:1.5; }
         .form-message.show { display:block; }
         .form-message.error { color:#fecaca; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); }
+        .two-factor-step{padding:15px;border:1px solid rgba(167,139,250,.34);border-radius:15px;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(15,23,42,.34));}
+        .two-factor-step b{display:block;color:#ede9fe;font-size:.92rem}.two-factor-step p{margin:5px 0 12px;color:#b9c2d2;font-size:.8rem;line-height:1.55}.two-factor-step .glass-input{letter-spacing:.28em;font-weight:800;text-align:center;font-size:1.14rem}.two-factor-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}.two-factor-actions button{border:0;background:transparent;color:#c4b5fd;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline}.two-factor-actions button:disabled{color:#64748b;cursor:not-allowed;text-decoration:none}
         .glass-card { background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
             border: 1px solid var(--glass-border); border-radius: 28px; padding: 3rem; transition: all 0.4s ease;
             position: relative; overflow: hidden; }
@@ -136,6 +138,13 @@
                         <label class="block text-sm text-slate-400 mb-2">Password</label>
                         <input id="loginPassword" name="password" type="password" class="glass-input" placeholder="Enter your password" autocomplete="current-password" required>
                     </div>
+                    <section id="loginTwoFactor" class="two-factor-step" hidden aria-live="polite">
+                        <b>Check your email</b>
+                        <p id="loginTwoFactorHelp">We sent a six-digit code to your verified email address.</p>
+                        <label class="block text-sm text-slate-400 mb-2" for="loginSecurityCode">Email security code</label>
+                        <input id="loginSecurityCode" class="glass-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+                        <div class="two-factor-actions"><button id="loginChangeAccount" type="button">Use another account</button><button id="loginResendCode" type="button" disabled>Resend code</button></div>
+                    </section>
                     <div class="remember-row">
                         <label>
                             <input id="rememberEmail" type="checkbox">
@@ -247,58 +256,18 @@
         };
         restoreSavedAccount();
 
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const submitButton = e.target.querySelector('button[type="submit"]');
-            const message = document.getElementById('loginMessage');
-            const email = loginEmail.value.trim().toLowerCase();
-            message.className = 'form-message';
-            submitButton.textContent = 'Logging in...';
-            submitButton.disabled = true;
-            try {
-                const response = await fetch(`${veloraApi}/api/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password:document.getElementById('loginPassword').value }) });
-                let data = await response.json();
-                if (data.requiresEmailVerification) {
-                    message.textContent = 'Verify your email before signing in. ';
-                    const resendButton=document.createElement('button');resendButton.type='button';resendButton.className='text-purple-300 underline';resendButton.textContent='Resend verification email';resendButton.addEventListener('click',()=>resendVerification(email));message.appendChild(resendButton);
-                    message.className = 'form-message error show';
-                    submitButton.textContent = 'Log In';
-                    submitButton.disabled = false;
-                    return;
-                }
-                if (data.requiresStudent2fa) {
-                    const password = document.getElementById('loginPassword').value;
-                    const start = await fetch(`${veloraApi}/api/auth/student-2fa`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password }) });
-                    data = await start.json().catch(() => ({}));
-                    if (!start.ok) throw new Error(data.error || 'Could not send the security code.');
-                    const emailCode = prompt(`Enter the 6-digit VE LORA security code sent to ${data.maskedEmail}.`);
-                    if (!emailCode) throw new Error('Two-step verification was cancelled.');
-                    const verify = await fetch(`${veloraApi}/api/auth/student-2fa`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, password, challengeId:data.challengeId, emailCode }) });
-                    data = await verify.json().catch(() => ({}));
-                    if (!verify.ok) throw new Error(data.error || 'The security code could not be verified.');
-                }
-                if (!response.ok) throw new Error(data.error || 'Could not log in.');
-                localStorage.setItem('velora-session-token', data.token);
-                localStorage.setItem('velora-account', JSON.stringify(data.user));
-                if (document.getElementById('rememberEmail').checked) localStorage.setItem('velora-remembered-email', email);
-                else localStorage.removeItem('velora-remembered-email');
-                const nextPage = new URLSearchParams(window.location.search).get('next');
-                const destination = nextPage === 'admin' ? 'admin.html' : 'velora-dashboard-upgraded.html';
-                window.location.replace(`${veloraServer}/${destination}`);
-            } catch (error) {
-                if (error instanceof TypeError && isServedPage) {
-                    message.textContent = 'VE LORA could not connect right now. Check your internet connection and try again.';
-                    message.className = 'form-message error show';
-                    submitButton.textContent = 'Log In';
-                    submitButton.disabled = false;
-                    return;
-                }
-                message.textContent = error instanceof TypeError ? 'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.' : error.message;
-                message.className = 'form-message error show';
-                submitButton.textContent = 'Log In';
-                submitButton.disabled = false;
-            }
-        });
+        let studentChallenge=null,studentResendTimer=null;
+        const loginForm=document.getElementById('loginForm'),loginSubmit=loginForm.querySelector('button[type="submit"]'),twoFactorPanel=document.getElementById('loginTwoFactor'),securityCode=document.getElementById('loginSecurityCode'),twoFactorHelp=document.getElementById('loginTwoFactorHelp'),resendCodeButton=document.getElementById('loginResendCode');
+        const credentials=()=>({email:loginEmail.value.trim().toLowerCase(),password:document.getElementById('loginPassword').value});
+        const loginFailure=error=>{const message=document.getElementById('loginMessage');message.textContent=error instanceof TypeError?(isServedPage?'VE LORA could not connect right now. Check your internet connection and try again.':'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.'):error.message;message.className='form-message error show';loginSubmit.disabled=false;loginSubmit.textContent=studentChallenge?'Verify security code':'Log In';};
+        const startResendTimer=(seconds=60)=>{clearInterval(studentResendTimer);let remaining=seconds;const tick=()=>{resendCodeButton.disabled=remaining>0;resendCodeButton.textContent=remaining>0?`Resend in ${remaining}s`:'Resend code';remaining-=1;if(remaining<0)clearInterval(studentResendTimer)};tick();studentResendTimer=setInterval(tick,1000);};
+        const showTwoFactorStep=data=>{studentChallenge={challengeId:data.challengeId,...credentials()};twoFactorPanel.hidden=false;loginEmail.readOnly=true;document.getElementById('loginPassword').readOnly=true;twoFactorHelp.textContent=`We sent a six-digit code to ${data.maskedEmail}. It expires in 10 minutes and can only be used once.`;securityCode.value='';loginSubmit.textContent='Verify security code';startResendTimer();setTimeout(()=>securityCode.focus(),0);};
+        const resetTwoFactorStep=()=>{studentChallenge=null;clearInterval(studentResendTimer);twoFactorPanel.hidden=true;loginEmail.readOnly=false;document.getElementById('loginPassword').readOnly=false;securityCode.value='';loginSubmit.textContent='Log In';loginEmail.focus();};
+        const requestStudentCode=async()=>{const current=credentials();if(!current.email||!current.password)throw Error('Enter your email address and password first.');const response=await fetch(`${veloraApi}/api/auth/student-2fa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(current)}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Could not send the security code.');showTwoFactorStep(data);};
+        const completeLogin=(data,email)=>{localStorage.setItem('velora-session-token',data.token);localStorage.setItem('velora-account',JSON.stringify(data.user));if(document.getElementById('rememberEmail').checked)localStorage.setItem('velora-remembered-email',email);else localStorage.removeItem('velora-remembered-email');const nextPage=new URLSearchParams(window.location.search).get('next'),destination=nextPage==='admin'?'admin.html':'velora-dashboard-upgraded.html';window.location.replace(`${veloraServer}/${destination}`);};
+        document.getElementById('loginChangeAccount').addEventListener('click',resetTwoFactorStep);
+        resendCodeButton.addEventListener('click',async()=>{try{resendCodeButton.disabled=true;await requestStudentCode()}catch(error){loginFailure(error)}});
+        loginForm.addEventListener('submit',async e=>{e.preventDefault();const message=document.getElementById('loginMessage'),current=credentials();message.className='form-message';loginSubmit.textContent=studentChallenge?'Verifying code...':'Logging in...';loginSubmit.disabled=true;try{if(studentChallenge){const code=securityCode.value.trim();if(!/^\d{6}$/.test(code))throw Error('Enter the six-digit code from your email.');const response=await fetch(`${veloraApi}/api/auth/student-2fa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...studentChallenge,emailCode:code})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'The security code could not be verified.');completeLogin(data,current.email);return}const response=await fetch(`${veloraApi}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(current)}),data=await response.json().catch(()=>({}));if(data.requiresEmailVerification){message.textContent='Verify your email before signing in. ';const resendButton=document.createElement('button');resendButton.type='button';resendButton.className='text-purple-300 underline';resendButton.textContent='Resend verification email';resendButton.addEventListener('click',()=>resendVerification(current.email));message.appendChild(resendButton);message.className='form-message error show';loginSubmit.textContent='Log In';loginSubmit.disabled=false;return}if(data.requiresStudent2fa){await requestStudentCode();loginSubmit.disabled=false;return}if(!response.ok)throw Error(data.error||'Could not log in.');completeLogin(data,current.email)}catch(error){loginFailure(error)}});
         window.resendVerification = async email => {
             const message=document.getElementById('loginMessage');
             try{const response=await fetch(`${veloraApi}/api/auth/email/resend`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Could not resend verification.');message.textContent=data.message;message.className='form-message success show'}catch(error){message.textContent=error.message;message.className='form-message error show'}
