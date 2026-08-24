@@ -1,5 +1,11 @@
 /* v102 — keep laptop Messages natural in the page, without letting the thread hide its composer. */
 @media (min-width:721px){
+  /* Messages is an app-style screen: do not spend its reading space on the Community hero. */
+  #content-area:has(.v102-chat-mode){padding-top:12px!important;padding-bottom:12px!important}
+  #content-area:has(.v102-chat-mode)>.qol-breadcrumb{display:none!important}
+  .v102-chat-mode .v94-message-page>.v37-head{display:none!important}
+  .v102-chat-mode .v94-message-page{height:calc(100dvh - 138px)!important;min-height:0!important}
+  .v102-chat-mode .v94-message-page>.v37-tabs{margin:0 0 8px!important}
   .v94-message-page{min-height:0!important}
   .v94-message-page .v38-chat{min-height:0!important}
   .v94-message-page .v93-conversation{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
