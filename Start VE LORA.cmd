@@ -1,10 +1,9 @@
 @echo off
 setlocal
 title VE LORA
+cd /d "%~dp0"
 echo.
-echo Opening VE LORA...
-echo Connecting your account and learning progress.
+echo Starting the current VE LORA project from this folder...
 echo.
-start "" "https://ve-lora.onrender.com/login.html?release=public-launch"
-timeout /t 1 /nobreak >nul
-exit
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start-Velora.ps1" -Page home
+if errorlevel 1 pause
