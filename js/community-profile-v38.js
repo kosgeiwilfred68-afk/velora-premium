@@ -96,6 +96,7 @@
   function render(){
     const area=document.getElementById('content-area');
     area.innerHTML=`<div class="vl2-page v37 v38 v83 ${mode==='chats'?'v102-chat-mode':''}">${mode==='home'?home():mode==='explore'?explorePage():mode==='saved'?savedPage():mode==='people'?peoplePage():mode==='profile'?profilePage():mode==='groups'?groupsPage():mode==='announcements'?announcementsPage():chatsPage()}</div>`;
+    if(mode==='chats')area.querySelector('.v94-message-page>.v37-head')?.remove();
     requestAnimationFrame(()=>{enhanceCommunity(area);loadPrivateMedia(area);const messages=document.querySelector('.v37-messages');if(messages&&(forceBottom||!area.dataset.v93Refreshed))messages.scrollTop=messages.scrollHeight;forceBottom=false});
   }
   function enhanceCommunity(area){
