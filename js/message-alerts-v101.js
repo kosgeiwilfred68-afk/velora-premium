@@ -1,6 +1,9 @@
 /* VE LORA Community message alerts — fast in-app banners with optional browser alerts. */
 (()=>{
   'use strict';
+  // This is the single fast notification lane. The older centre keeps history,
+  // but defers its own polling while this lane is present so one message = one alert.
+  window.vl101MessageFastLane=true;
   const SEEN='vl-notification-server-seen-v19',ACTIVE_DELAY=8000,BACKGROUND_DELAY=25000;
   let pollTimer=0,pollBusy=false;
   const token=()=>localStorage.getItem('velora-session-token');
@@ -25,7 +28,7 @@
       const response=await fetch('/api/notifications',{headers:{authorization:`Bearer ${session}`}});
       if(!response.ok)return;
       const payload=await response.json(),seen=readSeen(),incoming=(payload.notifications||[]).filter(item=>!item.readAt&&!seen.has(item.id));
-      if(incoming.length){incoming.forEach(item=>seen.add(item.id));saveSeen(seen);incoming.slice(0,3).reverse().forEach(present)}
+      if(incoming.length){incoming.forEach(item=>seen.add(item.id));saveSeen(seen);incoming.slice(0,1).reverse().forEach(present)}
     }catch{}finally{pollBusy=false;pollTimer=setTimeout(poll,document.hidden?BACKGROUND_DELAY:ACTIVE_DELAY)}
   }
   window.vl101EnableBrowserAlerts=async()=>{

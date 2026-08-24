@@ -1,0 +1,12 @@
+/* v102 — stable laptop chat frame: the thread owns its scroll area and the composer stays in view. */
+@media (min-width:721px){
+  #content-area:has(.v94-message-page){min-height:0!important;overflow:hidden!important}
+  .v94-message-page{width:100%;height:calc(100dvh - 160px)!important;min-height:0!important;box-sizing:border-box!important}
+  .v94-message-page .v38-chat{display:grid!important;grid-template-columns:minmax(290px,340px) minmax(0,1fr)!important;flex:1 1 auto!important;min-height:0!important;height:auto!important}
+  .v94-message-page .v38-chat>aside{width:auto!important;min-width:0!important;min-height:0!important}
+  .v94-message-page .v93-conversation{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+  .v94-message-page .v37-messages{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important}
+  .v94-message-page .v93-composer{display:flex!important;flex:0 0 auto!important;min-width:0!important;align-items:center!important}
+  .v94-message-page .v93-compose-field{flex:1 1 auto!important;min-width:0!important}
+  .v94-message-page .v93-send{align-self:center!important;margin:0!important;transform:none!important}
+}

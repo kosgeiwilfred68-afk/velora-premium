@@ -63,6 +63,30 @@
     return items.length?items.map(item=>`<button class="${active===item.type+':'+item.id?'active':''} ${item.unreadCount?'has-unread':''}" onclick="${item.type==='direct'?`v38Direct('${item.id}')`:`v38Group('${item.id}')`}"><i>${esc(initials(item.title))}</i><span><b>${item.pinned?'⌑ ':''}${esc(item.title)}${item.muted?' · muted':''}</b><small>${item.last?.userId===data.currentUser.id?'You: ':''}${esc(item.last?.deletedAt?'Message deleted':item.last?.text||'Joined — no messages yet')}</small></span><time>${item.last?.createdAt?esc(chatTime(item.last.createdAt)):''}</time>${item.unreadCount?`<em class="v83-unread">${item.unreadCount>99?'99+':item.unreadCount}</em>`:''}</button>`).join(''):'<div class="v38-no-chats"><i>◌</i><b>No chats yet</b><p>Start a conversation from a student profile or join a group.</p><button onclick="v38Contacts()">New conversation</button></div>';
   }
   function messageList(messages,kind){let day='';return messages.map(message=>{const key=new Date(message.createdAt).toDateString(),divider=key!==day?`<div class="v94-day"><span>${esc(chatDay(message.createdAt))}</span></div>`:'';day=key;return `${divider}<div class="v37-message ${message.userId===data.currentUser.id?'mine':''} ${message.deletedAt?'deleted':''}">${kind==='group'&&message.userId!==data.currentUser.id?`<b>${esc(message.author)}</b>`:''}${message.replyTo?'<small class="v83-reply-label">↳ Replying to a message</small>':''}${mediaImage(message,'v42-chat-image','Shared chat photo')}${message.deletedAt?'<p>Message deleted</p>':message.text?`<p>${esc(message.text)}</p>${suspiciousLink(message.text)}`:''}<small class="v94-meta">${esc(chatTime(message.createdAt))}${message.editedAt?' · edited':''}${message.userId===data.currentUser.id&&!message.deletedAt?' <b title="Sent">✓</b>':''}</small>${!message.deletedAt?`<nav><button onclick="v83MessageReply('${message.id}')">Reply</button><button onclick="v83Copy('${esc(message.text||'') }')">Copy</button>${message.userId===data.currentUser.id?`<button onclick="v83MessageEdit('${message.id}','${esc(message.text||'')}')">Edit</button><button onclick="v83MessageDelete('${message.id}')">Delete</button>`:`<button onclick="v44Safety()">Report</button>`}</nav>`:''}</div>`}).join('')}
+  function absorbSentMessage(message,kind,id){
+    if(!message||!chats)return;
+    if(kind==='direct'){
+      chats.directMessages||=[];
+      if(!chats.directMessages.some(item=>item.id===message.id))chats.directMessages.push(message);
+      chats.directMeta||={};
+      chats.directMeta[id]||={unreadCount:0,pinned:false,muted:false};
+    }else{
+      const room=(chats.groups||[]).find(item=>item.id===id);
+      if(room){room.messages||=[];if(!room.messages.some(item=>item.id===message.id))room.messages.push(message);room.messageCount=Number(room.messageCount||0)+1}
+      const communityGroup=(data?.groups||[]).find(item=>item.id===id);
+      if(communityGroup)communityGroup.messageCount=Number(communityGroup.messageCount||0)+1;
+    }
+    renderedState=stateSignature(data,chats);
+    const pane=document.querySelector('.v37-messages');
+    if(!pane||pane.querySelector('.v38-first-message')){forceBottom=true;render();return}
+    const sample=document.createElement('div');sample.innerHTML=messageList([message],kind);
+    const lastDay=[...pane.querySelectorAll('.v94-day span')].at(-1)?.textContent;
+    if(lastDay===chatDay(message.createdAt))sample.querySelector('.v94-day')?.remove();
+    while(sample.firstChild)pane.append(sample.firstChild);
+    const row=[...document.querySelectorAll('#v38-chat-list>button')].find(button=>button.classList.contains('active'));
+    if(row){const preview=row.querySelector('small'),time=row.querySelector('time');if(preview)preview.textContent=`You: ${message.deletedAt?'Message deleted':message.text||'Sent a photo.'}`;if(time)time.textContent=chatTime(message.createdAt)}
+    pane.scrollTop=pane.scrollHeight;
+  }
   function chatsPage(){
     const map=directMap(), parts=active.split(':'), kind=parts[0], id=parts[1], group=(chats.groups||[]).find(x=>x.id===id), peer=person(id), messages=kind==='direct'?(map.get(id)||[]):kind==='group'?(group?.messages||[]):[], title=kind==='direct'?peer?.name:group?.name;
     const preference=kind==='group'?group:(chats.directMeta?.[id]||{}),pinned=!!preference?.pinned,muted=!!preference?.muted;
@@ -121,7 +145,7 @@
   window.v38Direct=async id=>{active='direct:'+id;mode='chats';replyTo='';forceBottom=true;if(chats.directMeta?.[id])chats.directMeta[id].unreadCount=0;render();window.vl19CommunityRead?.();try{await api('/chats/read',{method:'POST',body:JSON.stringify({kind:'direct',peerId:id})});await load(true)}catch{}};
   window.v38Group=async id=>{active='group:'+id;mode='chats';replyTo='';forceBottom=true;const group=chats.groups?.find(x=>x.id===id);if(group)group.unreadCount=0;render();window.vl19CommunityRead?.();try{await api('/chats/read',{method:'POST',body:JSON.stringify({kind:'group',peerId:id})});await load(true)}catch{}};
   window.v38Join=async(id,open)=>{try{const result=await api(`/community/groups/${encodeURIComponent(id)}/join`,{method:'POST'});await load(true);if(open&&result.joined)v38Group(id)}catch(error){notify('Group update failed',error.message,true)}};
-  window.v38Send=async()=>{const input=document.getElementById('v38-message'),text=input?.value.trim(),image=window.v42ChatImage||'';if((!text&&!image)||sending)return;const[kind,id]=active.split(':'),button=document.querySelector('.v93-send');sending=true;if(button){button.disabled=true;button.classList.add('sending')}try{await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo}:{text,image,replyTo})});if(input)input.value='';window.v42ChatImage='';replyTo='';forceBottom=true;await load(true)}catch(error){notify('Message failed',error.message,true)}finally{sending=false;document.querySelector('.v93-send')?.classList.remove('sending');v93Composer(document.getElementById('v38-message'))}};
+  window.v38Send=async()=>{const input=document.getElementById('v38-message'),text=input?.value.trim(),image=window.v42ChatImage||'';if((!text&&!image)||sending)return;const[kind,id]=active.split(':'),button=document.querySelector('.v93-send');sending=true;if(button){button.disabled=true;button.classList.add('sending')}try{const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo}:{text,image,replyTo})});if(input)input.value='';window.v42ChatImage='';replyTo='';if(result.message)absorbSentMessage(result.message,kind,id);else{forceBottom=true;await load(true)}}catch(error){notify('Message failed',error.message,true)}finally{sending=false;document.querySelector('.v93-send')?.classList.remove('sending');v93Composer(document.getElementById('v38-message'))}};
   window.v93Composer=input=>{if(!input)return;input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';const count=document.getElementById('v93-message-count'),button=document.querySelector('.v93-send');if(count)count.textContent=`${input.value.length.toLocaleString()} / 2,000`;if(button&&!sending)button.disabled=!input.value.trim()&&!window.v42ChatImage};
   window.v93MessageKey=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();v38Send()}};
   window.v93ChatBack=()=>{active='';replyTo='';render()};
