@@ -97,7 +97,18 @@
     const area=document.getElementById('content-area');
     area.innerHTML=`<div class="vl2-page v37 v38 v83 ${mode==='chats'?'v102-chat-mode':''}">${mode==='home'?home():mode==='explore'?explorePage():mode==='saved'?savedPage():mode==='people'?peoplePage():mode==='profile'?profilePage():mode==='groups'?groupsPage():mode==='announcements'?announcementsPage():chatsPage()}</div>`;
     if(mode==='chats')area.querySelector('.v94-message-page>.v37-head')?.remove();
+    if(mode==='chats')prepareChatWorkspace(area);
     requestAnimationFrame(()=>{enhanceCommunity(area);loadPrivateMedia(area);const messages=document.querySelector('.v37-messages');if(messages&&(forceBottom||!area.dataset.v93Refreshed))messages.scrollTop=messages.scrollHeight;forceBottom=false});
+  }
+  function prepareChatWorkspace(area){
+    const chat=area.querySelector('.v38-chat'),conversation=chat?.querySelector('.v93-conversation'),history=conversation?.querySelector('.v37-messages'),list=chat?.querySelector('#v38-chat-list');
+    if(chat){chat.style.height='100%';chat.style.minHeight='0'}
+    if(conversation){conversation.style.height='100%';conversation.style.minHeight='0';conversation.style.overflow='hidden'}
+    for(const scroller of [history,list]){
+      if(!scroller)continue;
+      Object.assign(scroller.style,{height:'0px',minHeight:'0',flex:'1 1 0',overflowY:'auto',overflowX:'hidden',overscrollBehavior:'contain',touchAction:'pan-y',WebkitOverflowScrolling:'touch'});
+      scroller.addEventListener('wheel',event=>{if(event.ctrlKey||!event.deltaY||scroller.scrollHeight<=scroller.clientHeight)return;event.preventDefault();scroller.scrollTop+=event.deltaY},{passive:false});
+    }
   }
   function enhanceCommunity(area){
     if(mode==='explore')for(const item of data.posts){const article=area.querySelector(`#community-post-${CSS.escape(item.id)}`),nav=article?.querySelector(':scope>nav');if(!nav||article.querySelector('.v83-response-choices'))continue;const choices=document.createElement('div');choices.className='v83-response-choices';choices.innerHTML=`<button onclick="v83PublicReply('${item.id}')">Reply publicly</button>${item.userId!==data.currentUser.id?`<button onclick="v83PrivateReply('${item.userId}')">Reply privately</button>`:''}`;nav.after(choices)}
