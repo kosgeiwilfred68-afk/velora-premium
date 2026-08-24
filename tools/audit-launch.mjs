@@ -37,6 +37,8 @@ const signatureSource=readFileSync(join(root,'css/platform-signature-v27.css'),'
 const signatureScript=readFileSync(join(root,'js/platform-signature-v27.js'),'utf8');
 const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
 const simulatorSource=readFileSync(join(root,'js/trading-desk-v5.js'),'utf8');
+const marketSource=readFileSync(join(root,'js/market-live-v24.js'),'utf8');
+const navigationSource=readFileSync(join(root,'js/navigation-stability-v95.js'),'utf8');
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
@@ -60,7 +62,9 @@ const mobileAndAccountInvariants={
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
   backgroundPollPreservesDraft:/composerActive/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=active\?\(composing\?30000:15000\):30000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
-  simulatorRefreshCannotHijackRoute:/querySelector\('#content-area \.vlt'\)/.test(simulatorSource)&&/if\(!root\)\{clearInterval\(ticker\);return\}/.test(simulatorSource),
+  navigationGuardMarksEveryPlatformRoute:/window\.vlRouteIsActive/.test(navigationSource)&&/\['renderMarketOverview','market'\]/.test(navigationSource)&&/\['renderSimulator','simulator'\]/.test(navigationSource)&&/guardedNavigate/.test(navigationSource),
+  marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
+  simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
 };
