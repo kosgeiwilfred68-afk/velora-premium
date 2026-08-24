@@ -101,3 +101,11 @@ body.light-theme .v83-chat-actions button,body[data-theme="light"] .v83-chat-act
   .v94-message-page .v93-compose-field{min-width:0!important}
   .v94-message-page .v93-compose-field textarea{font-size:16px!important}
 }
+
+/* v96 — final hit-area layer for the phone composer.  It deliberately changes
+   no layout; it only guarantees that the editable field stays above chat chrome. */
+@media(max-width:720px){
+  .v94-message-page .v93-composer{z-index:30!important;pointer-events:auto!important;touch-action:manipulation!important}
+  .v94-message-page .v93-compose-field{position:relative!important;z-index:31!important;pointer-events:auto!important}
+  .v94-message-page #v38-message{position:relative!important;z-index:32!important;display:block!important;pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation!important;caret-color:#c4b5fd!important}
+}
