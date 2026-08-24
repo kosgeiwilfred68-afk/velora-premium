@@ -22,6 +22,7 @@ let curriculumSource = html.slice(start, end)
   .replace('const curriculum =', 'globalThis.curriculum =')
   .replace('const coinProfiles =', 'globalThis.coinProfiles =');
 vm.runInContext(curriculumSource, context, { filename: 'curriculum-inline.js' });
+vm.runInContext(fs.readFileSync(new URL('js/academy-grounding-v58.js', root), 'utf8'), context, { filename: 'academy-grounding-v58.js' });
 vm.runInContext(fs.readFileSync(new URL('js/academy-masterpiece-v26.js', root), 'utf8'), context, { filename: 'academy-masterpiece-v26.js' });
 
 const audit = context.window.v26AuditCurriculum();
