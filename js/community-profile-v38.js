@@ -140,12 +140,16 @@
   }
   async function load(silent=false){
     if(silent&&!communityVisible())return clearTimeout(poll);
+    const routeToken=document.getElementById('content-area')?.dataset.vlRouteToken||'';
+    const communityStillActive=()=>routeToken&&typeof window.vlRouteIsActive==='function'?window.vlRouteIsActive('community',routeToken):communityVisible();
     if(busy)return;busy=true;
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
     if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading">Opening your Community…</div>';
     try{
       const needsCommunity=!silent||mode!=='chats'||!data;
       const [nextData,nextChats]=await Promise.all([needsCommunity?api('/community'):Promise.resolve(data),api('/chats')]),nextState=stateSignature(nextData,nextChats);
+      // Never let an in-flight Community request repaint the screen after the learner has navigated away.
+      if(!communityStillActive())return;
       data=nextData;chats=nextChats;
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
       const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
@@ -156,7 +160,7 @@
       }
       if(mode==='chats')scheduleChatPoll()
     }
-    catch(error){if(silent){if(mode==='chats')scheduleChatPoll();return}document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
+    catch(error){if(!communityStillActive())return;if(silent){if(mode==='chats')scheduleChatPoll();return}document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
     finally{busy=false}
   }
   window.v38Mode=value=>{clearTimeout(poll);mode=value;if(value!=='chats')active='';render();if(value==='chats')scheduleChatPoll()};
