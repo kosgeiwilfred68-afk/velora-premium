@@ -139,7 +139,15 @@
   const messageSignature=items=>(items||[]).map(item=>`${item.id}:${item.createdAt}:${item.editedAt||''}:${item.deletedAt||''}`).join('|');
   const messagesFor=(kind,id,source=chats)=>{if(!source)return[];if(kind==='group')return source.groups?.find(item=>item.id===id)?.messages||[];const me=data?.currentUser?.id;return(source.directMessages||[]).filter(item=>item.kind==='direct'&&item.participants?.includes(me)&&item.participants?.includes(id))};
   const mergeMessages=(...sets)=>{const known=new Map;sets.flat().forEach(item=>{if(item?.id)known.set(item.id,item)});return[...known.values()].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt))};
-  function replaceThread(kind,id,messages){const next=mergeMessages(messages);if(kind==='group'){const group=chats.groups?.find(item=>item.id===id);if(group)group.messages=next;return}const me=data?.currentUser?.id,other=(chats.directMessages||[]).filter(item=>!(item.kind==='direct'&&item.participants?.includes(me)&&item.participants?.includes(id)));chats.directMessages=mergeMessages(other,next);chats.directMeta||={};chats.directMeta[id]||={unreadCount:0,pinned:false,muted:false}}
+  function replaceThread(kind,id,messages){
+    // Preserve an honest local pending/failed bubble until the send request
+    // confirms it. A background fetch can otherwise return just before the
+    // server records the message and make it look as though it disappeared.
+    const pending=messagesFor(kind,id).filter(item=>item.clientPending||item.clientFailed),next=mergeMessages(messages,pending);
+    if(kind==='group'){const group=chats.groups?.find(item=>item.id===id);if(group)group.messages=next;return}
+    const me=data?.currentUser?.id,other=(chats.directMessages||[]).filter(item=>!(item.kind==='direct'&&item.participants?.includes(me)&&item.participants?.includes(id)));
+    chats.directMessages=mergeMessages(other,next);chats.directMeta||={};chats.directMeta[id]||={unreadCount:0,pinned:false,muted:false}
+  }
   const chatPollDelay=()=>{const composer=document.getElementById('v38-message');const composerActive=document.activeElement===composer;const draft=composer?.value.trim();const composing=!!(composerActive||draft),delay=sending?60000:active?(composing?30000:20000):45000;return document.hidden?120000:delay};
   function scheduleChatPoll(){clearTimeout(poll);if(mode!=='chats'||!communityVisible())return;poll=setTimeout(()=>{if(!communityVisible())return clearTimeout(poll);if(active){const[kind,id]=active.split(':');hydrateThread(kind,id,{silent:true})}else load(true)},chatPollDelay())}
   async function hydrateThread(kind,id,{before='',prepend=false,silent=false}={}){const key=threadKey(kind,id);if(threadFetch.has(key)||!data||!chats||!communityVisible())return;threadFetch.add(key);const prior=messagesFor(kind,id),priorSignature=messageSignature(prior),pane=document.querySelector('.v37-messages'),priorTop=pane?.scrollTop||0,priorHeight=pane?.scrollHeight||0,nearBottom=!pane||pane.scrollHeight-pane.scrollTop-pane.clientHeight<100,draft=document.getElementById('v38-message')?.value||'';try{const query=new URLSearchParams({kind,peerId:id,limit:'300'});if(before)query.set('before',before);const result=await api('/chats/thread?'+query.toString());if(active!==key||mode!=='chats'||!communityVisible())return;const next=prepend?mergeMessages(result.messages,prior):mergeMessages(result.messages),nextSignature=messageSignature(next),previousPage=threadPages[key]||{};threadPages[key]={hasMore:Boolean(result.hasMore),nextBefore:result.nextBefore||null};if(nextSignature===priorSignature&&!prepend&&previousPage.hasMore===threadPages[key].hasMore)return;const known=new Map(prior.map(message=>[message.id,message])),additions=next.filter(message=>!known.has(message.id)),existingChanged=next.some(message=>{const previous=known.get(message.id);return previous&&(previous.editedAt!==message.editedAt||previous.deletedAt!==message.deletedAt)}),latestPrior=Math.max(0,...prior.map(message=>new Date(message.createdAt).getTime()||0)),canAppend=silent&&!prepend&&!!pane&&additions.length>0&&!existingChanged&&additions.every(message=>(new Date(message.createdAt).getTime()||0)>=latestPrior);replaceThread(kind,id,next);renderedState=stateSignature(data,chats);if(canAppend&&additions.every(message=>appendVisibleMessage(message,kind,id,{scroll:nearBottom})))return;render();requestAnimationFrame(()=>{const input=document.getElementById('v38-message'),nextPane=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(nextPane)nextPane.scrollTop=prepend?priorTop+(nextPane.scrollHeight-priorHeight):(nearBottom?nextPane.scrollHeight:priorTop)})}catch(error){if(!silent)notify('Conversation could not refresh','Your existing messages are still safely on screen. Please try again shortly.',true)}finally{threadFetch.delete(key);if(mode==='chats'&&active===key)scheduleChatPoll()}}
@@ -155,7 +163,7 @@
     // Switching students should change only the conversation, never throw the directory back to the top.
     const chatListScroll=mode==='chats'?area.querySelector('#v38-chat-list')?.scrollTop||0:0;
     area.innerHTML=`<div class="vl2-page v37 v38 v83 ${mode==='chats'?'v102-chat-mode':''}">${mode==='home'?home():mode==='explore'?explorePage():mode==='saved'?savedPage():mode==='people'?peoplePage():mode==='profile'?profilePage():mode==='groups'?groupsPage():mode==='announcements'?announcementsPage():chatsPage()}</div>`;
-    if(mode==='chats')area.querySelector('.v94-message-page>.v37-head')?.remove();
+    if(mode==='chats'){const chat=area.querySelector('.v38-chat'),page=area.querySelector('.v94-message-page'),chatOpen=Boolean(active&&chat?.querySelector('.v93-conversation'));page?.classList.toggle('v93-mobile-chat-open',chatOpen);chat?.classList.toggle('v93-mobile-chat-open',chatOpen);area.querySelector('.v94-message-page>.v37-head')?.remove();}
     if(mode==='chats')prepareChatWorkspace(area);
     requestAnimationFrame(()=>{enhanceCommunity(area);loadPrivateMedia(area);const list=area.querySelector('#v38-chat-list');if(list&&chatListScroll)list.scrollTop=chatListScroll;const messages=document.querySelector('.v37-messages');if(messages&&(forceBottom||!area.dataset.v93Refreshed))messages.scrollTop=messages.scrollHeight;forceBottom=false});
   }
@@ -195,14 +203,14 @@
     if(silent&&!communityVisible())return clearTimeout(poll);
     const routeToken=document.getElementById('content-area')?.dataset.vlRouteToken||'';
     const communityStillActive=()=>routeToken&&typeof window.vlRouteIsActive==='function'?window.vlRouteIsActive('community',routeToken):communityVisible();
-    if(busy)return;busy=true;
+    if(busy)return;if(silent&&mode==='chats'&&sending){scheduleChatPoll();return}busy=true;
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
     if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading">Opening your Community…</div>';
     try{
       const needsCommunity=!silent||mode!=='chats'||!data;
       const [nextData,nextChats]=await Promise.all([needsCommunity?api('/community'):Promise.resolve(data),api('/chats')]),nextState=stateSignature(nextData,nextChats);
       // Never let an in-flight Community request repaint the screen after the learner has navigated away.
-      if(!communityStillActive())return;
+      if(!communityStillActive()||(silent&&mode==='chats'&&sending))return;
       data=nextData;chats=nextChats;
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
       const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
@@ -235,6 +243,43 @@
   window.v38Join=async(id,open)=>{try{const result=await api(`/community/groups/${encodeURIComponent(id)}/join`,{method:'POST'});await load(true);if(open&&result.joined)v38Group(id)}catch(error){notify('Group update failed',error.message,true)}};
   window.v38Send=async()=>{const input=document.getElementById('v38-message'),text=input?.value.trim(),image=window.v42ChatImage||'';if((!text&&!image)||sending)return;const[kind,id]=active.split(':'),button=document.querySelector('.v93-send');if(!kind||!id){notify('Choose a conversation','Open a student or learning group before sending a message.',true);return}if(kind==='direct'&&id===data?.currentUser?.id){notify('Choose another student','Private messages need a different VE LORA learner.',true);return}const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};sending=true;absorbSentMessage(pending,kind,id);if(input)input.value='';window.v42ChatImage='';replyTo='';document.querySelector('.v83-replying')?.remove();if(button){button.disabled=true;button.classList.add('sending');button.setAttribute('aria-busy','true')}try{const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo:replyId}:{text,image,replyTo:replyId})});if(result.message)replacePendingMessage(pendingId,result.message,kind,id);else{failPendingMessage(pendingId,kind,id);notify('Message needs confirmation','VE LORA could not confirm that message yet. Please try again shortly.',true)}}catch(error){failPendingMessage(pendingId,kind,id);notify('Message not sent',error.message,true)}finally{sending=false;const nextInput=document.getElementById('v38-message'),nextButton=document.querySelector('.v93-send');nextButton?.classList.remove('sending');nextButton?.removeAttribute('aria-busy');v93Composer(nextInput);scheduleChatPoll();if(nextInput&&mode==='chats'&&active===kind+':'+id)nextInput.focus({preventScroll:true})}};
   window.v93Composer=input=>{if(!input)return;input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';const count=document.getElementById('v93-message-count'),button=document.querySelector('.v93-send');if(count)count.textContent=`${input.value.length.toLocaleString()} / 2,000`;if(button&&!sending)button.disabled=!input.value.trim()&&!window.v42ChatImage};
+  // A request in one conversation must never lock the composer in another.
+  // Keeping the in-flight state per thread also lets a learner move between
+  // chats while the first message is being confirmed by the server.
+  const sendsInFlight=new Set();
+  window.v38Send=async()=>{
+    const input=document.getElementById('v38-message'),text=input?.value.trim(),image=window.v42ChatImage||'';
+    if(!text&&!image)return;
+    const [kind,id]=active.split(':'),key=threadKey(kind,id),button=document.querySelector('.v93-send');
+    if(!kind||!id){notify('Choose a conversation','Open a student or learning group before sending a message.',true);return}
+    if(kind==='direct'&&id===data?.currentUser?.id){notify('Choose another student','Private messages need a different VE LORA learner.',true);return}
+    if(sendsInFlight.has(key))return;
+    const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
+    sendsInFlight.add(key);sending=true;absorbSentMessage(pending,kind,id);
+    if(input)input.value='';window.v42ChatImage='';replyTo='';document.querySelector('.v83-replying')?.remove();
+    if(button){button.disabled=true;button.classList.add('sending');button.setAttribute('aria-busy','true')}
+    try{
+      const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo:replyId}:{text,image,replyTo:replyId})});
+      if(result.message)replacePendingMessage(pendingId,result.message,kind,id);
+      else{failPendingMessage(pendingId,kind,id);notify('Message needs confirmation','VE LORA could not confirm that message yet. Please try again shortly.',true)}
+    }catch(error){failPendingMessage(pendingId,kind,id);notify('Message not sent',error.message,true)}
+    finally{
+      sendsInFlight.delete(key);sending=sendsInFlight.size>0;
+      if(active===key&&mode==='chats'){
+        const nextInput=document.getElementById('v38-message'),nextButton=document.querySelector('.v93-send');
+        nextButton?.classList.remove('sending');nextButton?.removeAttribute('aria-busy');window.v93Composer(nextInput);
+        nextInput?.focus({preventScroll:true});
+      }
+      scheduleChatPoll();
+    }
+  };
+  window.v93Composer=input=>{
+    if(!input)return;
+    input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';
+    const count=document.getElementById('v93-message-count'),button=document.querySelector('.v93-send'),[kind,id]=active.split(':'),blocked=!!kind&&!!id&&sendsInFlight.has(threadKey(kind,id));
+    if(count)count.textContent=`${input.value.length.toLocaleString()} / 2,000`;
+    if(button)button.disabled=blocked||(!input.value.trim()&&!window.v42ChatImage);
+  };
   window.v93MessageKey=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();v38Send()}};
   window.v93ChatBack=()=>{active='';replyTo='';render();scheduleChatPoll()};
   window.v38LoadEarlier=()=>{if(!active)return;const[kind,id]=active.split(':'),first=messagesFor(kind,id).at(0);if(first)hydrateThread(kind,id,{before:first.createdAt,prepend:true})};

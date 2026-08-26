@@ -33,6 +33,7 @@ const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,fil
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
 const communitySource=readFileSync(join(root,'js/community-profile-v38.js'),'utf8');
 const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css'),'utf8');
+const mobileMessageFinalSource=readFileSync(join(root,'css/messages-mobile-v107.css'),'utf8');
 const signatureSource=readFileSync(join(root,'css/platform-signature-v27.css'),'utf8');
 const signatureScript=readFileSync(join(root,'js/platform-signature-v27.js'),'utf8');
 const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
@@ -67,7 +68,10 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
+  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
+  chatSendsStayPerConversation:/const sendsInFlight=new Set\(\)/.test(communitySource)&&/sendsInFlight\.has\(key\)/.test(communitySource)&&/sendsInFlight\.delete\(key\)/.test(communitySource),
+  pendingMessagesSurviveRefresh:/const pending=messagesFor\(kind,id\)\.filter\(item=>item\.clientPending\|\|item\.clientFailed\)/.test(communitySource),
   navigationGuardMarksEveryPlatformRoute:/window\.vlRouteIsActive/.test(navigationSource)&&/\['renderMarketOverview','market'\]/.test(navigationSource)&&/\['renderSimulator','simulator'\]/.test(navigationSource)&&/guardedNavigate/.test(navigationSource),
   marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),
