@@ -1,0 +1,172 @@
+/* VE LORA v106 — one dependable Messages workspace.
+   This final layer gives the directory and the conversation separate scroll areas,
+   while keeping the composer visible and usable on desktop and phone. */
+.v102-chat-mode .v94-message-page{
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.v102-chat-mode .v38-chat{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.v102-chat-mode .v38-chat>aside{
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.v102-chat-mode .v38-chat>aside #v38-chat-list{
+  display:block!important;
+  flex:1 1 auto!important;
+  height:0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  scrollbar-gutter:stable!important;
+}
+.v102-chat-mode .v93-conversation{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.v102-chat-mode .v93-conversation>header,
+.v102-chat-mode .v37-safety,
+.v102-chat-mode .v83-replying,
+.v102-chat-mode #v42-chat-preview,
+.v102-chat-mode .v93-composer,
+.v102-chat-mode .v94-compose-hint{
+  flex:0 0 auto!important;
+}
+.v102-chat-mode .v37-messages{
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  scroll-behavior:auto!important;
+  scrollbar-gutter:stable!important;
+}
+.v102-chat-mode .v93-composer{
+  display:flex!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+.v102-chat-mode .v93-compose-field,
+.v102-chat-mode #v38-message,
+.v102-chat-mode .v93-send{
+  pointer-events:auto!important;
+}
+.v102-chat-mode #v38-message{
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  caret-color:#c4b5fd!important;
+}
+
+@media (min-width:721px){
+  #content-area:has(.v102-chat-mode){padding:0!important;overflow:hidden!important}
+  .vl2-page.v102-chat-mode{
+    position:fixed!important;
+    inset:0 0 0 272px!important;
+    width:auto!important;
+    height:100dvh!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body.vl-sidebar-mini .vl2-page.v102-chat-mode{left:88px!important}
+  .v102-chat-mode .v94-message-page{
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .v102-chat-mode .v38-chat{
+    display:grid!important;
+    grid-template-columns:minmax(300px,360px) minmax(0,1fr)!important;
+    width:100%!important;
+    height:auto!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+  .v102-chat-mode .v38-chat>aside{
+    display:flex!important;
+    flex-direction:column!important;
+    border-right:1px solid rgba(148,163,184,.14)!important;
+  }
+  .v102-chat-mode .v37-messages{padding:24px clamp(24px,3.5vw,58px)!important}
+}
+
+@media (max-width:720px){
+  .vl2-page.v102-chat-mode{
+    position:fixed!important;
+    inset:0!important;
+    z-index:2400!important;
+    width:100vw!important;
+    height:100dvh!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  .v102-chat-mode .v94-message-page{
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .v102-chat-mode .v103-message-bar{flex:0 0 54px!important}
+  .v102-chat-mode .v38-chat{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:auto!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+  .v102-chat-mode .v38-chat>aside{
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:auto!important;
+  }
+  .v102-chat-mode .v38-chat.v93-mobile-chat-open>aside{display:none!important}
+  .v102-chat-mode .v38-chat.v93-mobile-chat-open>.v93-conversation{
+    display:flex!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+  }
+  .v102-chat-mode .v38-chat:not(.v93-mobile-chat-open)>.v93-conversation{display:none!important}
+  .v102-chat-mode .v93-conversation>header{min-height:58px!important}
+  .v102-chat-mode .v37-messages{padding:13px 10px 16px!important}
+  .v102-chat-mode .v93-composer{
+    min-height:64px!important;
+    padding:8px!important;
+    padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+  }
+  .v102-chat-mode .v93-compose-field textarea{
+    min-height:46px!important;
+    max-height:112px!important;
+    font-size:16px!important;
+  }
+  .v102-chat-mode .v93-send{
+    width:46px!important;
+    height:46px!important;
+    flex-basis:46px!important;
+  }
+}
