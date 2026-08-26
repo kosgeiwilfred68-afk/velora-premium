@@ -52,6 +52,7 @@ const serverInvariants={
   serverIssuedCertificates:/function issueEligibleCertificates\(db,user\)/.test(server)&&/certificateRequirements\(certificateId\)\.every/.test(server),
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
   requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
+  livenessHealthBypassesDatabase:server.indexOf("path === '/api/health'")>=0&&server.indexOf("path === '/api/health'")<server.indexOf('const db = await database();'),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
   learnerEmailTwoFactor:/requiresStudent2fa/.test(server)&&/path==='\/api\/auth\/student-2fa'/.test(server)&&/path==='\/api\/security\/2fa\/request'/.test(server)&&/path==='\/api\/security\/2fa\/confirm'/.test(server),
   paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/secureTextMatch\(query\.get\('token'\),env\.MPESA_CALLBACK_TOKEN\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),
