@@ -65,7 +65,7 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
+  backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   navigationGuardMarksEveryPlatformRoute:/window\.vlRouteIsActive/.test(navigationSource)&&/\['renderMarketOverview','market'\]/.test(navigationSource)&&/\['renderSimulator','simulator'\]/.test(navigationSource)&&/guardedNavigate/.test(navigationSource),
   marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),

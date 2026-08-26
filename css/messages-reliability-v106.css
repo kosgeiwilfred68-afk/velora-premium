@@ -7,6 +7,14 @@
   min-height:0!important;
   overflow:hidden!important;
 }
+
+/* A message appears immediately, while its server confirmation remains honest. */
+.v102-chat-mode .v37-message.pending{opacity:.76;filter:saturate(.84)}
+.v102-chat-mode .v37-message.pending .v94-meta{color:#d9ccff!important}
+.v102-chat-mode .v37-message.failed{border-color:rgba(248,113,113,.7)!important;background:linear-gradient(135deg,rgba(127,29,29,.8),rgba(69,10,10,.86))!important}
+.v102-chat-mode .v37-message.failed .v94-meta{color:#fecaca!important}
+body.light-theme .v102-chat-mode .v37-message.failed,body[data-theme="light"] .v102-chat-mode .v37-message.failed{background:linear-gradient(135deg,#fff7f7,#fff0f0)!important;border-color:#f1aaaa!important}
+body.light-theme .v102-chat-mode .v37-message.failed .v94-meta,body[data-theme="light"] .v102-chat-mode .v37-message.failed .v94-meta{color:#b42318!important}
 .v102-chat-mode .v38-chat{
   flex:1 1 auto!important;
   min-height:0!important;
