@@ -16,17 +16,6 @@
     const root=area();
     return !!root&&root.dataset.vlRoute===String(view)&&(!token||root.dataset.vlRouteToken===String(token));
   };
-  function wrap(name,view){
-    const original=window[name];
-    if(typeof original!=='function'||original.__vl95Guard)return;
-    function guarded(...args){
-      mark(typeof view==='function'?view(...args):view);
-      return original.apply(this,args);
-    }
-    guarded.__vl95Guard=true;
-    guarded.__vl95Original=original;
-    window[name]=guarded;
-  }
   function install(){
     const navigate=window.navigateTo;
     if(typeof navigate==='function'&&!navigate.__vl95Guard){
@@ -38,17 +27,14 @@
       guardedNavigate.__vl95Original=navigate;
       window.navigateTo=guardedNavigate;
     }
-    [
-      ['renderDashboard','dashboard'],
-      ['renderMarketOverview','market'],
-      ['renderSimulator','simulator'],
-      ['renderCommunity','community'],
-      ['renderAchievements','achievements'],
-      ['renderWallet','wallet'],
-      ['renderSettings','settings'],
-      ['showLevel','command'],
-      ['openLesson','lesson']
-    ].forEach(([name,view])=>wrap(name,view));
+    // Only a deliberate navigation may change the active route. Earlier
+    // releases wrapped render functions too, so a delayed market/simulator
+    // callback could mark itself active and pull a learner away from the page
+    // they had just chosen. Renderers now verify this route; they never set it.
+    document.addEventListener('click',event=>{
+      const item=event.target.closest('.nav-item[data-view],.nav-child[data-view]');
+      if(item?.dataset.view)mark(item.dataset.view);
+    },true);
     if(!area()?.dataset.vlRoute)mark('dashboard');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});

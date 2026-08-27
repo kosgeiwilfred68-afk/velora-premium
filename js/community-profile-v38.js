@@ -252,6 +252,8 @@
   // A request in one conversation must never lock the composer in another.
   // Keeping the in-flight state per thread also lets a learner move between
   // chats while the first message is being confirmed by the server.
+  // Every send gets its own delivery marker. This lets a learner keep typing
+  // and send another message immediately while an earlier one is confirming.
   const sendsInFlight=new Set();
   window.v38Send=async()=>{
     const input=document.getElementById('v38-message'),text=input?.value.trim(),image=window.v42ChatImage||'';
@@ -259,21 +261,21 @@
     const [kind,id]=active.split(':'),key=threadKey(kind,id),button=document.querySelector('.v93-send');
     if(!kind||!id){notify('Choose a conversation','Open a student or learning group before sending a message.',true);return}
     if(kind==='direct'&&id===data?.currentUser?.id){notify('Choose another student','Private messages need a different VE LORA learner.',true);return}
-    if(sendsInFlight.has(key))return;
     const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
-    sendsInFlight.add(key);sending=true;absorbSentMessage(pending,kind,id);
+    sendsInFlight.add(pendingId);sending=true;absorbSentMessage(pending,kind,id);
     if(input)input.value='';window.v42ChatImage='';replyTo='';document.querySelector('.v83-replying')?.remove();
-    if(button){button.disabled=true;button.classList.add('sending');button.setAttribute('aria-busy','true')}
+    if(button){button.classList.add('sending');button.setAttribute('aria-busy','true')}
     try{
       const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo:replyId}:{text,image,replyTo:replyId})});
       if(result.message)replacePendingMessage(pendingId,result.message,kind,id);
       else{failPendingMessage(pendingId,kind,id);notify('Message needs confirmation','VE LORA could not confirm that message yet. Please try again shortly.',true)}
     }catch(error){failPendingMessage(pendingId,kind,id);notify('Message not sent',error.message,true)}
     finally{
-      sendsInFlight.delete(key);sending=sendsInFlight.size>0;
+      sendsInFlight.delete(pendingId);sending=sendsInFlight.size>0;
       if(active===key&&mode==='chats'){
         const nextInput=document.getElementById('v38-message'),nextButton=document.querySelector('.v93-send');
-        nextButton?.classList.remove('sending');nextButton?.removeAttribute('aria-busy');window.v93Composer(nextInput);
+        if(!sending){nextButton?.classList.remove('sending');nextButton?.removeAttribute('aria-busy')}
+        window.v93Composer(nextInput);
         nextInput?.focus({preventScroll:true});
       }
       scheduleChatPoll();
@@ -282,9 +284,9 @@
   window.v93Composer=input=>{
     if(!input)return;
     input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';
-    const count=document.getElementById('v93-message-count'),button=document.querySelector('.v93-send'),[kind,id]=active.split(':'),blocked=!!kind&&!!id&&sendsInFlight.has(threadKey(kind,id));
+    const count=document.getElementById('v93-message-count'),button=document.querySelector('.v93-send');
     if(count)count.textContent=`${input.value.length.toLocaleString()} / 2,000`;
-    if(button)button.disabled=blocked||(!input.value.trim()&&!window.v42ChatImage);
+    if(button)button.disabled=!input.value.trim()&&!window.v42ChatImage;
   };
   window.v93MessageKey=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();v38Send()}};
   window.v93ChatBack=()=>{active='';replyTo='';render();scheduleChatPoll()};

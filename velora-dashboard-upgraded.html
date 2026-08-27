@@ -2235,7 +2235,7 @@
                                     <div class="action-desc">Complete a lesson<br>+50 XP &#8226; +20 Coins</div>
                                     <div class="action-btn primary">Start Now</div>
                                 </div>
-                                <div class="action-card" onclick="renderMarketOverview()">
+                                <div class="action-card" onclick="navigateTo('market')">
                                     <div class="action-icon" style="background:rgba(139,92,246,0.15)">&#128200;</div>
                                     <div class="action-title">Market Brief</div>
                                     <div class="action-desc">Stay updated with<br>latest crypto news</div>
@@ -2503,7 +2503,7 @@
             if (score >= 2) { lesson.checkPassed = true; result.className = 'check-result success'; result.textContent = `Mastery check passed: ${score}/3. Your simulation is unlocked—apply the concept in a safe, zero-capital scenario.`; const btn = document.getElementById('complete-lesson-btn'); btn.disabled = false; btn.style.opacity = '1'; }
             else { result.className = 'check-result retry'; result.textContent = `You scored ${score}/3. Review the lesson and try again; mastery matters more than rushing forward.`; }
         }
-        function openLessonSimulation(levelId, lessonIdx) { if (curriculum[levelId].levelType === 'free') { showVipLock('Practice Labs'); return; } currentLesson = { levelId, lessonIdx }; renderSimulator(); }
+        function openLessonSimulation(levelId, lessonIdx) { if (curriculum[levelId].levelType === 'free') { showVipLock('Practice Labs'); return; } currentLesson = { levelId, lessonIdx }; navigateTo('simulator'); }
 
         // Open Lesson
         function openLesson(levelId, lessonIdx) {
@@ -2697,8 +2697,8 @@
     <script src="js/lesson-experience.js"></script>
     <script src="js/lesson-deep-dive.js"></script>
     <script src="js/settings-world-class.js"></script>
-    <script src="js/platform-application.js?v=93.6"></script>
-    <script src="js/dashboard-premium-v2.js"></script>
+    <script src="js/platform-application.js?v=93.7"></script>
+    <script src="js/dashboard-premium-v2.js?v=2.1"></script>
     <script src="js/trading-desk-v5.js?v=93.4"></script>
     <script src="js/market-intelligence-v6.js"></script>
     <link rel="stylesheet" href="css/market-live-v24.css?v=24.0">
@@ -2765,14 +2765,14 @@
     <script src="js/platform-signature-v27.js?v=88.0"></script>
     <link rel="stylesheet" href="css/community-live-v37.css?v=37.0">
     <link rel="stylesheet" href="css/community-profile-v38.css?v=38.1">
-    <script src="js/community-profile-v38.js?v=104.8"></script>
+    <script src="js/community-profile-v38.js?v=104.9"></script>
     <link rel="stylesheet" href="css/profile-avatars-v40.css?v=40.0">
     <script src="js/profile-avatars-v40.js?v=40.0"></script>
     <link rel="stylesheet" href="css/community-media-v41.css?v=41.0">
     <link rel="stylesheet" href="css/chat-media-v42.css?v=42.0">
     <link rel="stylesheet" href="css/community-create-post-v43.css?v=43.0">
     <link rel="stylesheet" href="css/community-safety-v44.css?v=44.0">
-    <script src="js/community-safety-v44.js?v=44.0"></script>
+    <script src="js/community-safety-v44.js?v=44.1"></script>
     <link rel="stylesheet" href="css/community-premium-v83.css?v=84.0">
     <link rel="stylesheet" href="css/launch-polish-v46.css?v=46.0">
     <link rel="stylesheet" href="css/market-calm-v50.css?v=50.0">
@@ -2807,7 +2807,7 @@
     <script src="js/visual-signature-v97.js?v=97.0"></script>
     <link rel="stylesheet" href="css/market-overview-v31.css?v=105.0">
     <script src="js/market-overview-v31.js?v=105.0"></script>
-    <script src="js/navigation-stability-v95.js?v=95.0"></script>
+    <script src="js/navigation-stability-v95.js?v=95.1"></script>
     <link rel="stylesheet" href="css/two-factor-ui-v100.css?v=100.0">
     <script src="js/two-factor-ui-v100.js?v=100.0"></script>
     <script src="js/message-alerts-v101.js?v=101.0"></script>
