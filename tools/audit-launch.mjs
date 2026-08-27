@@ -44,6 +44,7 @@ const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const loginSource=readFileSync(join(root,'login.html'),'utf8');
 const studentTwoFactorSource=readFileSync(join(root,'js/two-factor-ui-v100.js'),'utf8');
 const messageAlertSource=readFileSync(join(root,'js/message-alerts-v101.js'),'utf8');
+const walletExperienceSource=readFileSync(join(root,'js/wallet-experience-v110.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -89,6 +90,14 @@ const messageAlertInvariants={
   unreadBannerAndBackgroundOption:/window\.vlNotify/.test(messageAlertSource)&&/Notification\.requestPermission/.test(messageAlertSource)&&/openMessages/.test(messageAlertSource),
   mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource)
 };
+const walletExperienceInvariants={
+  walletExperienceLoaded:/wallet-experience-v110\.css\?v=110\.0/.test(dashboard)&&/wallet-experience-v110\.js\?v=110\.0/.test(dashboard),
+  preservesExistingWalletStore:/const KEY='vl-wallet-v9'/.test(walletExperienceSource)&&/localStorage\.getItem\(KEY\)/.test(walletExperienceSource),
+  clearNonFinancialRewardFraming:/not cryptocurrency, cash, an investment, or a tradable asset/.test(walletExperienceSource)&&/cannot be purchased, withdrawn, transferred for cash/.test(walletExperienceSource),
+  dailySpinHasVisibleOutcomes:/const spinRewards=\[/.test(walletExperienceSource)&&/Every outcome is visible before you spin/.test(walletExperienceSource),
+  spinCannotHijackNavigation:/const routeActive=.*vlRouteIsActive\('wallet'\)/.test(walletExperienceSource)&&/if\(!routeActive\(\)\)return/.test(walletExperienceSource),
+  ownedRewardsCanApply:/window\.vlw110Apply/.test(walletExperienceSource)&&/window\.vl13Equip/.test(walletExperienceSource)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
@@ -102,7 +111,8 @@ const checks={
   mobileAndAccountInvariants,
   learnerTwoFactorInvariants,
   messageAlertInvariants,
+  walletExperienceInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;
