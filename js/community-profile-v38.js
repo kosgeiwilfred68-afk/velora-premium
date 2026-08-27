@@ -15,10 +15,16 @@
   const suspiciousLink=text=>/https?:\/\//i.test(text||'')?'<div class="v83-link-warning">External link · verify the destination and never enter wallet recovery details.</div>':'';
   const badgeList=p=>(p.badges||[]).length?`<div class="v83-badges">${p.badges.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="v83-no-badge">Learning badges will appear as verified milestones are completed.</p>';
   async function api(path,options={}){
-    const response=await fetch('/api'+path,{...options,headers:{'content-type':'application/json',authorization:'Bearer '+token(),...(options.headers||{})}});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.error||'Community request failed.');
-    return result;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15_000);
+    try{
+      const response=await fetch('/api'+path,{...options,signal:controller.signal,headers:{'content-type':'application/json',authorization:'Bearer '+token(),...(options.headers||{})}});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw Error(result.error||'Community request failed.');
+      return result;
+    }catch(error){
+      if(error?.name==='AbortError')throw Error('This request took too long. Your message is marked as not sent, so you can continue in another chat or try again.');
+      throw error;
+    }finally{clearTimeout(timeout)}
   }
   // A chat refresh must stay small. Serializing the entire Community feed here
   // used to make every poll process posts, profiles and image payloads again.
