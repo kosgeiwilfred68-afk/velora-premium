@@ -13,6 +13,8 @@ window.vlQolHelp=open=>{const panel=document.getElementById('qol-help');if(!pane
 function decorate(){navState();breadcrumb();onboarding();document.querySelectorAll('button:not([aria-label]),a:not([aria-label])').forEach(node=>{if(!(node.textContent||'').trim()&&node.querySelector('svg'))node.setAttribute('aria-label',node.title||'Open control')});document.querySelectorAll('img:not([alt])').forEach(img=>img.alt='')}
 function hook(){const original=window.navigateTo;if(typeof original==='function'&&!original.qol){const wrapped=function(){const result=original.apply(this,arguments);requestAnimationFrame(()=>{document.querySelector('.qol-breadcrumb')?.remove();decorate();if(innerWidth<=900&&document.getElementById('sidebar')?.classList.contains('open'))window.toggleSidebar?.()});return result};wrapped.qol=true;window.navigateTo=wrapped}}
 window.addEventListener('error',event=>{if(event.error)console.warn('VE LORA recovered from an interface error.')});window.addEventListener('unhandledrejection',()=>console.warn('VE LORA recovered from an unavailable operation.'));
-function start(){help();hook();decorate();new MutationObserver(()=>requestAnimationFrame(decorate)).observe(document.getElementById('content-area')||document.body,{childList:true,subtree:true})}
+let decorateFrame=0;
+function scheduleDecorate(){if(decorateFrame)return;decorateFrame=requestAnimationFrame(()=>{decorateFrame=0;decorate()})}
+function start(){help();hook();decorate();const area=document.getElementById('content-area');if(area)new MutationObserver(scheduleDecorate).observe(area,{childList:true})}
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start,{once:true}):start();
 })();

@@ -54,8 +54,11 @@
     clearTimeout(timer);
     if(!token()||document.hidden){timer=setTimeout(poll,15000);return}
     try{
-      const [chatData,noticeData]=await Promise.all([api('/chats'),api('/notifications')]);
-      const seen=readSeen(),messages=messageItems(chatData),notices=noticeData.notifications||[],all=[...messages.map(x=>'m:'+x.id),...notices.map(x=>'n:'+x.id)];
+      /* Message delivery is handled by the focused Message Alerts layer.
+         This wider appearance/announcement layer must not poll chat payloads
+         or cause Community work while a learner is elsewhere in the app. */
+      const noticeData=await api('/notifications');
+      const seen=readSeen(),notices=noticeData.notifications||[],all=notices.map(x=>'n:'+x.id);
       if(!initialized&&seen.size===0){all.forEach(x=>seen.add(x));initialized=true;saveSeen(seen);timer=setTimeout(poll,12000);return}
       initialized=true;
       const currentUserId=localStorage.getItem('velora-active-user-id');
@@ -72,6 +75,6 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
   let controlsFrame=0;
   const observer=new MutationObserver(()=>{cancelAnimationFrame(controlsFrame);controlsFrame=requestAnimationFrame(controls)});
-  const start=()=>{controls();observer.observe(document.body,{childList:true,subtree:true});poll()};
+  const start=()=>{controls();const area=document.getElementById('content-area');if(area)observer.observe(area,{childList:true});poll()};
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start,{once:true}):start();
 })();

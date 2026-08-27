@@ -48,7 +48,7 @@
   }
 
   const content=$('#content-area');
-  if(content)new MutationObserver(()=>requestAnimationFrame(()=>polish(content))).observe(content,{childList:true,subtree:true});
+  if(content)new MutationObserver(()=>requestAnimationFrame(()=>polish(content))).observe(content,{childList:true});
   addEventListener('offline',()=>window.vlNotify?.('You are offline','VE LORA will reconnect when your internet connection returns.','!',{type:'error'}));
   addEventListener('online',()=>window.vlNotify?.('Connection restored','Live account and market services are available again.','✓',{type:'success'}));
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>polish(),{once:true}):polish();

@@ -22,8 +22,8 @@ function connectReviewedEnhancements(){
   addStyle('css/market-learning-v55.css?v=55.2');
   addScript('js/route-render-guard-v53.js?v=53.2');
   addScript('js/academy-grounding-v58.js?v=58.0');
-  addScript('js/themes-community-alerts-v54.js?v=54.2');
-  addScript('js/market-learning-v55.js?v=55.2');
+  addScript('js/themes-community-alerts-v54.js?v=111.0');
+  addScript('js/market-learning-v55.js?v=111.0');
 }
 connectReviewedEnhancements();
 })();

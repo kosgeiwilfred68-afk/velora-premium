@@ -220,11 +220,14 @@
       data=nextData;chats=nextChats;
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
       const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
-      const shouldRender=!silent||forceBottom||nextState!==renderedState&&!(composerActive||draft||learnerIsReading);
+      /* A background directory sync must never rebuild an open conversation.
+         The active thread is updated in place by hydrateThread, which keeps the
+         learner at their latest message or exact reading position. */
+      const shouldRender=!silent||forceBottom||(mode!=='chats'&&nextState!==renderedState&&!(composerActive||draft||learnerIsReading));
       if(shouldRender){
         render();renderedState=nextState;
         if(silent){const area=document.getElementById('content-area');area.dataset.v93Refreshed='1';const input=document.getElementById('v38-message'),next=document.querySelector('.v37-messages');if(input&&draft){input.value=draft;v93Composer(input)}if(next)next.scrollTop=nearBottom?next.scrollHeight:scrollTop}
-      }
+      }else renderedState=nextState;
       if(mode==='chats')scheduleChatPoll()
     }
     catch(error){if(!communityStillActive())return;if(silent){if(mode==='chats')scheduleChatPoll();return}document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}

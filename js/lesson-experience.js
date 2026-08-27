@@ -18,5 +18,5 @@
   }
   const originalOpen=window.openLesson;
   if(typeof originalOpen==='function') window.openLesson=function(...args){ const out=originalOpen(...args); requestAnimationFrame(enhanceLesson); return out; };
-  const observer=new MutationObserver(()=>enhanceLesson()); observer.observe(document.body,{childList:true,subtree:true});
+  const observer=new MutationObserver(()=>enhanceLesson()); const area=document.getElementById('content-area'); if(area)observer.observe(area,{childList:true});
 })();

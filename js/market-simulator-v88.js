@@ -17,6 +17,6 @@ window.v88Risk=()=>{const s=read(),equity=Number(s.paper?.cash||0)+Object.entrie
 window.v88Journal=()=>{const input=document.getElementById('v88-note'),text=input?.value.trim();if(!text)return;const notes=journal();notes.unshift({id:String(Date.now()),symbol:symbol(),time:new Date().toLocaleString(),createdAt:new Date().toISOString(),text});saveJournal(notes);enhanceAgain()};
 window.v88DeleteNote=id=>{saveJournal(journal().filter(n=>n.id!==id));enhanceAgain()};
 function enhanceAgain(){const root=document.querySelector('.v87-simulator');if(root){root.dataset.v88='';root.querySelectorAll('.v88-tier,.v88-pro-grid,.v88-upgrade').forEach(x=>x.remove());enhance()}}
-function watch(){const area=document.getElementById('content-area');if(!area)return;new MutationObserver(()=>requestAnimationFrame(enhance)).observe(area,{childList:true,subtree:true});enhance()}
+function watch(){const area=document.getElementById('content-area');if(!area)return;new MutationObserver(()=>requestAnimationFrame(enhance)).observe(area,{childList:true});enhance()}
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',watch,{once:true}):watch();
 })();

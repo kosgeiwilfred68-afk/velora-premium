@@ -45,6 +45,10 @@ const loginSource=readFileSync(join(root,'login.html'),'utf8');
 const studentTwoFactorSource=readFileSync(join(root,'js/two-factor-ui-v100.js'),'utf8');
 const messageAlertSource=readFileSync(join(root,'js/message-alerts-v101.js'),'utf8');
 const walletExperienceSource=readFileSync(join(root,'js/wallet-experience-v110.js'),'utf8');
+const accessValueSource=readFileSync(join(root,'js/access-value-v89.js'),'utf8');
+const qolSource=readFileSync(join(root,'js/platform-qol-v91.js'),'utf8');
+const themeAlertSource=readFileSync(join(root,'js/themes-community-alerts-v54.js'),'utf8');
+const visualSignatureSource=readFileSync(join(root,'js/visual-signature-v97.js'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -69,11 +73,15 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/community-profile-v38\.js\?v=104\.9/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/community-profile-v38\.js\?v=111\.0/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   chatSendsStayPerConversation:/const sendsInFlight=new Set\(\)/.test(communitySource)&&/sendsInFlight\.add\(pendingId\)/.test(communitySource)&&/sendsInFlight\.delete\(pendingId\)/.test(communitySource),
   pendingMessagesSurviveRefresh:/const pending=messagesFor\(kind,id\)\.filter\(item=>item\.clientPending\|\|item\.clientFailed\)/.test(communitySource),
   messageRequestsReleaseAfterTimeout:/AbortController/.test(communitySource)&&/setTimeout\(\(\)=>controller\.abort\(\),15_000\)/.test(communitySource)&&/finally\{clearTimeout\(timeout\)\}/.test(communitySource),
+  activeChatRefreshNeverRebuildsWorkspace:/mode!=='chats'&&nextState!==renderedState/.test(communitySource)&&/A background directory sync must never rebuild an open conversation/.test(communitySource),
+  openingConversationStartsAtLatestMessage:/forceBottom=true/.test(communitySource)&&/messages\.scrollTop=messages\.scrollHeight/.test(communitySource),
+  platformEnhancersIgnoreChatBubbleMutations:[accessValueSource,qolSource,themeAlertSource,visualSignatureSource].every(source=>/observe\([^,]+,\{childList:true\}\)/.test(source)&&!source.includes('subtree:true')),
+  legacyRendererInjectionDisabled:!signatureScript.includes('function layers()')&&!signatureScript.includes('market-simulator-v87'),
   navigationGuardMarksEveryPlatformRoute:/window\.vlRouteIsActive/.test(navigationSource)&&/Only a deliberate navigation may change the active route/.test(navigationSource)&&/guardedNavigate/.test(navigationSource)&&!/\['renderMarketOverview','market'\]/.test(navigationSource),
   marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),

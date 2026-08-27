@@ -351,6 +351,6 @@
   };
 
   const observer = new MutationObserver(()=>requestAnimationFrame(restoreNotes));
-  function start(){ const root=document.getElementById('content-area'); if(root) observer.observe(root,{childList:true,subtree:true}); restoreNotes(); }
+  function start(){ const root=document.getElementById('content-area'); if(root) observer.observe(root,{childList:true}); restoreNotes(); }
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
 })();
