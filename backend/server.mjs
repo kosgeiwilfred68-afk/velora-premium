@@ -121,14 +121,17 @@ async function saveCloud(db) {
 }
 
 // The production data document is intentionally kept in Supabase, but ordinary
-// read requests must not fetch it repeatedly while a learner is typing. Writes
-// always take a fresh copy inside the mutation queue; short-lived read copies
-// make chats responsive without letting a stale write replace newer activity.
+// read requests must not fetch it repeatedly while a learner is typing. The
+// mutation queue is single-instance and updates this cache only after a save,
+// so a short burst of back-to-back writes can safely reuse the newest queued
+// copy rather than performing a second remote read before every message.
 const CLOUD_STATE_CACHE_MS=4_000;
+const CLOUD_MUTATION_CACHE_MS=20_000;
 let cloudStateCache=null,cloudStateCachedAt=0,cloudStateLoading=null;
 async function database({fresh=false}={}) {
   if(!cloudDatabaseConfigured())return localDatabase();
-  if(!fresh&&cloudStateCache&&Date.now()-cloudStateCachedAt<CLOUD_STATE_CACHE_MS)return clone(cloudStateCache);
+  const cacheAge=Date.now()-cloudStateCachedAt;
+  if(cloudStateCache&&((!fresh&&cacheAge<CLOUD_STATE_CACHE_MS)||(fresh&&cacheAge<CLOUD_MUTATION_CACHE_MS)))return clone(cloudStateCache);
   if(!cloudStateLoading)cloudStateLoading=(async()=>{
     const rows=await supabaseRequest('velora_server_state?id=eq.primary&select=payload');
     if(rows?.[0]?.payload){cloudStateCache=clone(normalizeDb(rows[0].payload));cloudStateCachedAt=Date.now();return cloudStateCache}
