@@ -289,7 +289,6 @@
       ${labMarkup(x)}
       <section class="v26-section v26-misconception"><div class="v26-eyebrow">MISCONCEPTION CLINIC</div><h2>Correct a believable mistake</h2><button onclick="v26Reveal(this)"><b>“If I understand ${esc(x.title)}, the outcome should become predictable.”</b><span>Reveal correction +</span></button><div><p>${esc(p.failure)} The stronger standard is to use understanding to improve probability, evidence quality, and protection—not to manufacture certainty.</p></div></section>
       <section class="v26-section v26-teachback"><div class="v26-eyebrow">RETRIEVAL & TEACH-BACK</div><h2>Make the knowledge yours</h2><p>Without scrolling upward, explain the lesson in three sentences. Your note stays on this device.</p><textarea data-v26-note="${hash(x.key)}" oninput="v26Save(this)" placeholder="1. ${esc(x.title)} means…\n2. I would measure…\n3. The idea fails or changes when…"></textarea><small>Strong answers name the mechanism, one measurement, and one boundary.</small></section>
-      <section class="v26-standard"><span>${esc(tierLabel)}</span><h2>${x.tier==='explorer'?'Free should create clarity—not give a teaser.':x.tier==='premium'?'VIP earns its value through application.':'Pro earns its value through integration and defence.'}</h2><p>${esc(x.depth)}</p></section>
     </article>`;
   }
 

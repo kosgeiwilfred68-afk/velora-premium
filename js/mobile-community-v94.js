@@ -47,14 +47,17 @@
     const content=document.getElementById('content-area');
     if(content){
       observer=new MutationObserver(schedule);
-      observer.observe(content,{childList:true,subtree:true});
+      // Only an actual Community page replacement needs a shell measurement.
+      // Watching the entire subtree made every incoming bubble, typing update
+      // and delivery marker schedule extra layout work on a phone.
+      observer.observe(content,{childList:true});
     }
     document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSidebar()});
     document.addEventListener('focusin',event=>{
-      if(event.target?.id==='v38-message')setTimeout(()=>{
-        schedule();
-        event.target.scrollIntoView({block:'nearest',inline:'nearest'});
-      },80);
+      // The composer is already pinned inside the measured workspace. Asking
+      // the browser to scroll it into view can move the thread unexpectedly
+      // on mobile Safari and Chrome, so only refresh its measurements here.
+      if(event.target?.id==='v38-message')setTimeout(schedule,80);
     });
     document.addEventListener('focusout',event=>{if(event.target?.id==='v38-message')setTimeout(schedule,80)});
     window.addEventListener('resize',()=>{if(window.innerWidth>900)closeSidebar();schedule()});

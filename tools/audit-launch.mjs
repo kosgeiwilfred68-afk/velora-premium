@@ -32,8 +32,10 @@ const adminSessionFiles=['admin-login.html','js/admin-control-v21.js','js/admin-
 const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,file),'utf8'));
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
 const communitySource=readFileSync(join(root,'js/community-profile-v38.js'),'utf8');
+const academyLessonSource=readFileSync(join(root,'js/academy-masterpiece-v26.js'),'utf8');
 const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css'),'utf8');
 const mobileMessageFinalSource=readFileSync(join(root,'css/messages-mobile-v107.css'),'utf8');
+const mobileFirstSource=readFileSync(join(root,'css/mobile-first-v112.css'),'utf8');
 const signatureSource=readFileSync(join(root,'css/platform-signature-v27.css'),'utf8');
 const signatureScript=readFileSync(join(root,'js/platform-signature-v27.js'),'utf8');
 const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
@@ -73,7 +75,8 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/community-profile-v38\.js\?v=111\.0/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/mobile-first-v112\.css\?v=112\.0/.test(dashboard)&&/community-profile-v38\.js\?v=111\.0/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   chatSendsStayPerConversation:/const sendsInFlight=new Set\(\)/.test(communitySource)&&/sendsInFlight\.add\(pendingId\)/.test(communitySource)&&/sendsInFlight\.delete\(pendingId\)/.test(communitySource),
   pendingMessagesSurviveRefresh:/const pending=messagesFor\(kind,id\)\.filter\(item=>item\.clientPending\|\|item\.clientFailed\)/.test(communitySource),
@@ -87,6 +90,9 @@ const mobileAndAccountInvariants={
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
+};
+const curriculumPresentationInvariants={
+  lessonTeaserBannerRemoved:!academyLessonSource.includes('Free should create clarity—not give a teaser.')&&!academyLessonSource.includes('v26-standard')
 };
 const learnerTwoFactorInvariants={
   inlineCodeEntry:/id="loginSecurityCode"/.test(loginSource)&&!/prompt\(/.test(loginSource),
@@ -117,10 +123,11 @@ const checks={
   securityHeaders:/content-security-policy/.test(server),
   serverInvariants,
   mobileAndAccountInvariants,
+  curriculumPresentationInvariants,
   learnerTwoFactorInvariants,
   messageAlertInvariants,
   walletExperienceInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;

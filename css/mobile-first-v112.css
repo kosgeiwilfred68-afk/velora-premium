@@ -1,0 +1,85 @@
+/* VE LORA v112 — dependable touch-first Community workspace.
+   This is intentionally the final mobile layout owner for Messages. Earlier
+   Community layers remain available for the rest of the product, but cannot
+   compete over scrolling, keyboard space or the chat list on a phone. */
+@media (max-width:720px){
+  #content-area{min-width:0!important;overflow-x:hidden!important}
+  #content-area>.vl2-page:not(.v102-chat-mode){min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+  img,canvas,svg{max-width:100%}
+
+  /* The old floating menu is intentionally unavailable on phones. It did not
+     control the real learner navigation and could cover page controls. */
+  body>.mobile-toggle,.mobile-toggle[aria-hidden="true"]{display:none!important}
+
+  html.v93-mobile-community,
+  html.v93-mobile-community body{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+
+  .vl2-page.v102-chat-mode{
+    position:fixed!important;inset:0!important;z-index:2400!important;
+    display:block!important;width:100vw!important;height:100dvh!important;
+    min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  .v102-chat-mode .v94-message-page.v103-message-workspace{
+    display:grid!important;grid-template-rows:54px minmax(0,1fr)!important;
+    width:100%!important;height:100%!important;min-height:0!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;background:#09111f!important;
+  }
+  .v102-chat-mode .v103-message-bar{grid-row:1!important;min-width:0!important}
+  .v102-chat-mode .v38-chat{
+    grid-row:2!important;display:flex!important;flex-direction:column!important;
+    flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;
+    border:0!important;border-radius:0!important;overflow:hidden!important;
+  }
+
+  /* Chat directory: header + search stay visible; only the people list moves. */
+  .v102-chat-mode .v38-chat>aside{
+    display:grid!important;grid-template-rows:56px auto minmax(0,1fr)!important;
+    flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;
+    overflow:hidden!important;border:0!important;
+  }
+  .v102-chat-mode .v38-chat>aside>header{min-height:56px!important}
+  .v102-chat-mode .v38-chat>aside #v38-chat-list{
+    display:block!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+    scrollbar-gutter:stable!important;padding-bottom:max(16px,env(safe-area-inset-bottom))!important;
+  }
+
+  /* A conversation is its own vertical application: header, safety strip,
+     scrolling history, then the composer. No element is allowed to steal the
+     history's scroll or push the composer below the visible viewport. */
+  .v102-chat-mode .v38-chat:not(.v93-mobile-chat-open)>.v93-conversation{display:none!important}
+  .v102-chat-mode .v38-chat.v93-mobile-chat-open>aside{display:none!important}
+  .v102-chat-mode .v38-chat.v93-mobile-chat-open>.v93-conversation{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;
+  }
+  .v102-chat-mode .v93-conversation>header,
+  .v102-chat-mode .v37-safety,
+  .v102-chat-mode .v83-replying,
+  .v102-chat-mode #v42-chat-preview,
+  .v102-chat-mode .v93-composer,
+  .v102-chat-mode .v94-compose-hint{flex:0 0 auto!important}
+  .v102-chat-mode .v37-messages{
+    display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;scroll-behavior:auto!important;
+    padding:14px 11px 18px!important;
+  }
+  .v102-chat-mode .v93-composer{
+    position:relative!important;z-index:30!important;display:flex!important;flex:0 0 auto!important;
+    align-items:flex-end!important;min-width:0!important;width:100%!important;margin:0!important;
+    padding:8px 8px max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;
+    background:#101827!important;touch-action:manipulation!important;
+  }
+  .v102-chat-mode .v93-compose-field{position:relative!important;z-index:31!important;min-width:0!important}
+  .v102-chat-mode #v38-message{
+    position:relative!important;z-index:32!important;display:block!important;min-height:46px!important;
+    width:100%!important;font-size:16px!important;pointer-events:auto!important;
+    -webkit-user-select:text!important;user-select:text!important;touch-action:manipulation!important;
+  }
+  .v102-chat-mode .v93-send{flex:0 0 46px!important;width:46px!important;height:46px!important}
+
+  body.light-theme .v102-chat-mode .v94-message-page.v103-message-workspace,
+  body[data-theme="light"] .v102-chat-mode .v94-message-page.v103-message-workspace{background:#f5f7fb!important}
+}
