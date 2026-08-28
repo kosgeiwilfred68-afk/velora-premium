@@ -33,6 +33,9 @@ const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,fil
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
 const communitySource=readFileSync(join(root,'js/community-profile-v38.js'),'utf8');
 const academyLessonSource=readFileSync(join(root,'js/academy-masterpiece-v26.js'),'utf8');
+const tradingLabSource=readFileSync(join(root,'js/trading-platform-practical-v79.js'),'utf8');
+const awarenessLessonSource=readFileSync(join(root,'js/awareness-depth-v86.js'),'utf8');
+const routePositionSource=readFileSync(join(root,'js/route-position-v113.js'),'utf8');
 const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css'),'utf8');
 const mobileMessageFinalSource=readFileSync(join(root,'css/messages-mobile-v107.css'),'utf8');
 const mobileFirstSource=readFileSync(join(root,'css/mobile-first-v112.css'),'utf8');
@@ -92,7 +95,14 @@ const mobileAndAccountInvariants={
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
 };
 const curriculumPresentationInvariants={
-  lessonTeaserBannerRemoved:!academyLessonSource.includes('Free should create clarity—not give a teaser.')&&!academyLessonSource.includes('v26-standard')
+  lessonTeaserBannerRemoved:![academyLessonSource,tradingLabSource,awarenessLessonSource].some(source=>/Free should create clarity|not give a teaser/i.test(source)),
+  tradingLabTeaserRemoved:!tradingLabSource.includes('Free for every learner')&&!tradingLabSource.includes('Free lesson-specific practical lab'),
+  awarenessLessonTierTeaserRemoved:!awarenessLessonSource.includes('${lesson.tier.toUpperCase()} · CRYPTO AWARENESS')
+};
+const routePositionInvariants={
+  normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource),
+  reloadRestoresCurrentRoute:/navigation\?\.type!=='reload'/.test(routePositionSource)&&/state\.kind==='lesson'/.test(routePositionSource)&&/state\.kind==='community'/.test(routePositionSource),
+  messagesRestoreNewestThread:/state\.thread\?\.kind==='direct'/.test(routePositionSource)&&/v38Direct\?\.\(state\.thread\.id\)/.test(routePositionSource)
 };
 const learnerTwoFactorInvariants={
   inlineCodeEntry:/id="loginSecurityCode"/.test(loginSource)&&!/prompt\(/.test(loginSource),
@@ -124,10 +134,11 @@ const checks={
   serverInvariants,
   mobileAndAccountInvariants,
   curriculumPresentationInvariants,
+  routePositionInvariants,
   learnerTwoFactorInvariants,
   messageAlertInvariants,
   walletExperienceInvariants,
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;
