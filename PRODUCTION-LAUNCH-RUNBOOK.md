@@ -1,6 +1,6 @@
 # VE LORA production launch runbook
 
-Last reviewed: 18 August 2026
+Last reviewed: 28 August 2026
 
 ## Release rule
 

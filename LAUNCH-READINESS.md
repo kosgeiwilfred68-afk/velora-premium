@@ -1,6 +1,6 @@
 # VE LORA public launch readiness
 
-Last reviewed: 19 August 2026
+Last reviewed: 28 August 2026
 
 ## Current decision
 
@@ -24,7 +24,8 @@ The application code is suitable for continued real-user testing, but paid publi
 - A serialized state-mutation path so simultaneous activity on the current single server cannot overwrite a newer request.
 - Per-request tracing plus private recent-error summaries in the Admin health view.
 - Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
-- Mobile Community messages use an independently scrollable history, phone-readable composer, visual-viewport keyboard inset, safe-area padding, a single working navigation control and polling that preserves active drafts and scroll position.
+- Mobile Community messages use an independently scrollable history, phone-readable composer, visual-viewport keyboard inset, safe-area padding, a single working navigation control and polling that preserves active drafts and scroll position. The conversation directory is latest-first (with pinned conversations first), and an open thread enters at its newest message.
+- Normal VE LORA views—including dashboard, Academy levels and lessons, Market Overview, Simulator, Community views, profiles, certificates, Wallet and Settings—start at the top. Browser refresh or Back/Forward restores the same view; Messages restores the active conversation without forcing its internal scroll back to the page top.
 - Simulator background refresh stops when the learner leaves the simulator and does not redraw while an order field is being edited.
 - Legacy fabricated Community presence, rankings, certificate identities, wallet balances and transaction history removed from active and fallback dashboard code.
 - Automated checks for active pages, missing assets, JavaScript syntax, authentication, Admin MFA, tier gates, certificate integrity, payment verification, serialized writes and known fabricated fallback values.
@@ -36,7 +37,7 @@ The application code is suitable for continued real-user testing, but paid publi
 
 These cannot be completed honestly from source code alone:
 
-Live readiness checked on 19 August 2026 currently confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
+Live readiness checked on 28 August 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
 
 1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
