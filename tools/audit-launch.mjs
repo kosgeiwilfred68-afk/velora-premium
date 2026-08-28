@@ -100,8 +100,8 @@ const curriculumPresentationInvariants={
   awarenessLessonTierTeaserRemoved:!awarenessLessonSource.includes('${lesson.tier.toUpperCase()} · CRYPTO AWARENESS')
 };
 const routePositionInvariants={
-  normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource),
-  reloadRestoresCurrentRoute:/navigation\?\.type!=='reload'/.test(routePositionSource)&&/state\.kind==='lesson'/.test(routePositionSource)&&/state\.kind==='community'/.test(routePositionSource),
+  normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/directViews=\{/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource),
+  reloadRestoresCurrentRoute:/navigation\?\.type!=='reload'/.test(routePositionSource)&&/state\.kind==='lesson'/.test(routePositionSource)&&/state\.kind==='community'/.test(routePositionSource)&&/state\.kind==='profile'/.test(routePositionSource)&&/state\.kind==='certificate'/.test(routePositionSource),
   messagesRestoreNewestThread:/function restoreCommunity\(state,attempt=0\)/.test(routePositionSource)&&/v38Mode\?\.\('chats'\)/.test(routePositionSource)&&/v38Direct\?\.\(state\.thread\.id\)/.test(routePositionSource)
 };
 const learnerTwoFactorInvariants={

@@ -49,12 +49,23 @@
   }
   function view(view){
     const route=String(view||'dashboard');
-    setRoute(route);write({kind:'view',view:route});
-    if(route!=='community')topAfterPaint();
-    else topAfterPaint();
+    setRoute(route);
+    write(route==='community'?{kind:'community',mode:'home'}:{kind:'view',view:route});
+    topAfterPaint();
   }
   function install(){
     wrap('navigateTo',args=>view(args[0]));
+    // These can also be opened from in-page buttons, not only the sidebar.
+    // Give each full page the same predictable entry point as navigation.
+    const directViews={
+      renderDashboard:'dashboard',renderMarketOverview:'market',renderSimulator:'simulator',
+      renderAchievements:'achievements',renderWallet:'wallet',renderSettings:'settings',
+      renderFeedbackV80:'feedback',renderSavedLessonsV92:'saved',renderTradingSafetyV92:'safety'
+    };
+    Object.entries(directViews).forEach(([name,route])=>wrap(name,()=>view(route)));
+    wrap('renderCommunity',()=>view('community'));
+    wrap('renderStudentProfile',()=>{setRoute('profile');write({kind:'profile'});topAfterPaint()});
+    wrap('viewCertificate',args=>{setRoute('certificate');write({kind:'certificate',id:args[0]});topAfterPaint()});
     wrap('showLevel',args=>{
       const levelId=args[0];
       if(!levelId||typeof currentLevel!=='undefined'&&currentLevel!==levelId)return;
@@ -103,6 +114,8 @@
         restoreCommunity(state);
         return;
       }
+      if(state.kind==='profile'){setRoute('profile');renderStudentProfile?.();topAfterPaint();return}
+      if(state.kind==='certificate'&&state.id){setRoute('certificate');viewCertificate?.(state.id);topAfterPaint();return}
       if(state.kind==='view'&&state.view){setRoute(state.view);navigateTo(state.view);topAfterPaint()}
     }catch{clear()}
   }
