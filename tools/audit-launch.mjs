@@ -102,7 +102,7 @@ const curriculumPresentationInvariants={
 const routePositionInvariants={
   normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource),
   reloadRestoresCurrentRoute:/navigation\?\.type!=='reload'/.test(routePositionSource)&&/state\.kind==='lesson'/.test(routePositionSource)&&/state\.kind==='community'/.test(routePositionSource),
-  messagesRestoreNewestThread:/state\.thread\?\.kind==='direct'/.test(routePositionSource)&&/v38Direct\?\.\(state\.thread\.id\)/.test(routePositionSource)
+  messagesRestoreNewestThread:/function restoreCommunity\(state,attempt=0\)/.test(routePositionSource)&&/v38Mode\?\.\('chats'\)/.test(routePositionSource)&&/v38Direct\?\.\(state\.thread\.id\)/.test(routePositionSource)
 };
 const learnerTwoFactorInvariants={
   inlineCodeEntry:/id="loginSecurityCode"/.test(loginSource)&&!/prompt\(/.test(loginSource),

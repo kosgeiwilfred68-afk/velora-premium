@@ -25,6 +25,22 @@
     if(root&&root.scrollHeight>root.clientHeight)root.scrollTop=0;
   }
   const topAfterPaint=()=>{top();requestAnimationFrame(top)};
+  function restoreCommunity(state,attempt=0){
+    const root=area();
+    // Community first loads its authenticated data, then builds its tabs. Do
+    // not ask its chat controller to open a thread until that real workspace
+    // exists; slow phones and free-host wake-ups otherwise lose the request.
+    if(!root?.querySelector('.v38')){
+      if(attempt<30)setTimeout(()=>restoreCommunity(state,attempt+1),150);
+      return;
+    }
+    if(!state.thread){v38Mode?.(state.mode||'home');return}
+    v38Mode?.('chats');
+    setTimeout(()=>{
+      if(state.thread.kind==='direct')v38Direct?.(state.thread.id);
+      else if(state.thread.kind==='group')v38Group?.(state.thread.id);
+    },40);
+  }
   function wrap(name,handler){
     const original=window[name];
     if(typeof original!=='function'||original.__vl113)return;
@@ -84,11 +100,7 @@
       if(state.kind==='level'&&state.levelId){setRoute('command');showLevel(state.levelId);topAfterPaint();return}
       if(state.kind==='community'){
         setRoute('community');navigateTo('community');
-        setTimeout(()=>{
-          if(state.thread?.kind==='direct')v38Direct?.(state.thread.id);
-          else if(state.thread?.kind==='group')v38Group?.(state.thread.id);
-          else v38Mode?.(state.mode||'home');
-        },240);
+        restoreCommunity(state);
         return;
       }
       if(state.kind==='view'&&state.view){setRoute(state.view);navigateTo(state.view);topAfterPaint()}
