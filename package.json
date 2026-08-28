@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "start": "node backend/server.mjs",
+    "build:dashboard": "node tools/build-dashboard-bundle.mjs",
     "audit:launch": "node tools/audit-launch.mjs",
     "audit:curriculum": "node tools/audit-curriculum-v26.mjs",
     "test:backend": "node tools/test-backend.mjs",
-    "test": "npm run audit:launch && npm run test:backend"
+    "test": "npm run build:dashboard && npm run audit:launch && npm run test:backend"
   }
 }

@@ -8,15 +8,16 @@ const pages=['index.html','login.html','register.html','verify-email.html','forg
 const missing=[],scripts=new Set(),warnings=[],inlineSyntax=[];
 for(const page of pages){
   const full=join(root,page),html=readFileSync(full,'utf8');
-  for(const match of html.matchAll(/(?:src|href)=["']([^"'?#]+)["']/g)){
-    const ref=match[1];
-    if(/^(?:https?:|mailto:|tel:|#|data:)/i.test(ref)||ref.includes('${'))continue;
+  const activeHtml=html.replace(/<!--[\s\S]*?-->/g,'');
+  for(const match of activeHtml.matchAll(/(?:src|href)=["']([^"']+)["']/g)){
+    const rawRef=match[1],ref=rawRef.replace(/[?#].*$/,'');
+    if(/^(?:https?:|mailto:|tel:|#|data:)/i.test(rawRef)||rawRef.includes('${'))continue;
     const asset=normalize(join(dirname(full),ref));
-    if(!existsSync(asset))missing.push(`${page} -> ${ref}`);
+    if(!existsSync(asset))missing.push(`${page} -> ${rawRef}`);
     if(extname(asset)==='.js')scripts.add(asset);
   }
   let inlineIndex=0;
-  for(const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)){
+  for(const match of activeHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)){
     inlineIndex++;
     try{new vm.Script(match[1],{filename:`${page}:inline-${inlineIndex}`})}catch(error){inlineSyntax.push(`${page} inline script ${inlineIndex}: ${String(error.message).split('\n')[0]}`)}
   }
@@ -26,6 +27,9 @@ const syntax=[];
 for(const script of scripts){const result=spawnSync(process.execPath,['--check',script],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script.slice(root.length+1)}: ${String(result.stderr).split('\n')[0]}`)}
 for(const script of ['backend/server.mjs','backend/config.mjs','backend/providers.mjs']){const full=join(root,script),result=spawnSync(process.execPath,['--check',full],{encoding:'utf8'});if(result.status!==0)syntax.push(`${script}: ${String(result.stderr).split('\n')[0]}`)}
 const dashboard=readFileSync(join(root,'velora-dashboard-upgraded.html'),'utf8');
+const dashboardBundleSource=readFileSync(join(root,'js/platform-bundle-v114.js'),'utf8');
+const dashboardHeadStyles=readFileSync(join(root,'css/platform-head-v114.css'),'utf8');
+const dashboardTailStyles=readFileSync(join(root,'css/platform-tail-v114.css'),'utf8');
 const server=readFileSync(join(root,'backend/server.mjs'),'utf8');
 const configSource=readFileSync(join(root,'backend/config.mjs'),'utf8');
 const adminSessionFiles=['admin-login.html','js/admin-control-v21.js','js/admin-live-v36.js','js/admin-reports-v45.js','js/admin-feedback-v80.js','js/founder-control-v81.js'];
@@ -78,7 +82,7 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  finalMobileMessageViewport:/messages-mobile-v107\.css\?v=107\.0/.test(dashboard)&&/mobile-first-v112\.css\?v=112\.0/.test(dashboard)&&/community-profile-v38\.js\?v=111\.1/.test(dashboard)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.0/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.0/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   chatSendsStayPerConversation:/const sendsInFlight=new Set\(\)/.test(communitySource)&&/sendsInFlight\.add\(pendingId\)/.test(communitySource)&&/sendsInFlight\.delete\(pendingId\)/.test(communitySource),
@@ -118,7 +122,7 @@ const messageAlertInvariants={
   mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource)
 };
 const walletExperienceInvariants={
-  walletExperienceLoaded:/wallet-experience-v110\.css\?v=110\.0/.test(dashboard)&&/wallet-experience-v110\.js\?v=110\.0/.test(dashboard),
+  walletExperienceLoaded:/platform-head-v114\.css\?v=114\.0/.test(dashboard)&&/platform-tail-v114\.css\?v=114\.0/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.0/.test(dashboard)&&/wallet-experience-v110\.css/.test(dashboardHeadStyles)&&/wallet-experience-v110\.js/.test(dashboardBundleSource),
   preservesExistingWalletStore:/const KEY='vl-wallet-v9'/.test(walletExperienceSource)&&/localStorage\.getItem\(KEY\)/.test(walletExperienceSource),
   clearNonFinancialRewardFraming:/not cryptocurrency, cash, an investment, or a tradable asset/.test(walletExperienceSource)&&/cannot be purchased, withdrawn, transferred for cash/.test(walletExperienceSource),
   dailySpinHasVisibleOutcomes:/const spinRewards=\[/.test(walletExperienceSource)&&/Every outcome is visible before you spin/.test(walletExperienceSource),
@@ -141,7 +145,15 @@ const checks={
   learnerTwoFactorInvariants,
   messageAlertInvariants,
   walletExperienceInvariants,
+  dashboardBundles:{
+    singleHeadStylesheet:/platform-head-v114\.css\?v=114\.0/.test(dashboard),
+    singleTailStylesheet:/platform-tail-v114\.css\?v=114\.0/.test(dashboard),
+    singleScriptBundle:/platform-bundle-v114\.js\?v=114\.0/.test(dashboard),
+    communityIncluded:/community-profile-v38\.js/.test(dashboardBundleSource),
+    routeSafetyIncluded:/route-position-v113\.js/.test(dashboardBundleSource),
+    mobileStylesIncluded:/messages-mobile-v107\.css/.test(dashboardTailStyles)&&/mobile-first-v112\.css/.test(dashboardTailStyles)
+  },
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value)||Object.values(checks.dashboardBundles).some(value=>!value))process.exitCode=1;
