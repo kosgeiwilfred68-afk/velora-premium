@@ -1067,3 +1067,65 @@ body.light-theme .v102-chat-mode .v37-message.failed .v94-meta,body[data-theme="
   body[data-theme="light"] .v102-chat-mode .v94-message-page.v103-message-workspace{background:#f5f7fb!important}
 }
 
+/* css/mobile-unified-v115.css */
+/* VE LORA v115 — final phone ergonomics layer.
+   This owns general phone layout only. The dedicated Messages workspace keeps
+   its own measured viewport in mobile-first-v112.css. */
+
+@media (max-width:920px){
+  /* The original floating control and the newer header navigation can coexist
+     on small tablets. Keep only the header control—the one connected to the
+     current sidebar shell. */
+  body > .mobile-toggle{display:none!important}
+  .main-content,.content-area,#content-area{min-width:0!important;max-width:100%!important}
+  .top-header{min-width:0!important;gap:8px!important}
+  .top-header>*{min-width:0}
+  .vl27-mobile-menu{flex:0 0 42px!important}
+  .top-header .search-box{min-width:0!important}
+  .top-header .header-actions{flex:0 0 auto!important;min-width:42px!important;margin-left:auto!important}
+}
+
+@media (max-width:720px){
+  :root{scroll-padding-top:76px}
+  .content-area{padding:14px 12px 88px!important}
+  .content-area>.fade-in,.content-area>.vl2-page:not(.v102-chat-mode),.content-area>.fade-in>*{min-width:0!important;max-width:100%!important}
+
+  /* Native fields use a readable size so iOS does not zoom the whole page when
+     a learner taps to type. This excludes the fixed chat viewport on purpose. */
+  .content-area .vl2-page:not(.v102-chat-mode) :is(input,select,textarea){box-sizing:border-box!important;min-width:0!important;max-width:100%!important;font-size:16px!important}
+  .content-area .vl2-page:not(.v102-chat-mode) textarea{min-height:44px}
+  .content-area .vl2-page:not(.v102-chat-mode) :is(button,[role="button"]){min-height:44px;touch-action:manipulation}
+
+  /* Horizontal rails remain intentionally scrollable rather than clipping a
+     learner's next choice. */
+  .v37-tabs,.v83-filter-row,.vl25-filters,.lesson-meta,.v85-tabs,.v88-tabs,.vlt-timeframes{
+    max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none
+  }
+  .v37-tabs::-webkit-scrollbar,.v83-filter-row::-webkit-scrollbar,.vl25-filters::-webkit-scrollbar,.lesson-meta::-webkit-scrollbar,.v85-tabs::-webkit-scrollbar,.v88-tabs::-webkit-scrollbar,.vlt-timeframes::-webkit-scrollbar{display:none}
+  .v37-tabs>button,.v83-filter-row>button,.vl25-filters>button,.lesson-meta>*{flex:0 0 auto!important}
+
+  /* Keep dense learning and account interfaces calm and comfortably tappable. */
+  .lesson-content,.settings-panel,.wallet-card,.vlad-panel,.v37-post,.v83-explore-head,.v85-area,.v88-panel{border-radius:18px!important}
+  .lesson-navigation,.v83-profile-actions,.v83-group-actions,.vlad-head>div:last-child{flex-wrap:wrap!important}
+  .lesson-navigation :is(button,a),.v83-profile-actions button,.v83-group-actions button{flex:1 1 150px!important}
+  .v37-comment,.v83-compose>div>header,.v85-continue,.v88-toolbar,.vlt-toolbar{min-width:0!important}
+  .v37-comment input,.v83-compose textarea,.v83-compose select,.v83-context input{min-width:0!important}
+
+  /* Tables, order books and charts are informative on a phone without forcing
+     the entire document wider than the screen. */
+  .content-area :is(.table-wrap,.vlad-table-wrap,.vlt-orderbook,.v88-chart-wrap,.vl31-chart-wrap,.market-chart-wrap){max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+  .content-area :is(canvas,svg,video,img){max-width:100%!important;height:auto}
+
+  /* A sheet always has a route back to the page and stays above the safe area. */
+  .v37-modal{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important}
+  .v37-modal>div,.v37-modal>section,.v37-modal>form{max-width:100%!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch}
+}
+
+@media (max-width:420px){
+  .top-header{padding-left:58px!important;padding-right:12px!important}
+  .content-area{padding-left:10px!important;padding-right:10px!important}
+  .welcome-section,.level-header,.lesson-content{padding:18px!important}
+  .v83-profile-stats,.v97-snapshot,.stats-grid{grid-template-columns:1fr!important}
+}
+
