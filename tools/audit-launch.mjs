@@ -68,7 +68,7 @@ const serverInvariants={
   serializedStateMutations:/serializeMutation\(work\)/.test(server)&&/mutatesState\(req\.method,url\.pathname\)/.test(server),
   requestTracing:/x-request-id/.test(server)&&/recordServerError\(error,req/.test(server),
   livenessHealthBypassesDatabase:server.indexOf("path === '/api/health'")>=0&&server.indexOf("path === '/api/health'")<server.indexOf('const db = await database({fresh:freshDatabase});'),
-  cachedReadStateWithFreshMutations:/CLOUD_STATE_CACHE_MS=4_000/.test(server)&&/CLOUD_MUTATION_CACHE_MS=20_000/.test(server)&&/fresh&&cacheAge<CLOUD_MUTATION_CACHE_MS/.test(server)&&/database\(\{fresh:freshDatabase\}\)/.test(server),
+  cachedReadStateWithFreshMutations:/CLOUD_STATE_CACHE_MS=30_000/.test(server)&&/CLOUD_MUTATION_CACHE_MS=20_000/.test(server)&&/fresh&&cacheAge<CLOUD_MUTATION_CACHE_MS/.test(server)&&/database\(\{fresh:freshDatabase\}\)/.test(server),
   verifiedEmailRequired:/if\(!user\.emailVerifiedAt\)return send\(res,403/.test(server),
   learnerEmailTwoFactor:/requiresStudent2fa/.test(server)&&/path==='\/api\/auth\/student-2fa'/.test(server)&&/path==='\/api\/security\/2fa\/request'/.test(server)&&/path==='\/api\/security\/2fa\/confirm'/.test(server),
   paymentWebhookVerification:/stripeEvent\(await rawBody\(req\),req\.headers\['stripe-signature'\]\)/.test(server)&&/secureTextMatch\(query\.get\('token'\),env\.MPESA_CALLBACK_TOKEN\)/.test(server)&&/receipt uniqueness|duplicate/i.test(server),

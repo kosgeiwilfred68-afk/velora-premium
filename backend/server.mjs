@@ -125,7 +125,12 @@ async function saveCloud(db) {
 // mutation queue is single-instance and updates this cache only after a save,
 // so a short burst of back-to-back writes can safely reuse the newest queued
 // copy rather than performing a second remote read before every message.
-const CLOUD_STATE_CACHE_MS=4_000;
+// A Community screen can make several read-only requests while it opens. Keep
+// the newest in-process state briefly so that normal navigation does not wait
+// for a second full Supabase document download. Every successful mutation
+// immediately refreshes this cache in saveCloud, so a learner still sees their
+// own posts, messages, progress and streak updates straight away.
+const CLOUD_STATE_CACHE_MS=30_000;
 const CLOUD_MUTATION_CACHE_MS=20_000;
 let cloudStateCache=null,cloudStateCachedAt=0,cloudStateLoading=null;
 async function database({fresh=false}={}) {
