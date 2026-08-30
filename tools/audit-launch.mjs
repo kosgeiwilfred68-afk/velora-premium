@@ -44,6 +44,7 @@ const mobileMessageSource=readFileSync(join(root,'css/sidebar-messages-v93.css')
 const mobileMessageFinalSource=readFileSync(join(root,'css/messages-mobile-v107.css'),'utf8');
 const mobileFirstSource=readFileSync(join(root,'css/mobile-first-v112.css'),'utf8');
 const mobileUnifiedSource=readFileSync(join(root,'css/mobile-unified-v115.css'),'utf8');
+const mobileCommunitySource=readFileSync(join(root,'css/community-mobile-v117.css'),'utf8');
 const signatureSource=readFileSync(join(root,'css/platform-signature-v27.css'),'utf8');
 const signatureScript=readFileSync(join(root,'js/platform-signature-v27.js'),'utf8');
 const sidebarSource=readFileSync(join(root,'js/sidebar-messages-v93.js'),'utf8');
@@ -83,9 +84,11 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.1/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.2/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.2/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.3/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   mobileQualityLayer:/body > \.mobile-toggle\{display:none!important\}/.test(mobileUnifiedSource)&&/font-size:16px!important/.test(mobileUnifiedSource)&&/overflow-x:auto!important/.test(mobileUnifiedSource),
+  mobileCommunityHomeLayout:/not\(\.v102-chat-mode\)/.test(mobileCommunitySource)&&/\.v38-me-stats/.test(mobileCommunitySource)&&/\.v38-people/.test(mobileCommunitySource)&&/\.v37-tabs/.test(mobileCommunitySource),
+  streakHydratesWithoutReset:/velora-streak-v117:/.test(appSource)&&/hydrateAccountDashboard/.test(appSource)&&/applyAccount\(data\.user,\{streak:data\.streak,completed:progress\.length\}\)/.test(appSource),
   backgroundPollPreservesDraft:/stateSignature/.test(communitySource)&&/syncedAt,\.\.\.stableCommunity/.test(communitySource)&&/const composing=!!\(composerActive\|\|draft\),delay=sending\?60000:active\?\(composing\?30000:20000\):45000/.test(communitySource)&&/if\(input&&draft\)/.test(communitySource),
   chatSendsStayPerConversation:/const sendsInFlight=new Set\(\)/.test(communitySource)&&/sendsInFlight\.add\(pendingId\)/.test(communitySource)&&/sendsInFlight\.delete\(pendingId\)/.test(communitySource),
   pendingMessagesSurviveRefresh:/const pending=messagesFor\(kind,id\)\.filter\(item=>item\.clientPending\|\|item\.clientFailed\)/.test(communitySource),
@@ -124,7 +127,7 @@ const messageAlertInvariants={
   mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource)
 };
 const walletExperienceInvariants={
-  walletExperienceLoaded:/platform-head-v114\.css\?v=114\.0/.test(dashboard)&&/platform-tail-v114\.css\?v=114\.1/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.2/.test(dashboard)&&/wallet-experience-v110\.css/.test(dashboardHeadStyles)&&/wallet-experience-v110\.js/.test(dashboardBundleSource),
+  walletExperienceLoaded:/platform-head-v114\.css\?v=114\.0/.test(dashboard)&&/platform-tail-v114\.css\?v=114\.2/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.3/.test(dashboard)&&/wallet-experience-v110\.css/.test(dashboardHeadStyles)&&/wallet-experience-v110\.js/.test(dashboardBundleSource),
   preservesExistingWalletStore:/const KEY='vl-wallet-v9'/.test(walletExperienceSource)&&/localStorage\.getItem\(KEY\)/.test(walletExperienceSource),
   clearNonFinancialRewardFraming:/not cryptocurrency, cash, an investment, or a tradable asset/.test(walletExperienceSource)&&/cannot be purchased, withdrawn, transferred for cash/.test(walletExperienceSource),
   dailySpinHasVisibleOutcomes:/const spinRewards=\[/.test(walletExperienceSource)&&/Every outcome is visible before you spin/.test(walletExperienceSource),
@@ -149,8 +152,8 @@ const checks={
   walletExperienceInvariants,
   dashboardBundles:{
     singleHeadStylesheet:/platform-head-v114\.css\?v=114\.0/.test(dashboard),
-    singleTailStylesheet:/platform-tail-v114\.css\?v=114\.1/.test(dashboard),
-    singleScriptBundle:/platform-bundle-v114\.js\?v=114\.2/.test(dashboard),
+    singleTailStylesheet:/platform-tail-v114\.css\?v=114\.2/.test(dashboard),
+    singleScriptBundle:/platform-bundle-v114\.js\?v=114\.3/.test(dashboard),
     communityIncluded:/community-profile-v38\.js/.test(dashboardBundleSource),
     singleChatSendOwner:[...communitySource.matchAll(/window\.v38Send=/g)].length===1&&[...communitySource.matchAll(/window\.v93Composer=/g)].length===1,
     routeSafetyIncluded:/route-position-v113\.js/.test(dashboardBundleSource),
