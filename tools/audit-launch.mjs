@@ -150,6 +150,7 @@ const checks={
     singleTailStylesheet:/platform-tail-v114\.css\?v=114\.0/.test(dashboard),
     singleScriptBundle:/platform-bundle-v114\.js\?v=114\.0/.test(dashboard),
     communityIncluded:/community-profile-v38\.js/.test(dashboardBundleSource),
+    singleChatSendOwner:[...communitySource.matchAll(/window\.v38Send=/g)].length===1&&[...communitySource.matchAll(/window\.v93Composer=/g)].length===1,
     routeSafetyIncluded:/route-position-v113\.js/.test(dashboardBundleSource),
     mobileStylesIncluded:/messages-mobile-v107\.css/.test(dashboardTailStyles)&&/mobile-first-v112\.css/.test(dashboardTailStyles)
   },
