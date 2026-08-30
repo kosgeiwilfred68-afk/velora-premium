@@ -5,4 +5,4 @@ cd /d "%~dp0"
 echo.
 echo Opening the current live VE LORA platform...
 echo.
-start "" "https://ve-lora.onrender.com/login.html?release=e632966"
+start "" "https://ve-lora.onrender.com/login.html?release=fe0dc4f"
