@@ -1587,7 +1587,7 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
 /* VE LORA Community v38: student profiles and clean WhatsApp-style chats. */
 (()=>{
   'use strict';
-  let mode='home', data=null, chats=null, active='', profileId='', busy=false, poll=null, replyTo='',sending=false,forceBottom=false,renderedState='',threadPages={},threadFetch=new Set;
+  let mode='home', data=null, chats=null, active='', profileId='', busy=false, poll=null, replyTo='',sending=false,forceBottom=false,renderedState='',threadPages={},threadFetch=new Set,communitySession='';
   const token=()=>localStorage.getItem('velora-session-token');
   // Keep a short-lived copy only for this browser tab and this exact session.
   // It lets a learner return to Community immediately, then refreshes quietly
@@ -1929,6 +1929,10 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
   window.renderCommunity=()=>{
     if(!token())return location.replace('login.html');
     clearTimeout(poll);mode='home';active='';
+    const session=communityCacheKey();
+    // A sign-out normally reloads the page, but guard this module as well so a
+    // different learner can never inherit an earlier account's in-memory view.
+    if(communitySession!==session){data=null;chats=null;profileId='';replyTo='';renderedState='';threadPages={};communitySession=session}
     // Returning to Community should feel immediate. Render this session's last
     // verified view first, then request the newest posts and unread counts.
     if(!data||!chats){const cached=readCommunityCache();if(cached){data=cached.data;chats=cached.chats;renderedState=stateSignature(data,chats)}}
