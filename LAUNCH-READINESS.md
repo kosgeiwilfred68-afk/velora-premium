@@ -1,6 +1,6 @@
 # VE LORA public launch readiness
 
-Last reviewed: 28 August 2026
+Last reviewed: 30 August 2026
 
 ## Current decision
 
@@ -25,6 +25,7 @@ The application code is suitable for continued real-user testing, but paid publi
 - Per-request tracing plus private recent-error summaries in the Admin health view.
 - Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
 - Mobile Community messages use an independently scrollable history, phone-readable composer, visual-viewport keyboard inset, safe-area padding, a single working navigation control and polling that preserves active drafts and scroll position. The conversation directory is latest-first (with pinned conversations first), and an open thread enters at its newest message.
+- The dashboard now delivers its current style and script stack in three cached bundles rather than loading more than one hundred separate dashboard assets; the Community sender has one active owner, so a stale handler cannot compete with the per-conversation send flow.
 - Normal VE LORA views—including dashboard, Academy levels and lessons, Market Overview, Simulator, Community views, profiles, certificates, Wallet and Settings—start at the top. Browser refresh or Back/Forward restores the same view; Messages restores the active conversation without forcing its internal scroll back to the page top.
 - Simulator background refresh stops when the learner leaves the simulator and does not redraw while an order field is being edited.
 - Legacy fabricated Community presence, rankings, certificate identities, wallet balances and transaction history removed from active and fallback dashboard code.
