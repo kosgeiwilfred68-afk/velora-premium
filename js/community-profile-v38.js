@@ -22,9 +22,10 @@
   const suspiciousLink=text=>/https?:\/\//i.test(text||'')?'<div class="v83-link-warning">External link · verify the destination and never enter wallet recovery details.</div>':'';
   const badgeList=p=>(p.badges||[]).length?`<div class="v83-badges">${p.badges.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="v83-no-badge">Learning badges will appear as verified milestones are completed.</p>';
   async function api(path,options={}){
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15_000);
+    const {timeoutMs=15_000,...requestOptions}=options;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),timeoutMs);
     try{
-      const response=await fetch('/api'+path,{...options,signal:controller.signal,headers:{'content-type':'application/json',authorization:'Bearer '+token(),...(options.headers||{})}});
+      const response=await fetch('/api'+path,{...requestOptions,signal:controller.signal,headers:{'content-type':'application/json',authorization:'Bearer '+token(),...(requestOptions.headers||{})}});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw Error(result.error||'Community request failed.');
       return result;
@@ -155,7 +156,19 @@
   const threadKey=(kind,id)=>`${kind}:${id}`;
   const messageSignature=items=>(items||[]).map(item=>`${item.id}:${item.createdAt}:${item.editedAt||''}:${item.deletedAt||''}`).join('|');
   const messagesFor=(kind,id,source=chats)=>{if(!source)return[];if(kind==='group')return source.groups?.find(item=>item.id===id)?.messages||[];const me=data?.currentUser?.id;return(source.directMessages||[]).filter(item=>item.kind==='direct'&&item.participants?.includes(me)&&item.participants?.includes(id))};
-  const mergeMessages=(...sets)=>{const known=new Map;sets.flat().forEach(item=>{if(item?.id)known.set(item.id,item)});return[...known.values()].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt))};
+  const mergeMessages=(...sets)=>{
+    const known=new Map;
+    sets.flat().forEach(item=>{
+      if(!item?.id)return;
+      // A client delivery ID lets a response from the server replace its
+      // optimistic bubble instead of showing the same message twice.
+      const key=item.clientMessageId?`client:${item.clientMessageId}`:`message:${item.id}`;
+      const previous=known.get(key);
+      const confirmed=!(item.clientPending||item.clientFailed);
+      if(!previous||confirmed||previous.clientPending||previous.clientFailed)known.set(key,item);
+    });
+    return[...known.values()].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  };
   function replaceThread(kind,id,messages){
     // Preserve an honest local pending/failed bubble until the send request
     // confirms it. A background fetch can otherwise return just before the
@@ -274,15 +287,20 @@
     const [kind,id]=active.split(':'),key=threadKey(kind,id),button=document.querySelector('.v93-send');
     if(!kind||!id){notify('Choose a conversation','Open a student or learning group before sending a message.',true);return}
     if(kind==='direct'&&id===data?.currentUser?.id){notify('Choose another student','Private messages need a different VE LORA learner.',true);return}
-    const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
+    const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,clientMessageId:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,clientMessageId:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
     sendsInFlight.add(pendingId);sending=true;absorbSentMessage(pending,kind,id);
     if(input)input.value='';window.v42ChatImage='';replyTo='';document.querySelector('.v83-replying')?.remove();
     if(button){button.classList.add('sending');button.setAttribute('aria-busy','true')}
     try{
-      const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo:replyId}:{text,image,replyTo:replyId})});
+      const result=await api(kind==='direct'?'/chats/direct':`/chats/${encodeURIComponent(id)}/messages`,{method:'POST',timeoutMs:45_000,body:JSON.stringify(kind==='direct'?{recipientId:id,text,image,replyTo:replyId,clientMessageId:pendingId}:{text,image,replyTo:replyId,clientMessageId:pendingId})});
       if(result.message)replacePendingMessage(pendingId,result.message,kind,id);
       else{failPendingMessage(pendingId,kind,id);notify('Message needs confirmation','VE LORA could not confirm that message yet. Please try again shortly.',true)}
-    }catch(error){failPendingMessage(pendingId,kind,id);notify('Message not sent',error.message,true)}
+    }catch(error){
+      if(/took too long/i.test(error?.message||'')){
+        notify('Still confirming','VE LORA is still checking delivery. Your message remains safely visible in this chat.');
+        setTimeout(()=>{if(mode==='chats'&&active===key)hydrateThread(kind,id,{silent:true})},3_000);
+      }else{failPendingMessage(pendingId,kind,id);notify('Message not sent',error.message,true)}
+    }
     finally{
       sendsInFlight.delete(pendingId);sending=sendsInFlight.size>0;
       if(active===key&&mode==='chats'){
