@@ -1,6 +1,6 @@
 # VE LORA public launch readiness
 
-Last reviewed: 30 August 2026
+Last reviewed: 31 August 2026
 
 ## Current decision
 
@@ -25,6 +25,8 @@ The application code is suitable for continued real-user testing, but paid publi
 - Per-request tracing plus private recent-error summaries in the Admin health view.
 - Accessible mobile navigation on landing, login and registration, including focus handling, Escape support and readable control names.
 - Mobile Community messages use an independently scrollable history, phone-readable composer, visual-viewport keyboard inset, safe-area padding, a single working navigation control and polling that preserves active drafts and scroll position. The conversation directory is latest-first (with pinned conversations first), and an open thread enters at its newest message.
+- Community Home restores an account-scoped compact view first, then synchronizes quietly. First-time Home requests are limited to 12 posts and six comments per post; deeper Explore, profile, group, saved, and announcement views request their fuller data only when the learner opens them. Large inline avatars are not included in the initial Community payload.
+- Community receives and preserves the server-recorded learning streak, so a partial Community profile cannot overwrite a verified streak with zero.
 - The dashboard now delivers its current style and script stack in three cached bundles rather than loading more than one hundred separate dashboard assets; the Community sender has one active owner, so a stale handler cannot compete with the per-conversation send flow.
 - Normal VE LORA views—including dashboard, Academy levels and lessons, Market Overview, Simulator, Community views, profiles, certificates, Wallet and Settings—start at the top. Browser refresh or Back/Forward restores the same view; Messages restores the active conversation without forcing its internal scroll back to the page top.
 - Simulator background refresh stops when the learner leaves the simulator and does not redraw while an order field is being edited.
@@ -38,7 +40,7 @@ The application code is suitable for continued real-user testing, but paid publi
 
 These cannot be completed honestly from source code alone:
 
-Live readiness checked on 28 August 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
+Live readiness checked on 31 August 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
 
 1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
