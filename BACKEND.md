@@ -37,3 +37,15 @@ The project now has environment-based production adapters:
 Copy `.env.example` to `.env`, add credentials, restart the server, and check `GET /api/providers`. It reports only integrations that have all required configuration. Never place service-role, Stripe, Resend, or CoinGecko secrets in frontend files.
 
 The dependency-free JSON datastore remains the local fallback. For public deployment, use the included Supabase schema and move the server repository functions to Supabase before handling high traffic.
+
+## Faster Community message delivery
+
+VE LORA can store Community messages separately from the main platform-state document. This prevents an active conversation from waiting for every profile, lesson, wallet, or Community update to save first.
+
+1. Back up the Supabase database.
+2. In Supabase SQL Editor, run `backend/migrations/20260831_velora_message_store.sql` once. It copies existing message history without deleting it.
+3. Add `SUPABASE_MESSAGE_STORE=read` to Render and restart. This shows both copies while new messages still use the existing route.
+4. Test direct and group conversations from two accounts, including read status, editing, and deletion.
+5. Change the setting to `SUPABASE_MESSAGE_STORE=active` and restart. New sends now bypass the large shared state save.
+
+If a problem appears after activation, change the setting back to `read`, rather than `off`. That preserves visibility of both older history and the new dedicated messages while new sends temporarily use the legacy path.

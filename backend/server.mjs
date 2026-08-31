@@ -119,6 +119,109 @@ async function supabaseRequest(path, options={}) {
   const text=await response.text();
   return text?JSON.parse(text):[];
 }
+
+// High-volume chat delivery has its own opt-in Supabase table.  The current
+// server-state document remains the safe fallback until the owner has applied
+// the migration and deliberately enabled this switch.  This prevents a schema
+// rollout from ever hiding existing conversations or losing a learner message.
+const messageStoreMode=()=>{
+  if(!cloudDatabaseConfigured())return 'off';
+  const configured=String(env.SUPABASE_MESSAGE_STORE||'').trim().toLowerCase();
+  if(['true','active','write'].includes(configured))return 'active';
+  return configured==='read'?'read':'off';
+};
+// "read" is the safe rollback mode: stored and legacy history remain visible,
+// while new messages continue through the proven legacy path. Only "active"
+// sends new messages directly to the dedicated table.
+const messageStoreEnabled=()=>messageStoreMode()!=='off';
+const messageStoreWritable=()=>messageStoreMode()==='active';
+const directConversationKey=(a,b)=>`direct:${[a,b].sort().join(':')}`;
+const groupConversationKey=id=>`group:${id}`;
+const messageFromStore=row=>({
+  id:row.id,clientMessageId:row.client_message_id||null,kind:row.kind,chatId:row.chat_id||undefined,
+  participants:Array.isArray(row.participants)?row.participants:[],userId:row.user_id,author:row.author,
+  avatar:row.avatar||null,text:row.text||'',imagePath:row.image_path||null,replyTo:row.reply_to||null,
+  readBy:Array.isArray(row.read_by)?row.read_by:[],createdAt:row.created_at,editedAt:row.edited_at||null,
+  deletedAt:row.deleted_at||null,deletedBy:row.deleted_by||null
+});
+const mergeMessageCollections=(...collections)=>{
+  const merged=new Map();
+  for(const collection of collections)for(const message of collection||[])if(message?.id)merged.set(message.id,message);
+  return [...merged.values()].sort((a,b)=>dateMs(a.createdAt)-dateMs(b.createdAt));
+};
+const messageForStore=message=>({
+  id:message.id,client_message_id:message.clientMessageId||null,
+  conversation_key:message.kind==='direct'?directConversationKey(...(message.participants||[])):groupConversationKey(message.chatId),
+  kind:message.kind,chat_id:message.chatId||null,participants:message.participants||[],user_id:message.userId,
+  author:message.author||'',avatar:message.avatar||null,text:message.text||'',image_path:message.imagePath||null,
+  reply_to:message.replyTo||null,read_by:message.readBy||[],created_at:message.createdAt,
+  edited_at:message.editedAt||null,deleted_at:message.deletedAt||null,deleted_by:message.deletedBy||null
+});
+function messageStoreQuery(params={}){const query=new URLSearchParams();for(const[key,value]of Object.entries(params))if(value!==undefined&&value!==null&&value!=='')query.set(key,String(value));return `velora_messages?${query.toString()}`}
+async function messageStoreThread(kind,peerId,userId,{before='',limit=80}={}){
+  if(!messageStoreEnabled())return null;
+  const conversationKey=kind==='direct'?directConversationKey(userId,peerId):groupConversationKey(peerId),params={select:'*',conversation_key:`eq.${conversationKey}`,order:'created_at.desc',limit:Math.min(301,Math.max(20,Number(limit)||80))};
+  if(before)params.created_at=`lt.${before}`;
+  const rows=await supabaseRequest(messageStoreQuery(params));
+  return Array.isArray(rows)?rows.map(messageFromStore):[];
+}
+async function messageStoreSummary(userId,groups=[]){
+  if(!messageStoreEnabled())return null;
+  const direct=await supabaseRequest(messageStoreQuery({select:'*',kind:'eq.direct',participants:`cs.{${userId}}`,order:'created_at.desc',limit:1500}));
+  const groupKeys=groups.map(group=>groupConversationKey(group.id));
+  const grouped=groupKeys.length?await supabaseRequest(messageStoreQuery({select:'*',conversation_key:`in.(${groupKeys.join(',')})`,order:'created_at.desc',limit:1500})):[];
+  const merged=new Map();for(const row of [...(direct||[]),...(grouped||[])])merged.set(row.id,messageFromStore(row));
+  return [...merged.values()];
+}
+async function messageStoreRecent(limit=200){
+  if(!messageStoreEnabled())return null;
+  const rows=await supabaseRequest(messageStoreQuery({select:'*',order:'created_at.desc',limit:Math.min(1000,Math.max(20,Number(limit)||200))}));
+  return Array.isArray(rows)?rows.map(messageFromStore):[];
+}
+async function messageStoreByImage(imagePath){
+  if(!messageStoreEnabled()||!imagePath)return null;
+  const rows=await supabaseRequest(messageStoreQuery({select:'*',image_path:`eq.${imagePath}`,limit:1}));
+  return rows?.[0]?messageFromStore(rows[0]):null;
+}
+async function messageStoreExisting(userId,clientMessageId){
+  if(!clientMessageId)return null;
+  const rows=await supabaseRequest(messageStoreQuery({select:'*',user_id:`eq.${userId}`,client_message_id:`eq.${clientMessageId}`,limit:1}));
+  return rows?.[0]?messageFromStore(rows[0]):null;
+}
+async function messageStoreById(messageId){
+  if(!messageStoreEnabled())return null;
+  const rows=await supabaseRequest(messageStoreQuery({select:'*',id:`eq.${messageId}`,limit:1}));
+  return rows?.[0]?messageFromStore(rows[0]):null;
+}
+async function storeMessage(message){
+  if(!messageStoreWritable())return null;
+  const existing=await messageStoreExisting(message.userId,message.clientMessageId);
+  if(existing)return {message:existing,duplicate:true};
+  try{
+    const rows=await supabaseRequest('velora_messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(messageForStore(message))});
+    if(!rows?.[0])throw Error('Message storage did not confirm delivery.');
+    return {message:messageFromStore(rows[0]),duplicate:false};
+  }catch(error){
+    // A retry may race with the first request. The unique client-message key
+    // lets us return the original server message without ever creating a copy.
+    const retried=await messageStoreExisting(message.userId,message.clientMessageId).catch(()=>null);
+    if(retried)return {message:retried,duplicate:true};
+    throw error;
+  }
+}
+async function markStoredThreadRead(kind,peerId,userId){
+  if(!messageStoreEnabled())return false;
+  const rows=await supabaseRequest('rpc/velora_mark_message_thread_read',{method:'POST',body:JSON.stringify({p_kind:kind,p_peer_id:peerId,p_user_id:userId})});
+  return Number(rows||0)>0;
+}
+async function updateStoredMessage(messageId,userId,patch,{moderator=false}={}){
+  if(!messageStoreEnabled())return null;
+  const filters={id:`eq.${messageId}`};if(!moderator)filters.user_id=`eq.${userId}`;
+  const rows=await supabaseRequest(messageStoreQuery(filters),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(patch)});
+  return rows?.[0]?messageFromStore(rows[0]):null;
+}
+async function removeStoredGroupMessages(groupId){if(!messageStoreEnabled())return;await supabaseRequest(messageStoreQuery({chat_id:`eq.${groupId}`}),{method:'DELETE',headers:{Prefer:'return=minimal'}})}
+async function removeStoredUserMessages(userId){if(!messageStoreEnabled())return;await supabaseRequest('rpc/velora_purge_user_messages',{method:'POST',body:JSON.stringify({p_user_id:userId})})}
 async function saveCloud(db) {
   const payload=normalizeDb(db);
   await supabaseRequest('velora_server_state?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'primary',payload,updated_at:new Date().toISOString()})});
@@ -183,11 +286,21 @@ async function save(db) { clearCommunitySnapshotCache();if(cloudDatabaseConfigur
 // cannot overwrite each other's newer activity after reading the same snapshot.
 let mutationQueue=Promise.resolve();
 const stateCleaningReads=new Set(['/api/certificates','/api/me']);
-const mutatesState=(method,path)=>!['GET','HEAD','OPTIONS'].includes(method)||stateCleaningReads.has(path);
+const offloadedMessageMutation=(method,path)=>messageStoreWritable()&&method==='POST'&&(path==='/api/chats/direct'||(/^\/api\/chats\/[^/]+\/messages$/).test(path));
+const mutatesState=(method,path)=>(!['GET','HEAD','OPTIONS'].includes(method)||stateCleaningReads.has(path))&&!offloadedMessageMutation(method,path);
 function serializeMutation(work){
   const running=mutationQueue.then(work,work);
   mutationQueue=running.catch(()=>{});
   return running;
+}
+function persistMessageNotifications(notices){
+  if(!notices?.length)return;
+  void serializeMutation(async()=>{
+    const latest=await database({fresh:true}),fresh=notices.filter(notice=>!latest.notifications.some(item=>item.id===notice.id));
+    if(!fresh.length)return;
+    latest.notifications.push(...fresh);
+    await save(latest);
+  }).catch(error=>console.error('Message notification persistence failed:',error.message));
 }
 const id = prefix => `${prefix}_${randomBytes(10).toString('hex')}`;
 const b64 = value => Buffer.from(value).toString('base64url');
@@ -298,7 +411,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   // must never wait on Supabase, market data, or any other provider—those are
   // readiness concerns, not liveness concerns. Waiting here caused healthy
   // instances to be restarted when a cloud-database read exceeded five seconds.
-  if (method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, service: 'VE LORA API', kind:'liveness', databaseConfigured:providerStatus().database, launchReady:launchReadiness().ready, time: new Date().toISOString() });
+  if (method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, service: 'VE LORA API', kind:'liveness', databaseConfigured:providerStatus().database, messageStorage:messageStoreMode(), launchReady:launchReadiness().ready, time: new Date().toISOString() });
   if (method === 'GET' && path === '/api/launch-readiness') return send(res, 200, launchReadiness());
   if (method === 'GET' && path === '/api/providers') return send(res, 200, { providers: providerStatus() });
   if (method === 'GET' && path === '/api/support') return send(res, 200, { email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(env.SUPPORT_EMAIL||'')) ? String(env.SUPPORT_EMAIL).trim().toLowerCase() : null });
@@ -327,10 +440,10 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if(method==='GET'&&path==='/api/admin/v2/learning'){const courseMap={};for(const record of db.progress){const course=String(record.lessonId||'unknown').split(':')[0];courseMap[course]||={course,completions:0,students:new Set()};courseMap[course].completions++;courseMap[course].students.add(record.userId)}const courses=Object.values(courseMap).map(x=>({course:x.course,completions:x.completions,students:x.students.size,averageQuizScore:null,lessonViews:null,averageTimeSpent:null})).sort((a,b)=>b.completions-a.completions),inactive=db.users.filter(x=>!isAdmin(x)&&(userLastActivity(db,x.id)===0||userLastActivity(db,x.id)<Date.now()-30*dayMs)).length;return send(res,200,{platform:{completedLessons:db.progress.length,activeStudents:db.users.filter(x=>!isAdmin(x)&&userLastActivity(db,x.id)>=Date.now()-30*dayMs).length,noRecentLearningActivity:inactive,certificates:db.certificates.length,coinsEarned:db.progress.reduce((sum,x)=>sum+Number(x.coins||0),0),xpEarned:db.progress.reduce((sum,x)=>sum+Number(x.xp||0),0)},courses,certificates:Object.entries(db.certificates.reduce((out,x)=>(out[x.title]=(out[x.title]||0)+1,out),{})).map(([title,count])=>({title,count})),unsupported:{quizPerformance:'Not enough data yet.',questionPerformance:'Not enough data yet.',lessonViews:'Not enough data yet.',timeSpent:'Not enough data yet.',labStarts:'Not enough data yet.',retention:'Not enough data yet.'}})}
   if(method==='GET'&&path==='/api/admin/v2/reports'){let items=db.reports.slice().map(x=>({...x,priority:x.priority||(/security|payment/i.test(`${x.reason} ${x.details}`)?'critical':'medium'),adminNotes:x.adminNotes||[]}));for(const field of ['status','priority','targetType']){const value=query.get(field);if(value)items=items.filter(x=>x[field]===value)}const keyword=cleanFeedbackText(query.get('keyword'),100).toLowerCase();if(keyword)items=items.filter(x=>`${x.reason} ${x.details} ${x.reporter}`.toLowerCase().includes(keyword));items.sort((a,b)=>dateMs(b.createdAt)-dateMs(a.createdAt));return send(res,200,adminPage(items,query))}
   if(method==='GET'&&path==='/api/admin/v2/security'){const events=[...(db.adminSecurity||[])].sort((a,b)=>dateMs(b.createdAt)-dateMs(a.createdAt)),emailConfigured=Boolean(env.RESEND_API_KEY&&env.RESEND_FROM),admins=db.users.filter(isAdmin).map(x=>({id:x.id,name:x.name,email:x.email,role:x.adminRole||'super-admin',twoFactorEnabled:emailConfigured,method:emailConfigured?'email':'authenticator-fallback',fallbackAvailable:Boolean(x.adminTotpSecret)}));return send(res,200,{twoFactorEnforced:true,method:emailConfigured?'email':'authenticator-fallback',emailConfigured,admins,events:events.slice(0,100),failedAttempts:events.filter(x=>/failed/.test(x.type)).length,verifiedLogins:events.filter(x=>/verified/.test(x.type)).length,note:'One-time codes, passwords, authenticator secrets, recovery codes and session tokens are never displayed.'})}
-  if(method==='GET'&&path==='/api/admin/v2/health'){const lastHour=recentServerErrors.filter(x=>dateMs(x.createdAt)>Date.now()-60*60*1000);return send(res,200,{checkedAt:new Date().toISOString(),application:{status:'operational',version:env.RENDER_GIT_COMMIT||env.COMMIT_SHA||'local'},database:{status:'operational',provider:cloudDatabaseConfigured()?'Supabase':'local file'},api:{status:lastHour.length?'degraded':'operational',recentErrorCount:lastHour.length,recentErrors:lastHour.slice(0,20)},providers:providerStatus(),launch:launchReadiness(),limits:{errorRate:lastHour.length?'Review recent server errors.':'No server errors recorded in the last hour.',retention:'In-memory error summaries are retained until restart; connect an external monitor for durable alerting.'}})}
+  if(method==='GET'&&path==='/api/admin/v2/health'){const lastHour=recentServerErrors.filter(x=>dateMs(x.createdAt)>Date.now()-60*60*1000);return send(res,200,{checkedAt:new Date().toISOString(),application:{status:'operational',version:env.RENDER_GIT_COMMIT||env.COMMIT_SHA||'local'},database:{status:'operational',provider:cloudDatabaseConfigured()?'Supabase':'local file',messageStorage:messageStoreMode()},api:{status:lastHour.length?'degraded':'operational',recentErrorCount:lastHour.length,recentErrors:lastHour.slice(0,20)},providers:providerStatus(),launch:launchReadiness(),limits:{errorRate:lastHour.length?'Review recent server errors.':'No server errors recorded in the last hour.',retention:'In-memory error summaries are retained until restart; connect an external monitor for durable alerting.'}})}
   if(method==='GET'&&path==='/api/admin/v2/search'){const keyword=cleanFeedbackText(query.get('keyword'),100).toLowerCase();if(keyword.length<2)return send(res,200,{results:[]});const results=[...db.users.filter(x=>!isAdmin(x)&&`${x.name} ${x.email}`.toLowerCase().includes(keyword)).slice(0,8).map(x=>({type:'student',id:x.id,title:x.name,detail:x.email})),...db.feedback.filter(x=>[x.like,x.frustration,x.improve,x.add,x.lessonTitle].some(v=>String(v||'').toLowerCase().includes(keyword))).slice(0,8).map(x=>({type:'feedback',id:x.id,title:x.category,detail:x.studentRef})),...db.purchases.filter(x=>`${x.providerId} ${x.receipt} ${x.plan}`.toLowerCase().includes(keyword)).slice(0,8).map(x=>({type:'payment',id:x.id,title:`${x.provider} ${x.plan}`,detail:x.status})),...db.reports.filter(x=>`${x.reason} ${x.details}`.toLowerCase().includes(keyword)).slice(0,8).map(x=>({type:'report',id:x.id,title:x.reason,detail:x.status})),...db.certificates.filter(x=>`${x.title} ${x.learnerName} ${x.verificationId}`.toLowerCase().includes(keyword)).slice(0,8).map(x=>({type:'certificate',id:x.id,title:x.title,detail:x.verificationId}))];return send(res,200,{results:results.slice(0,30)})}
   if(method==='GET'&&path==='/api/community/media'){
-    const objectPath=String(query.get('path')||''),post=db.posts.find(x=>x.imagePath===objectPath&&!isBlocked(db,user.id,x.userId)),message=db.messages.find(x=>x.imagePath===objectPath),group=message?.chatId?db.groups.find(x=>x.id===message.chatId):null,directAllowed=message?.kind==='direct'&&message.participants?.includes(user.id),groupAllowed=message?.kind==='group'&&group&&(group.members?.includes(user.id)||group.createdBy===user.id||(!group.private&&canUseGroup(user,group)));
+    const objectPath=String(query.get('path')||''),post=db.posts.find(x=>x.imagePath===objectPath&&!isBlocked(db,user.id,x.userId)),message=db.messages.find(x=>x.imagePath===objectPath)||(messageStoreEnabled()?await messageStoreByImage(objectPath):null),group=message?.chatId?db.groups.find(x=>x.id===message.chatId):null,directAllowed=message?.kind==='direct'&&message.participants?.includes(user.id),groupAllowed=message?.kind==='group'&&group&&(group.members?.includes(user.id)||group.createdBy===user.id||(!group.private&&canUseGroup(user,group)));
     if(!objectPath||(!post&&!directAllowed&&!groupAllowed&&!isAdmin(user)))return send(res,404,{error:'Photo not found.'});
     return serveCommunityImage(res,objectPath);
   }
@@ -344,8 +457,16 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if (method === 'POST' && path.startsWith('/api/admin/users/') && path.endsWith('/reset-password')) { if(!isAdmin(user))return send(res,403,{error:'Administrator access is required.'});const targetId=decodeURIComponent(path.slice('/api/admin/users/'.length,-'/reset-password'.length)),target=db.users.find(x=>x.id===targetId);if(!target)return send(res,404,{error:'Learner not found.'});const input=await body(req),newPassword=String(input.newPassword||'');if(newPassword.length<10||!/[0-9]/.test(newPassword)||!/[^A-Za-z0-9]/.test(newPassword))return send(res,422,{error:'Use at least 10 characters with a number and symbol.'});target.passwordHash=passwordHash(newPassword);target.sessionVersion=(target.sessionVersion||0)+1;db.notifications.push({id:id('notice'),userId:target.id,type:'security',title:'Password changed',body:'Your VE LORA password was reset by an administrator. Sign in again on all devices.',readAt:null,createdAt:new Date().toISOString()});audit(db,user,'user.password_reset',target.id,{sessionsRevoked:true});await save(db);return send(res,200,{reset:true,sessionsRevoked:true}) }
   if (method === 'PUT' && path.startsWith('/api/admin/users/')) { const targetId=decodeURIComponent(path.slice('/api/admin/users/'.length)),target=db.users.find(x=>x.id===targetId);if(!target)return send(res,404,{error:'Learner not found.'});const input=await body(req),reason=cleanFeedbackText(input.reason,300),sensitive=input.plan!==undefined||input.status==='suspended'||input.role!==undefined;if(sensitive&&(input.confirm!==true||reason.length<8))return send(res,422,{error:'Confirm this sensitive change and record a reason of at least 8 characters.'});const before={plan:target.plan||'explorer',status:target.status||'active',role:target.role||'learner'};if(input.plan!==undefined){if(!['explorer','premium','pro'].includes(input.plan))return send(res,422,{error:'Choose a valid entitlement.'});target.plan=input.plan}if(input.status!==undefined){if(!['active','suspended'].includes(input.status))return send(res,422,{error:'Choose a valid account status.'});target.status=input.status}if(input.role!==undefined&&['learner','moderator','admin'].includes(input.role)){if(target.id===user.id&&input.role!=='admin')return send(res,422,{error:'You cannot remove your own administrator access.'});target.role=input.role}audit(db,user,'user.updated',target.id,{before,after:{plan:target.plan,status:target.status||'active',role:target.role},reason:reason||'Routine non-sensitive update'});await save(db);return send(res,200,{user:publicUser(target)}) }
   if (method === 'GET' && path === '/api/admin/groups') return send(res,200,{groups:db.groups.map(group=>({...group,messageCount:db.messages.filter(x=>x.chatId===group.id).length,memberCount:group.members?.length||0}))});
-  if (method === 'GET' && path === '/api/admin/messages') return send(res,200,{messages:db.messages.slice(-200).reverse()});
-  if (method === 'DELETE' && path.startsWith('/api/admin/messages/')) { const messageId=decodeURIComponent(path.slice('/api/admin/messages/'.length)),index=db.messages.findIndex(x=>x.id===messageId);if(index<0)return send(res,404,{error:'Message not found.'});const [removed]=db.messages.splice(index,1);audit(db,user,'message.removed',messageId,{chatId:removed.chatId,author:removed.author});await save(db);return send(res,200,{removed:true}) }
+  if (method === 'GET' && path === '/api/admin/messages') { const stored=messageStoreEnabled()?await messageStoreRecent(200):null;return send(res,200,{messages:mergeMessageCollections(db.messages,stored||[]).slice(-200).reverse()}); }
+  if (method === 'DELETE' && path.startsWith('/api/admin/messages/')) {
+    const messageId=decodeURIComponent(path.slice('/api/admin/messages/'.length)),stored=messageStoreEnabled()?await messageStoreById(messageId):null;
+    if(stored){
+      const removed=await updateStoredMessage(messageId,user.id,{text:'',image_path:null,deleted_at:new Date().toISOString(),deleted_by:user.id},{moderator:true});
+      if(removed){audit(db,user,'message.removed',messageId,{chatId:stored.chatId,author:stored.author});await save(db);return send(res,200,{removed:true});}
+    }
+    const index=db.messages.findIndex(x=>x.id===messageId);if(index<0)return send(res,404,{error:'Message not found.'});
+    const [removed]=db.messages.splice(index,1);audit(db,user,'message.removed',messageId,{chatId:removed.chatId,author:removed.author});await save(db);return send(res,200,{removed:true});
+  }
   if (method === 'GET' && path === '/api/admin/posts') return send(res,200,{posts:db.posts.slice(-200).reverse().map(post=>({ ...post, author:publicUser(db.users.find(x=>x.id===post.userId)||{}), likeCount:db.postLikes.filter(x=>x.postId===post.id).length, commentCount:db.comments.filter(x=>x.postId===post.id).length }))});
   if (method === 'DELETE' && path.startsWith('/api/admin/posts/')) { const postId=decodeURIComponent(path.slice('/api/admin/posts/'.length)),index=db.posts.findIndex(x=>x.id===postId);if(index<0)return send(res,404,{error:'Post not found.'});const [removed]=db.posts.splice(index,1);db.comments=db.comments.filter(x=>x.postId!==postId);db.postLikes=db.postLikes.filter(x=>x.postId!==postId);audit(db,user,'post.removed',postId,{authorId:removed.userId,topic:removed.topic});await removeCommunityImage(removed.imagePath);await save(db);return send(res,200,{removed:true}) }
   if (method === 'GET' && path === '/api/admin/reports') return send(res,200,{reports:db.reports.slice().reverse()});
@@ -363,7 +484,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if(method==='POST'&&path==='/api/learning/bookmarks'){const input=await body(req),lessonId=String(input.lessonId||'').trim(),access=rewardFor(lessonId,user);if(!access||access.denied)return send(res,403,{error:'This lesson is not available in your current access level.'});const index=db.savedLessons.findIndex(x=>x.userId===user.id&&x.lessonId===lessonId);if(index>=0){db.savedLessons.splice(index,1);await save(db);return send(res,200,{saved:false})}const record={id:id('saved'),userId:user.id,lessonId,title:String(input.title||'Saved lesson').trim().slice(0,160),academy:String(input.academy||'VE LORA Academy').trim().slice(0,120),createdAt:new Date().toISOString()};db.savedLessons.push(record);await save(db);return send(res,201,{saved:true,bookmark:record})}
   if(method==='PUT'&&path==='/api/learning/notes'){const input=await body(req),lessonId=String(input.lessonId||'').trim(),text=String(input.text||'').trim(),access=rewardFor(lessonId,user);if(!access||access.denied)return send(res,403,{error:'This lesson is not available in your current access level.'});if(text.length>5000)return send(res,422,{error:'Keep a private lesson note under 5,000 characters.'});let note=db.lessonNotes.find(x=>x.userId===user.id&&x.lessonId===lessonId);if(!text){db.lessonNotes=db.lessonNotes.filter(x=>x!==note);await save(db);return send(res,200,{deleted:true})}if(note){note.text=text;note.updatedAt=new Date().toISOString()}else{note={id:id('note'),userId:user.id,lessonId,text,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};db.lessonNotes.push(note)}await save(db);return send(res,200,{note})}
   if(method==='PUT'&&path==='/api/auth/password'){const input=await body(req),current=String(input.currentPassword||''),password=String(input.newPassword||'');if(!passwordMatches(current,user.passwordHash))return send(res,422,{error:'Your current password is not correct.'});if(!strongPassword(password))return send(res,422,{error:'New password must be at least 10 characters and include a number and symbol.'});user.passwordHash=passwordHash(password);user.sessionVersion=(user.sessionVersion||0)+1;await save(db);return send(res,200,{message:'Password changed. Other sessions have been signed out.',token:issue(user),user:publicUser(user)})}
-  if(method==='DELETE'&&path==='/api/me'){if(isAdmin(user))return send(res,403,{error:'Administrator accounts require a separate founder-controlled offboarding process.'});const input=await body(req);if(String(input.confirm||'')!=='DELETE MY ACCOUNT'||!passwordMatches(String(input.password||''),user.passwordHash))return send(res,422,{error:'Enter your password and type DELETE MY ACCOUNT exactly.'});const userId=user.id,ownedPosts=db.posts.filter(x=>x.userId===userId),ownedMessages=db.messages.filter(x=>x.userId===userId);for(const item of [...ownedPosts,...ownedMessages])if(item.imagePath)await removeCommunityImage(item.imagePath);for(const field of ['notifications','purchases','passwordResets','emailVerifications','studentEmailChallenges','savedLessons','lessonNotes','reports','feedback','adminSecurity','adminEmailChallenges','blocks','postSaves','commentHelpful','follows','conversationPrefs','groupRestrictions','messages','progress','learningActivity','certificates','posts','comments','postLikes'])if(Array.isArray(db[field]))db[field]=db[field].filter(item=>item.userId!==userId&&item.reporterId!==userId&&item.blockedId!==userId&&item.targetId!==userId&&!item.participants?.includes(userId));db.groups=db.groups.filter(group=>group.createdBy!==userId).map(group=>({...group,members:(group.members||[]).filter(id=>id!==userId),moderators:(group.moderators||[]).filter(id=>id!==userId)}));db.users=db.users.filter(item=>item.id!==userId);await save(db);return send(res,200,{deleted:true,message:'Your VE LORA account and associated learning data were deleted.'})}
+  if(method==='DELETE'&&path==='/api/me'){if(isAdmin(user))return send(res,403,{error:'Administrator accounts require a separate founder-controlled offboarding process.'});const input=await body(req);if(String(input.confirm||'')!=='DELETE MY ACCOUNT'||!passwordMatches(String(input.password||''),user.passwordHash))return send(res,422,{error:'Enter your password and type DELETE MY ACCOUNT exactly.'});const userId=user.id,ownedPosts=db.posts.filter(x=>x.userId===userId),ownedMessages=db.messages.filter(x=>x.userId===userId);for(const item of [...ownedPosts,...ownedMessages])if(item.imagePath)await removeCommunityImage(item.imagePath);for(const field of ['notifications','purchases','passwordResets','emailVerifications','studentEmailChallenges','savedLessons','lessonNotes','reports','feedback','adminSecurity','adminEmailChallenges','blocks','postSaves','commentHelpful','follows','conversationPrefs','groupRestrictions','messages','progress','learningActivity','certificates','posts','comments','postLikes'])if(Array.isArray(db[field]))db[field]=db[field].filter(item=>item.userId!==userId&&item.reporterId!==userId&&item.blockedId!==userId&&item.targetId!==userId&&!item.participants?.includes(userId));db.groups=db.groups.filter(group=>group.createdBy!==userId).map(group=>({...group,members:(group.members||[]).filter(id=>id!==userId),moderators:(group.moderators||[]).filter(id=>id!==userId)}));db.users=db.users.filter(item=>item.id!==userId);await save(db);if(messageStoreEnabled())await removeStoredUserMessages(userId).catch(error=>console.error('Message offboarding cleanup failed:',error.message));return send(res,200,{deleted:true,message:'Your VE LORA account and associated learning data were deleted.'})}
   if (method === 'GET' && path === '/api/certificates') { const newlyIssued=issueEligibleCertificates(db,user);if(newlyIssued.length)await save(db);return send(res,200,{certificates:db.certificates.filter(item=>item.userId===user.id),newlyIssued}) }
   if (method === 'GET' && path === '/api/notifications') { const now=Date.now(),cutoff=now-86400000,announcementCutoff=now-8*60*60*1000,notifications=db.notifications.filter(item=>dateMs(item.createdAt)>=(item.type==='announcement'?announcementCutoff:cutoff)&&(!item.expiresAt||dateMs(item.expiresAt)>now));return send(res, 200, { notifications: notifications.filter(item=>item.userId===user.id).slice(-50).reverse() }); }
   if (method === 'POST' && path === '/api/notifications/read') { let changed=false;db.notifications.filter(item=>item.userId===user.id).forEach(item=>{if(!item.readAt){item.readAt=new Date().toISOString();changed=true}});if(changed)await save(db); return send(res, 200, { ok:true }); }
@@ -408,8 +529,8 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     for(const item of db.postSaves||[]){if(postIds.has(item.postId)){saveCounts.set(item.postId,(saveCounts.get(item.postId)||0)+1);if(item.userId===user.id)savedByMe.add(item.postId)}}
     for(const item of db.commentHelpful||[]){const owner=commentOwner.get(item.commentId);if(owner){helpfulCounts.set(item.commentId,(helpfulCounts.get(item.commentId)||0)+1);if(item.userId===user.id)helpfulByMe.add(item.commentId)}}
     const posts=visiblePosts.map(post=>{const comments=(commentsByPost.get(post.id)||[]).slice(-commentLimit).map(comment=>({...comment,author:personById.get(comment.userId)||{name:'VE LORA learner'},helpfulCount:helpfulCounts.get(comment.id)||0,helpful:helpfulByMe.has(comment.id),accepted:post.acceptedCommentId===comment.id}));return {...post,type:communityPostTypes.includes(post.type)?post.type:'general',author:personById.get(post.userId)||{name:'VE LORA learner'},likeCount:likeCounts.get(post.id)||0,liked:(db.postLikes||[]).some(item=>item.postId===post.id&&item.userId===user.id),saved:savedByMe.has(post.id),saveCount:saveCounts.get(post.id)||0,comments}});
-    const groupsVisible=db.groups.filter(group=>!group.private||group.members?.includes(user.id)||group.createdBy===user.id||(group.tier&&canUseGroup(user,group))),groupIds=new Set(groupsVisible.map(group=>group.id)),groupMessageCounts=new Map(),groupPostCounts=new Map();
-    for(const message of db.messages)if(groupIds.has(message.chatId)&&!blockedIds.has(message.userId))groupMessageCounts.set(message.chatId,(groupMessageCounts.get(message.chatId)||0)+1);
+    const groupsVisible=db.groups.filter(group=>!group.private||group.members?.includes(user.id)||group.createdBy===user.id||(group.tier&&canUseGroup(user,group))),groupIds=new Set(groupsVisible.map(group=>group.id)),groupMessageCounts=new Map(),groupPostCounts=new Map(),storedMessages=messageStoreEnabled()?await messageStoreSummary(user.id,groupsVisible):null,communityMessages=mergeMessageCollections(db.messages,storedMessages||[]);
+    for(const message of communityMessages)if(groupIds.has(message.chatId)&&!blockedIds.has(message.userId))groupMessageCounts.set(message.chatId,(groupMessageCounts.get(message.chatId)||0)+1);
     for(const post of db.posts)if(groupIds.has(post.groupId))groupPostCounts.set(post.groupId,(groupPostCounts.get(post.groupId)||0)+1);
     const groups=groupsVisible.map(group=>({...group,memberCount:new Set([...(group.members||[]),group.createdBy].filter(Boolean)).size,messageCount:groupMessageCounts.get(group.id)||0,postCount:groupPostCounts.get(group.id)||0,joined:group.members?.includes(user.id)||group.createdBy===user.id,owned:group.createdBy===user.id,canModerate:canModerateGroup(user,group)}));
     const dismissed=new Set((db.announcementDismissals||[]).filter(item=>item.userId===user.id).map(item=>item.announcementId)),announcements=(db.announcements||[]).filter(item=>(item.expiresAt?dateMs(item.expiresAt)>now:dateMs(item.createdAt)>announcementCutoff)&&(item.audience==='all'||item.audience===accessPlan(user))&&!dismissed.has(item.id)).slice(0,50);
@@ -438,9 +559,45 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if (method === 'POST' && path.startsWith('/api/community/groups/') && path.endsWith('/join')) { const groupId=decodeURIComponent(path.slice('/api/community/groups/'.length,-'/join'.length)),group=db.groups.find(x=>x.id===groupId);if(!group)return send(res,404,{error:'Group not found.'});if(group.tier&&!canUseGroup(user,group))return send(res,403,{error:'Your membership does not include this group.'});if(group.private&&!group.tier&&!group.members?.includes(user.id)&&group.createdBy!==user.id)return send(res,403,{error:'This private group requires an invitation.'});group.members||=[];const joined=group.members.includes(user.id);if(joined)group.members=group.members.filter(x=>x!==user.id);else group.members.push(user.id);await save(db);return send(res,200,{joined:!joined,group}) }
   if (method === 'PUT' && path.startsWith('/api/community/groups/')) { const groupId=decodeURIComponent(path.slice('/api/community/groups/'.length)),group=db.groups.find(x=>x.id===groupId);if(!canModerateGroup(user,group))return send(res,404,{error:'A group you moderate was not found.'});const input=await body(req),name=String(input.name||group.name).trim().slice(0,80),description=String(input.description??group.description??'').trim().slice(0,500);if(name.length<3)return send(res,422,{error:'A group name needs at least three characters.'});group.name=name;group.description=description;group.rules=Array.isArray(input.rules)?input.rules.map(x=>cleanCommunityField(x,180)).filter(Boolean).slice(0,10):(group.rules||[]);group.updatedAt=new Date().toISOString();await save(db);return send(res,200,{group}) }
   if(method==='POST'&&path.startsWith('/api/community/groups/')&&path.endsWith('/moderate')){const groupId=decodeURIComponent(path.slice('/api/community/groups/'.length,-'/moderate'.length)),group=db.groups.find(x=>x.id===groupId);if(!canModerateGroup(user,group))return send(res,403,{error:'Group moderator access is required.'});const input=await body(req),action=String(input.action||''),targetId=cleanCommunityField(input.targetId,120);if(action==='pin-post'){const post=db.posts.find(x=>x.id===targetId&&x.groupId===group.id);if(!post)return send(res,404,{error:'Group post not found.'});group.pinnedPosts||=[];group.pinnedPosts=group.pinnedPosts.includes(post.id)?group.pinnedPosts.filter(x=>x!==post.id):[post.id,...group.pinnedPosts].slice(0,5);post.pinned=group.pinnedPosts.includes(post.id)}else if(action==='moderator'){if(group.createdBy!==user.id&&!isAdmin(user))return send(res,403,{error:'Only the group owner can appoint moderators.'});const member=db.users.find(x=>x.id===targetId&&group.members?.includes(x.id));if(!member)return send(res,404,{error:'Choose a current group member.'});group.moderators||=[];group.moderators=group.moderators.includes(member.id)?group.moderators.filter(x=>x!==member.id):[...group.moderators,member.id]}else if(['mute','restrict'].includes(action)){const member=db.users.find(x=>x.id===targetId&&group.members?.includes(x.id));if(!member)return send(res,404,{error:'Choose a current group member.'});db.groupRestrictions=db.groupRestrictions.filter(x=>!(x.groupId===group.id&&x.userId===member.id&&x.type===action));db.groupRestrictions.push({id:id('restriction'),groupId:group.id,userId:member.id,type:action,createdBy:user.id,expiresAt:new Date(Date.now()+24*60*60*1000).toISOString(),createdAt:new Date().toISOString()})}else return send(res,422,{error:'Choose a supported moderation action.'});audit(db,user,`group.${action}`,group.id,{targetId});await save(db);return send(res,200,{group})}
-  if (method === 'DELETE' && path.startsWith('/api/community/groups/')) { const groupId=decodeURIComponent(path.slice('/api/community/groups/'.length)),index=db.groups.findIndex(x=>x.id===groupId&&x.createdBy===user.id);if(index<0)return send(res,404,{error:'Your group was not found.'});db.groups.splice(index,1);db.messages=db.messages.filter(x=>x.chatId!==groupId);await save(db);return send(res,200,{removed:true}) }
-  if (method === 'POST' && path === '/api/chats/direct') { const input=await body(req),recipientId=String(input.recipientId||''),text=String(input.text||'').trim(),image=String(input.image||''),clientMessageId=cleanCommunityField(input.clientMessageId,120),recipient=db.users.find(x=>x.id===recipientId&&x.status!=='suspended'),safetyIssue=communitySafetyIssue(text);if(!recipient||recipient.id===user.id)return send(res,422,{error:'Choose another active learner.'});if(isBlocked(db,user.id,recipient.id))return send(res,403,{error:'This private conversation is unavailable.'});if(safetyIssue)return send(res,422,{error:safetyIssue});if((!text&&!image)||text.length>2000)return send(res,422,{error:'Add a message or photo, with no more than 2,000 characters.'});const participants=[user.id,recipient.id].sort(),existing=clientMessageId&&db.messages.find(item=>item.kind==='direct'&&item.userId===user.id&&item.clientMessageId===clientMessageId&&item.participants?.join(':')===participants.join(':'));if(existing)return send(res,200,{message:existing,duplicate:true});let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'direct',participants,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};db.messages.push(message);db.notifications.push({id:id('notice'),userId:recipient.id,type:'message',title:`New message from ${user.name}`,body:text||'Sent you a photo.',link:'community',sourceId:message.id,readAt:null,createdAt});await save(db);return send(res,201,{message}) }
-  if (method === 'GET' && path === '/api/chats/thread') { const kind=query.get('kind')==='group'?'group':'direct',peerId=cleanCommunityField(query.get('peerId'),120),limit=Math.min(300,Math.max(20,Number(query.get('limit'))||250)),before=dateMs(query.get('before'));let messages=[];if(kind==='group'){const group=db.groups.find(item=>item.id===peerId),allowed=group&&(group.members?.includes(user.id)||group.createdBy===user.id||(!group.private&&canUseGroup(user,group)));if(!allowed)return send(res,403,{error:'This group conversation is unavailable.'});messages=db.messages.filter(message=>message.chatId===group.id&&!isBlocked(db,user.id,message.userId))}else{const peer=db.users.find(item=>item.id===peerId&&item.status!=='suspended');if(!peer||isBlocked(db,user.id,peer.id))return send(res,403,{error:'This student conversation is unavailable.'});messages=db.messages.filter(message=>message.kind==='direct'&&message.participants?.includes(user.id)&&message.participants?.includes(peer.id))}messages=messages.sort((a,b)=>dateMs(a.createdAt)-dateMs(b.createdAt));if(before)messages=messages.filter(message=>dateMs(message.createdAt)<before);const page=messages.slice(-limit);return send(res,200,{messages:page,hasMore:messages.length>page.length,nextBefore:page[0]?.createdAt||null}) }
+  if (method === 'DELETE' && path.startsWith('/api/community/groups/')) { const groupId=decodeURIComponent(path.slice('/api/community/groups/'.length)),index=db.groups.findIndex(x=>x.id===groupId&&x.createdBy===user.id);if(index<0)return send(res,404,{error:'Your group was not found.'});db.groups.splice(index,1);db.messages=db.messages.filter(x=>x.chatId!==groupId);await save(db);if(messageStoreEnabled())await removeStoredGroupMessages(groupId).catch(error=>console.error('Group message cleanup failed:',error.message));return send(res,200,{removed:true}) }
+  if (method === 'POST' && path === '/api/chats/direct') {
+    const input=await body(req),recipientId=String(input.recipientId||''),text=String(input.text||'').trim(),image=String(input.image||''),clientMessageId=cleanCommunityField(input.clientMessageId,120),recipient=db.users.find(x=>x.id===recipientId&&x.status!=='suspended'),safetyIssue=communitySafetyIssue(text);
+    if(!recipient||recipient.id===user.id)return send(res,422,{error:'Choose another active learner.'});
+    if(isBlocked(db,user.id,recipient.id))return send(res,403,{error:'This private conversation is unavailable.'});
+    if(safetyIssue)return send(res,422,{error:safetyIssue});
+    if((!text&&!image)||text.length>2000)return send(res,422,{error:'Add a message or photo, with no more than 2,000 characters.'});
+    const participants=[user.id,recipient.id].sort();
+    const existing=clientMessageId&&(messageStoreWritable()?await messageStoreExisting(user.id,clientMessageId):db.messages.find(item=>item.kind==='direct'&&item.userId===user.id&&item.clientMessageId===clientMessageId&&item.participants?.join(':')===participants.join(':')));
+    if(existing)return send(res,200,{message:existing,duplicate:true});
+    let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}
+    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'direct',participants,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
+    const notice={id:id('notice'),userId:recipient.id,type:'message',title:`New message from ${user.name}`,body:text||'Sent you a photo.',link:'community',sourceId:message.id,readAt:null,createdAt};
+    if(messageStoreWritable()){
+      const stored=await storeMessage(message);
+      clearCommunitySnapshotCache();
+      persistMessageNotifications([{...notice,sourceId:stored.message.id}]);
+      return send(res,stored.duplicate?200:201,{message:stored.message,duplicate:stored.duplicate});
+    }
+    db.messages.push(message);db.notifications.push(notice);await save(db);return send(res,201,{message});
+  }
+  if (method === 'GET' && path === '/api/chats/thread') {
+    const kind=query.get('kind')==='group'?'group':'direct',peerId=cleanCommunityField(query.get('peerId'),120),limit=Math.min(300,Math.max(20,Number(query.get('limit'))||250)),before=dateMs(query.get('before'));
+    let legacy=[];
+    if(kind==='group'){
+      const group=db.groups.find(item=>item.id===peerId),allowed=group&&(group.members?.includes(user.id)||group.createdBy===user.id||(!group.private&&canUseGroup(user,group)));
+      if(!allowed)return send(res,403,{error:'This group conversation is unavailable.'});
+      legacy=db.messages.filter(message=>message.chatId===group.id&&!isBlocked(db,user.id,message.userId));
+    }else{
+      const peer=db.users.find(item=>item.id===peerId&&item.status!=='suspended');
+      if(!peer||isBlocked(db,user.id,peer.id))return send(res,403,{error:'This student conversation is unavailable.'});
+      legacy=db.messages.filter(message=>message.kind==='direct'&&message.participants?.includes(user.id)&&message.participants?.includes(peer.id));
+    }
+    const stored=messageStoreEnabled()?await messageStoreThread(kind,peerId,user.id,{before:query.get('before')||'',limit:limit+1}):null;
+    let messages=mergeMessageCollections(legacy,stored||[]);
+    if(before)messages=messages.filter(message=>dateMs(message.createdAt)<before);
+    const hasMore=messages.length>limit||(stored?.length||0)>limit,page=messages.slice(-limit);
+    return send(res,200,{messages:page,hasMore,nextBefore:page[0]?.createdAt||null});
+  }
   if (method === 'GET' && path === '/api/chats/summary') {
     const cachedSummary=readChatSummaryCache(user.id);
     if(cachedSummary)return send(res,200,cachedSummary);
@@ -448,7 +605,9 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     const blockedIds=new Set(db.blocks.flatMap(item=>item.userId===user.id?[item.blockedId]:item.blockedId===user.id?[item.userId]:[]));
     const joinedGroups=db.groups.filter(group=>group.members?.includes(user.id)||group.createdBy===user.id),groupIds=new Set(joinedGroups.map(group=>group.id)),groupStats=new Map(joinedGroups.map(group=>[group.id,{last:null,unreadCount:0}]));
     const directStats=new Map(),newer=(next,current)=>!current||dateMs(next.createdAt)>=dateMs(current.createdAt);
-    for(const message of db.messages){
+    const storedMessages=messageStoreEnabled()?await messageStoreSummary(user.id,joinedGroups):null;
+    const chatMessages=mergeMessageCollections(db.messages,storedMessages||[]);
+    for(const message of chatMessages){
       if(groupIds.has(message.chatId)&&!blockedIds.has(message.userId)){const stat=groupStats.get(message.chatId);if(newer(message,stat.last))stat.last=message;if(message.userId!==user.id&&!message.readBy?.includes(user.id))stat.unreadCount++}
       if(message.kind==='direct'&&message.participants?.includes(user.id)){const peer=message.participants.find(id=>id!==user.id);if(!peer||blockedIds.has(peer))continue;const stat=directStats.get(peer)||{last:null,unreadCount:0};if(newer(message,stat.last))stat.last=message;if(message.userId!==user.id&&!message.readBy?.includes(user.id))stat.unreadCount++;directStats.set(peer,stat)}
     }
@@ -459,13 +618,78 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     return send(res,200,summary);
   }
 
-  if (method === 'GET' && path === '/api/chats') { const prefs=db.conversationPrefs.filter(x=>x.userId===user.id),rooms = db.groups.filter(group => group.members?.includes(user.id) || group.createdBy === user.id).map(group => ({ ...group, messages: db.messages.filter(message => message.chatId === group.id&&!isBlocked(db,user.id,message.userId)).slice(-60),unreadCount:db.messages.filter(message=>message.chatId===group.id&&message.userId!==user.id&&!message.readBy?.includes(user.id)).length,pinned:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.pinned),muted:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.muted) })); const directs = db.messages.filter(message => message.kind === 'direct' && message.participants?.includes(user.id)&&!message.participants.some(id=>id!==user.id&&isBlocked(db,user.id,id))).slice(-160),directMeta={};for(const message of directs){const peer=message.participants.find(x=>x!==user.id);directMeta[peer]||={unreadCount:0,pinned:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.pinned),muted:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.muted)};if(message.userId!==user.id&&!message.readBy?.includes(user.id))directMeta[peer].unreadCount++}return send(res, 200, { groups: rooms, directMessages: directs,directMeta }); }
+  if (method === 'GET' && path === '/api/chats') {
+    const prefs=db.conversationPrefs.filter(x=>x.userId===user.id),joinedGroups=db.groups.filter(group=>group.members?.includes(user.id)||group.createdBy===user.id),storedMessages=messageStoreEnabled()?await messageStoreSummary(user.id,joinedGroups):null,chatMessages=mergeMessageCollections(db.messages,storedMessages||[]);
+    const rooms=joinedGroups.map(group=>({
+      ...group,
+      messages:chatMessages.filter(message=>message.chatId===group.id&&!isBlocked(db,user.id,message.userId)).slice(-60),
+      unreadCount:chatMessages.filter(message=>message.chatId===group.id&&message.userId!==user.id&&!message.readBy?.includes(user.id)).length,
+      pinned:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.pinned),muted:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.muted)
+    }));
+    const directs=chatMessages.filter(message=>message.kind==='direct'&&message.participants?.includes(user.id)&&!message.participants.some(id=>id!==user.id&&isBlocked(db,user.id,id))).slice(-160),directMeta={};
+    for(const message of directs){const peer=message.participants.find(x=>x!==user.id);directMeta[peer]||={unreadCount:0,pinned:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.pinned),muted:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.muted)};if(message.userId!==user.id&&!message.readBy?.includes(user.id))directMeta[peer].unreadCount++}
+    return send(res,200,{groups:rooms,directMessages:directs,directMeta});
+  }
   if (method === 'POST' && path === '/api/chats/groups') { const input = await body(req); const name = String(input.name || '').trim().slice(0, 80),description=String(input.description||'').trim().slice(0,500),groupType=['study','topic','market','course','general'].includes(input.groupType)?input.groupType:'study'; if (name.length < 3) return send(res, 422, { error: 'A group name needs at least three characters.' }); const group = { id: id('group'), name, description,groupType, private:input.private!==false, rules:Array.isArray(input.rules)?input.rules.map(x=>cleanCommunityField(x,180)).filter(Boolean).slice(0,10):[],moderators:[],pinnedPosts:[],resources:[], members: [user.id], createdBy: user.id, createdAt: new Date().toISOString() }; db.groups.push(group); await save(db); return send(res, 201, { group }); }
-  if (method === 'POST' && path.startsWith('/api/chats/') && path.endsWith('/messages')) { const chatId = decodeURIComponent(path.slice('/api/chats/'.length, -'/messages'.length)); const input = await body(req); const text = String(input.text || '').trim(),image=String(input.image||''),clientMessageId=cleanCommunityField(input.clientMessageId,120),safetyIssue=communitySafetyIssue(text); if(safetyIssue)return send(res,422,{error:safetyIssue});if ((!text&&!image) || text.length > 2000) return send(res, 422, { error: 'Add a message or photo, with no more than 2,000 characters.' }); const group = db.groups.find(item => item.id === chatId),allowed=group&&(!group.private || group.members?.includes(user.id) || group.createdBy===user.id || (group.tier&&canUseGroup(user,group))),restricted=db.groupRestrictions.some(x=>x.groupId===chatId&&x.userId===user.id&&['mute','restrict'].includes(x.type)&&dateMs(x.expiresAt)>Date.now()); if (!allowed) return send(res, 403, { error: 'You cannot post in this chat.' });if(restricted)return send(res,403,{error:'A group moderator temporarily restricted your posting access.'});const existing=clientMessageId&&db.messages.find(item=>item.kind==='group'&&item.chatId===chatId&&item.userId===user.id&&item.clientMessageId===clientMessageId);if(existing)return send(res,200,{message:existing,duplicate:true}); let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}const createdAt=new Date().toISOString(),message = { id: id('msg'), clientMessageId:clientMessageId||null, kind: 'group', chatId, userId: user.id, author: user.name, avatar: user.avatar, text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id], createdAt }; db.messages.push(message);const recipients=db.users.filter(account=>account.id!==user.id&&account.status!=='suspended'&&(group.members?.includes(account.id)||group.createdBy===account.id));recipients.forEach(account=>{const muted=db.conversationPrefs.some(x=>x.userId===account.id&&x.kind==='group'&&x.peerId===group.id&&x.muted);if(!muted)db.notifications.push({id:id('notice'),userId:account.id,type:'message',title:`${group.name}: ${user.name}`,body:text||'Shared a photo in the group.',link:'community',sourceId:message.id,readAt:null,createdAt})});await save(db); return send(res, 201, { message }); }
-  if(method==='POST'&&path==='/api/chats/read'){const input=await body(req),kind=input.kind==='group'?'group':'direct',peerId=cleanCommunityField(input.peerId,120);let changed=false;db.messages.filter(message=>kind==='group'?message.chatId===peerId:message.kind==='direct'&&message.participants?.includes(user.id)&&message.participants?.includes(peerId)).forEach(message=>{message.readBy||=[];if(!message.readBy.includes(user.id)){message.readBy.push(user.id);changed=true}});if(changed)await save(db);return send(res,200,{read:true})}
+  if (method === 'POST' && path.startsWith('/api/chats/') && path.endsWith('/messages')) {
+    const chatId=decodeURIComponent(path.slice('/api/chats/'.length,-'/messages'.length)),input=await body(req),text=String(input.text||'').trim(),image=String(input.image||''),clientMessageId=cleanCommunityField(input.clientMessageId,120),safetyIssue=communitySafetyIssue(text);
+    if(safetyIssue)return send(res,422,{error:safetyIssue});
+    if((!text&&!image)||text.length>2000)return send(res,422,{error:'Add a message or photo, with no more than 2,000 characters.'});
+    const group=db.groups.find(item=>item.id===chatId),allowed=group&&(!group.private||group.members?.includes(user.id)||group.createdBy===user.id||(group.tier&&canUseGroup(user,group))),restricted=db.groupRestrictions.some(x=>x.groupId===chatId&&x.userId===user.id&&['mute','restrict'].includes(x.type)&&dateMs(x.expiresAt)>Date.now());
+    if(!allowed)return send(res,403,{error:'You cannot post in this chat.'});
+    if(restricted)return send(res,403,{error:'A group moderator temporarily restricted your posting access.'});
+    const existing=clientMessageId&&(messageStoreWritable()?await messageStoreExisting(user.id,clientMessageId):db.messages.find(item=>item.kind==='group'&&item.chatId===chatId&&item.userId===user.id&&item.clientMessageId===clientMessageId));
+    if(existing)return send(res,200,{message:existing,duplicate:true});
+    let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}
+    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'group',chatId,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
+    const notices=db.users.filter(account=>account.id!==user.id&&account.status!=='suspended'&&(group.members?.includes(account.id)||group.createdBy===account.id)).flatMap(account=>{
+      const muted=db.conversationPrefs.some(x=>x.userId===account.id&&x.kind==='group'&&x.peerId===group.id&&x.muted);
+      return muted?[]:[{id:id('notice'),userId:account.id,type:'message',title:`${group.name}: ${user.name}`,body:text||'Shared a photo in the group.',link:'community',sourceId:message.id,readAt:null,createdAt}];
+    });
+    if(messageStoreWritable()){
+      const stored=await storeMessage(message);
+      clearCommunitySnapshotCache();
+      persistMessageNotifications(notices.map(notice=>({...notice,sourceId:stored.message.id})));
+      return send(res,stored.duplicate?200:201,{message:stored.message,duplicate:stored.duplicate});
+    }
+    db.messages.push(message);db.notifications.push(...notices);await save(db);return send(res,201,{message});
+  }
+  if(method==='POST'&&path==='/api/chats/read'){
+    const input=await body(req),kind=input.kind==='group'?'group':'direct',peerId=cleanCommunityField(input.peerId,120);
+    const storedChanged=messageStoreEnabled()?await markStoredThreadRead(kind,peerId,user.id):false;
+    let legacyChanged=false;
+    db.messages.filter(message=>kind==='group'?message.chatId===peerId:message.kind==='direct'&&message.participants?.includes(user.id)&&message.participants?.includes(peerId)).forEach(message=>{message.readBy||=[];if(!message.readBy.includes(user.id)){message.readBy.push(user.id);legacyChanged=true}});
+    if(legacyChanged)await save(db);else if(storedChanged)clearCommunitySnapshotCache();
+    return send(res,200,{read:true});
+  }
   if(method==='POST'&&path==='/api/chats/preferences'){const input=await body(req),kind=input.kind==='group'?'group':'direct',peerId=cleanCommunityField(input.peerId,120);let pref=db.conversationPrefs.find(x=>x.userId===user.id&&x.kind===kind&&x.peerId===peerId);if(!pref){pref={id:id('chat-pref'),userId:user.id,kind,peerId,pinned:false,muted:false};db.conversationPrefs.push(pref)}if(typeof input.pinned==='boolean')pref.pinned=input.pinned;if(typeof input.muted==='boolean')pref.muted=input.muted;await save(db);return send(res,200,{preference:pref})}
-  if(method==='PUT'&&path.startsWith('/api/chats/messages/')){const messageId=decodeURIComponent(path.slice('/api/chats/messages/'.length)),message=db.messages.find(x=>x.id===messageId&&x.userId===user.id&&!x.deletedAt);if(!message)return send(res,404,{error:'Your message was not found.'});const input=await body(req),text=String(input.text||'').trim(),safetyIssue=communitySafetyIssue(text);if(safetyIssue)return send(res,422,{error:safetyIssue});if(!text||text.length>2000)return send(res,422,{error:'A message must be between 1 and 2,000 characters.'});message.text=text;message.editedAt=new Date().toISOString();await save(db);return send(res,200,{message})}
-  if(method==='DELETE'&&path.startsWith('/api/chats/messages/')){const messageId=decodeURIComponent(path.slice('/api/chats/messages/'.length)),message=db.messages.find(x=>x.id===messageId);if(!message)return send(res,404,{error:'Message not found.'});const group=message.chatId&&db.groups.find(x=>x.id===message.chatId);if(message.userId!==user.id&&!canModerateGroup(user,group))return send(res,403,{error:'You cannot remove this message.'});message.text='';message.imagePath=null;message.deletedAt=new Date().toISOString();message.deletedBy=user.id;await save(db);return send(res,200,{removed:true})}
+  if(method==='PUT'&&path.startsWith('/api/chats/messages/')){
+    const messageId=decodeURIComponent(path.slice('/api/chats/messages/'.length)),input=await body(req),text=String(input.text||'').trim(),safetyIssue=communitySafetyIssue(text);
+    if(safetyIssue)return send(res,422,{error:safetyIssue});
+    if(!text||text.length>2000)return send(res,422,{error:'A message must be between 1 and 2,000 characters.'});
+    if(messageStoreEnabled()){
+      const stored=await updateStoredMessage(messageId,user.id,{text,edited_at:new Date().toISOString()});
+      if(stored){clearCommunitySnapshotCache();return send(res,200,{message:stored});}
+    }
+    const message=db.messages.find(x=>x.id===messageId&&x.userId===user.id&&!x.deletedAt);
+    if(!message)return send(res,404,{error:'Your message was not found.'});
+    message.text=text;message.editedAt=new Date().toISOString();await save(db);return send(res,200,{message});
+  }
+  if(method==='DELETE'&&path.startsWith('/api/chats/messages/')){
+    const messageId=decodeURIComponent(path.slice('/api/chats/messages/'.length));
+    const stored=messageStoreEnabled()?await messageStoreById(messageId):null;
+    if(stored){
+      const group=stored.chatId&&db.groups.find(x=>x.id===stored.chatId),moderator=canModerateGroup(user,group);
+      if(stored.userId!==user.id&&!moderator)return send(res,403,{error:'You cannot remove this message.'});
+      const updated=await updateStoredMessage(messageId,user.id,{text:'',image_path:null,deleted_at:new Date().toISOString(),deleted_by:user.id},{moderator});
+      if(updated){clearCommunitySnapshotCache();return send(res,200,{removed:true});}
+    }
+    const message=db.messages.find(x=>x.id===messageId);
+    if(!message)return send(res,404,{error:'Message not found.'});
+    const group=message.chatId&&db.groups.find(x=>x.id===message.chatId);
+    if(message.userId!==user.id&&!canModerateGroup(user,group))return send(res,403,{error:'You cannot remove this message.'});
+    message.text='';message.imagePath=null;message.deletedAt=new Date().toISOString();message.deletedBy=user.id;await save(db);return send(res,200,{removed:true});
+  }
   return send(res, 404, { error: 'Route not found.' });
 }
 
