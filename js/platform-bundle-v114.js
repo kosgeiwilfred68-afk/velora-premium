@@ -1645,7 +1645,9 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
     const compactPosts=(source?.posts||[]).slice(0,16).map(post=>({...post,comments:(post.comments||[]).slice(-6)}));
     const me=source?.currentUser?.id;
     const people=(source?.people||[]).filter(person=>person.id===me||compactPosts.some(post=>post.userId===person.id)).concat((source?.people||[]).filter(person=>person.id!==me&&!compactPosts.some(post=>post.userId===person.id)).slice(0,18));
-    return {...source,people,posts:compactPosts};
+    // A saved view is deliberately a Home view. Other screens request their
+    // deeper data only when the learner intentionally opens them.
+    return {...source,people,posts:compactPosts,snapshotScope:'home'};
   };
   const readCommunityCache=()=>{try{const key=communityCacheKey(),raw=key&&(localStorage.getItem(key)||sessionStorage.getItem(key)),saved=raw&&JSON.parse(raw);if(!saved||Date.now()-Number(saved.savedAt||0)>COMMUNITY_CACHE_MAX_AGE||!saved.data?.currentUser||!saved.chats)return null;return saved}catch{return null}};
   const writeCommunityCache=()=>{try{const key=communityCacheKey();if(key&&data&&chats){const payload=JSON.stringify({savedAt:Date.now(),data:compactCommunityCache(data),chats});localStorage.setItem(key,payload);sessionStorage.removeItem(key)}}catch{}};
@@ -1878,7 +1880,8 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
       catch{image.alt='Photo unavailable';image.classList.add('vl46-image-unavailable')}
     }
   }
-  async function load(silent=false){
+  const fullerCommunityModes=new Set(['explore','people','groups','saved','announcements','profile']);
+  async function load(silent=false,{full=false}={}){
     if(silent&&!communityVisible())return clearTimeout(poll);
     const routeToken=document.getElementById('content-area')?.dataset.vlRouteToken||'';
     const communityStillActive=()=>routeToken&&typeof window.vlRouteIsActive==='function'?window.vlRouteIsActive('community',routeToken):communityVisible();
@@ -1886,8 +1889,9 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
     if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading"><div><span>VE LORA COMMUNITY</span><h2>Preparing your learning space</h2><p>Your conversations, groups and latest discussions will appear here.</p></div></div>';
     try{
-      const needsCommunity=!silent||mode!=='chats'||!data;
-      const [nextData,nextChats]=await Promise.all([needsCommunity?api('/community/snapshot'):Promise.resolve(data),api('/chats/summary')]),nextState=stateSignature(nextData,nextChats);
+      const wantsFull=full||fullerCommunityModes.has(mode),needsCommunity=!silent||mode!=='chats'||!data;
+      const snapshotPath=wantsFull?'/community/snapshot?view=full':'/community/snapshot?view=home';
+      const [nextData,nextChats]=await Promise.all([needsCommunity?api(snapshotPath):Promise.resolve(data),api('/chats/summary')]),nextState=stateSignature(nextData,nextChats);
       // Never let an in-flight Community request repaint the screen after the learner has navigated away.
       if(!communityStillActive()||(silent&&mode==='chats'&&sending))return;
       data=nextData;chats=nextChats;
@@ -1908,9 +1912,9 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
     catch(error){if(!communityStillActive())return;if(silent){if(mode==='chats')scheduleChatPoll();return}document.getElementById('content-area').innerHTML=`<div class="vl2-page v37-error"><h2>Community could not connect</h2><p>${esc(error.message)} No sample activity is shown.</p><button onclick="renderCommunity()">Retry</button></div>`}
     finally{busy=false}
   }
-  window.v38Mode=value=>{clearTimeout(poll);mode=value;if(value!=='chats')active='';render();if(value==='chats')scheduleChatPoll()};
+  window.v38Mode=value=>{clearTimeout(poll);mode=value;if(value!=='chats')active='';render();if(value==='chats')scheduleChatPoll();else if(fullerCommunityModes.has(value)&&data?.snapshotScope!=='full')void load(true,{full:true})};
   window.v43CreatePost=()=>{mode='home';active='';render();requestAnimationFrame(()=>{const box=document.getElementById('v38-post');box?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>box?.focus(),350)})};
-  window.v38Profile=id=>{profileId=id;mode='profile';render()};
+  window.v38Profile=id=>{profileId=id;mode='profile';render();if(data?.snapshotScope!=='full')void load(true,{full:true})};
   window.v83ComposerType=value=>{const box=document.getElementById('v38-post'),asset=document.getElementById('v83-asset'),timeframe=document.getElementById('v83-timeframe');if(box)box.placeholder=value==='question'?'Ask clearly. Include what you already understand…':value==='market-observation'?'Describe what you observe, the evidence and the uncertainty…':value.includes('achievement')?'What did you complete and what did you learn?':'Share something useful to your learning journey…';if(asset)asset.hidden=value!=='market-observation';if(timeframe)timeframe.hidden=value!=='market-observation'};
   window.v38Post=async()=>{const input=document.getElementById('v38-post'),text=input?.value.trim(),image=window.v41PostImage||'',type=document.getElementById('v83-post-type')?.value||'general';if(!text&&!image)return;try{await api('/community/posts',{method:'POST',body:JSON.stringify({text,type,topic:document.getElementById('v83-topic')?.value,relatedLesson:document.getElementById('v83-lesson')?.value,asset:document.getElementById('v83-asset')?.value,timeframe:document.getElementById('v83-timeframe')?.value,groupId:document.getElementById('v83-post-group')?.value,image})});window.v41PostImage='';await load(true)}catch(error){notify('Post failed',error.message,true)}};
   window.v38Like=async id=>{try{await api(`/community/posts/${encodeURIComponent(id)}/like`,{method:'POST'});await load(true)}catch(error){notify('Like failed',error.message,true)}};
