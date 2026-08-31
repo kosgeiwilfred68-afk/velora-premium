@@ -138,6 +138,34 @@ async function saveCloud(db) {
 const CLOUD_STATE_CACHE_MS=30_000;
 const CLOUD_MUTATION_CACHE_MS=20_000;
 let cloudStateCache=null,cloudStateCachedAt=0,cloudStateLoading=null;
+// Community is the most data-rich screen in VE LORA.  Keep a very short,
+// per-learner response cache so opening it again does not rebuild every
+// profile, streak, group and post count while the learner is simply reading.
+// Every successful write clears this cache, so a sent message, post, lesson
+// completion, membership change or announcement is never held back here.
+const COMMUNITY_SNAPSHOT_CACHE_MS=8_000;
+const communitySnapshotCache=new Map();
+const CHAT_SUMMARY_CACHE_MS=12_000;
+const chatSummaryCache=new Map();
+function clearCommunitySnapshotCache(){communitySnapshotCache.clear();chatSummaryCache.clear()}
+function readCommunitySnapshotCache(key){
+  const cached=communitySnapshotCache.get(key);
+  if(!cached||Date.now()-cached.createdAt>=COMMUNITY_SNAPSHOT_CACHE_MS){communitySnapshotCache.delete(key);return null}
+  return clone(cached.payload);
+}
+function writeCommunitySnapshotCache(key,payload){
+  if(communitySnapshotCache.size>240)communitySnapshotCache.clear();
+  communitySnapshotCache.set(key,{createdAt:Date.now(),payload:clone(payload)});
+}
+function readChatSummaryCache(userId){
+  const cached=chatSummaryCache.get(userId);
+  if(!cached||Date.now()-cached.createdAt>=CHAT_SUMMARY_CACHE_MS){chatSummaryCache.delete(userId);return null}
+  return clone(cached.payload);
+}
+function writeChatSummaryCache(userId,payload){
+  if(chatSummaryCache.size>240)chatSummaryCache.clear();
+  chatSummaryCache.set(userId,{createdAt:Date.now(),payload:clone(payload)});
+}
 async function database({fresh=false}={}) {
   if(!cloudDatabaseConfigured())return localDatabase();
   const cacheAge=Date.now()-cloudStateCachedAt;
@@ -149,7 +177,7 @@ async function database({fresh=false}={}) {
   })();
   try{return clone(await cloudStateLoading)}finally{cloudStateLoading=null}
 }
-async function save(db) { if(cloudDatabaseConfigured())return saveCloud(db);await writeFile(dbFile, JSON.stringify(db, null, 2)); }
+async function save(db) { clearCommunitySnapshotCache();if(cloudDatabaseConfigured())return saveCloud(db);await writeFile(dbFile, JSON.stringify(db, null, 2)); }
 // The current production schema stores VE LORA's server state as one Supabase
 // document. Serialize every request that can save that document so two learners
 // cannot overwrite each other's newer activity after reading the same snapshot.
@@ -347,6 +375,9 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if (method === 'GET' && path === '/api/community/snapshot') {
     const now=Date.now(),announcementCutoff=now-8*60*60*1000;
     const homeSnapshot=query.get('view')!=='full',postLimit=homeSnapshot?12:60,commentLimit=homeSnapshot?6:30;
+    const snapshotCacheKey=`${user.id}:${homeSnapshot?'home':'full'}`;
+    const cachedSnapshot=readCommunitySnapshotCache(snapshotCacheKey);
+    if(cachedSnapshot)return send(res,200,cachedSnapshot);
     const blockedIds=new Set(db.blocks.flatMap(item=>item.userId===user.id?[item.blockedId]:item.blockedId===user.id?[item.userId]:[]));
     const visibleUsers=db.users.filter(item=>item.status!=='suspended'&&!blockedIds.has(item.id));
     const counts=new Map(visibleUsers.map(item=>[item.id,{lessons:0,posts:0,questions:0,observations:0,helpful:0,groups:0,followers:0}]));
@@ -383,7 +414,9 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     const groups=groupsVisible.map(group=>({...group,memberCount:new Set([...(group.members||[]),group.createdBy].filter(Boolean)).size,messageCount:groupMessageCounts.get(group.id)||0,postCount:groupPostCounts.get(group.id)||0,joined:group.members?.includes(user.id)||group.createdBy===user.id,owned:group.createdBy===user.id,canModerate:canModerateGroup(user,group)}));
     const dismissed=new Set((db.announcementDismissals||[]).filter(item=>item.userId===user.id).map(item=>item.announcementId)),announcements=(db.announcements||[]).filter(item=>(item.expiresAt?dateMs(item.expiresAt)>now:dateMs(item.createdAt)>announcementCutoff)&&(item.audience==='all'||item.audience===accessPlan(user))&&!dismissed.has(item.id)).slice(0,50);
     const currentUser={...publicUser(user),...(personById.get(user.id)||{}),streak:streakFor(user.id)};
-    return send(res,200,{posts,groups,people,announcements,currentUser,blockedIds:[...blockedIds],snapshotScope:homeSnapshot?'home':'full',syncedAt:new Date().toISOString(),compact:true});
+    const snapshot={posts,groups,people,announcements,currentUser,blockedIds:[...blockedIds],snapshotScope:homeSnapshot?'home':'full',syncedAt:new Date().toISOString(),compact:true};
+    writeCommunitySnapshotCache(snapshotCacheKey,snapshot);
+    return send(res,200,snapshot);
   }
 
   if (method === 'GET' && path === '/api/community') { const now=Date.now(),announcementCutoff=now-8*60*60*1000,activeAnnouncements=db.announcements.filter(x=>x.expiresAt?dateMs(x.expiresAt)>now:dateMs(x.createdAt)>announcementCutoff),dismissed=new Set(db.announcementDismissals.filter(x=>x.userId===user.id).map(x=>x.announcementId)),people=db.users.filter(x=>x.status!=='suspended'&&!isBlocked(db,user.id,x.id)).map(x=>({id:x.id,name:x.name,avatar:x.avatar||null,headline:x.headline||'Crypto learner',bio:x.bio||'',country:x.country||'',goal:x.goal||'',interests:x.interests||'',plan:accessPlan(x),role:isAdmin(x)?'admin':(x.role||'learner'),xp:Number(x.xp||0),lessons:db.progress.filter(p=>p.userId===x.id).length,joinedAt:x.createdAt,streak:learningStreak(db,x.id).current,badges:learningBadges(db,x),postCount:db.posts.filter(p=>p.userId===x.id).length,groupCount:db.groups.filter(g=>g.createdBy===x.id||g.members?.includes(x.id)).length,followers:db.follows.filter(f=>f.followedId===x.id).length,following:db.follows.filter(f=>f.userId===user.id&&f.followedId===x.id).length,connected:db.follows.some(f=>f.userId===user.id&&f.followedId===x.id)})),posts=db.posts.filter(post=>!isBlocked(db,user.id,post.userId)).sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||(new Date(b.createdAt)-new Date(a.createdAt))).slice(0,150).map(post=>{const author=people.find(x=>x.id===post.userId),comments=db.comments.filter(x=>x.postId===post.id&&!isBlocked(db,user.id,x.userId)).slice(-80).map(comment=>({...comment,author:people.find(x=>x.id===comment.userId)||{name:'VE LORA learner'},helpfulCount:db.commentHelpful.filter(x=>x.commentId===comment.id).length,helpful:db.commentHelpful.some(x=>x.commentId===comment.id&&x.userId===user.id),accepted:post.acceptedCommentId===comment.id}));return{...post,type:communityPostTypes.includes(post.type)?post.type:'general',author:author||{name:'VE LORA learner'},likeCount:db.postLikes.filter(x=>x.postId===post.id).length,liked:db.postLikes.some(x=>x.postId===post.id&&x.userId===user.id),saved:db.postSaves.some(x=>x.postId===post.id&&x.userId===user.id),saveCount:db.postSaves.filter(x=>x.postId===post.id).length,comments}}),groups=db.groups.filter(group=>!group.private||group.members?.includes(user.id)||group.createdBy===user.id||(group.tier&&canUseGroup(user,group))).map(group=>({...group,memberCount:new Set([...(group.members||[]),group.createdBy].filter(Boolean)).size,messageCount:db.messages.filter(x=>x.chatId===group.id).length,postCount:db.posts.filter(x=>x.groupId===group.id).length,joined:group.members?.includes(user.id)||group.createdBy===user.id,owned:group.createdBy===user.id,canModerate:canModerateGroup(user,group)})),announcements=activeAnnouncements.filter(x=>(x.audience==='all'||x.audience===accessPlan(user))&&!dismissed.has(x.id)).slice(0,50);return send(res,200,{posts,groups,people,announcements,currentUser:publicUser(user),blockedIds:db.blocks.filter(x=>x.userId===user.id).map(x=>x.blockedId),syncedAt:new Date().toISOString()}) }
@@ -409,6 +442,8 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if (method === 'POST' && path === '/api/chats/direct') { const input=await body(req),recipientId=String(input.recipientId||''),text=String(input.text||'').trim(),image=String(input.image||''),clientMessageId=cleanCommunityField(input.clientMessageId,120),recipient=db.users.find(x=>x.id===recipientId&&x.status!=='suspended'),safetyIssue=communitySafetyIssue(text);if(!recipient||recipient.id===user.id)return send(res,422,{error:'Choose another active learner.'});if(isBlocked(db,user.id,recipient.id))return send(res,403,{error:'This private conversation is unavailable.'});if(safetyIssue)return send(res,422,{error:safetyIssue});if((!text&&!image)||text.length>2000)return send(res,422,{error:'Add a message or photo, with no more than 2,000 characters.'});const participants=[user.id,recipient.id].sort(),existing=clientMessageId&&db.messages.find(item=>item.kind==='direct'&&item.userId===user.id&&item.clientMessageId===clientMessageId&&item.participants?.join(':')===participants.join(':'));if(existing)return send(res,200,{message:existing,duplicate:true});let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'direct',participants,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};db.messages.push(message);db.notifications.push({id:id('notice'),userId:recipient.id,type:'message',title:`New message from ${user.name}`,body:text||'Sent you a photo.',link:'community',sourceId:message.id,readAt:null,createdAt});await save(db);return send(res,201,{message}) }
   if (method === 'GET' && path === '/api/chats/thread') { const kind=query.get('kind')==='group'?'group':'direct',peerId=cleanCommunityField(query.get('peerId'),120),limit=Math.min(300,Math.max(20,Number(query.get('limit'))||250)),before=dateMs(query.get('before'));let messages=[];if(kind==='group'){const group=db.groups.find(item=>item.id===peerId),allowed=group&&(group.members?.includes(user.id)||group.createdBy===user.id||(!group.private&&canUseGroup(user,group)));if(!allowed)return send(res,403,{error:'This group conversation is unavailable.'});messages=db.messages.filter(message=>message.chatId===group.id&&!isBlocked(db,user.id,message.userId))}else{const peer=db.users.find(item=>item.id===peerId&&item.status!=='suspended');if(!peer||isBlocked(db,user.id,peer.id))return send(res,403,{error:'This student conversation is unavailable.'});messages=db.messages.filter(message=>message.kind==='direct'&&message.participants?.includes(user.id)&&message.participants?.includes(peer.id))}messages=messages.sort((a,b)=>dateMs(a.createdAt)-dateMs(b.createdAt));if(before)messages=messages.filter(message=>dateMs(message.createdAt)<before);const page=messages.slice(-limit);return send(res,200,{messages:page,hasMore:messages.length>page.length,nextBefore:page[0]?.createdAt||null}) }
   if (method === 'GET' && path === '/api/chats/summary') {
+    const cachedSummary=readChatSummaryCache(user.id);
+    if(cachedSummary)return send(res,200,cachedSummary);
     const prefs=new Map((db.conversationPrefs||[]).filter(item=>item.userId===user.id).map(item=>[item.kind+':'+item.peerId,item]));
     const blockedIds=new Set(db.blocks.flatMap(item=>item.userId===user.id?[item.blockedId]:item.blockedId===user.id?[item.userId]:[]));
     const joinedGroups=db.groups.filter(group=>group.members?.includes(user.id)||group.createdBy===user.id),groupIds=new Set(joinedGroups.map(group=>group.id)),groupStats=new Map(joinedGroups.map(group=>[group.id,{last:null,unreadCount:0}]));
@@ -419,7 +454,9 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     }
     const groups=joinedGroups.map(group=>{const stat=groupStats.get(group.id),pref=prefs.get('group:'+group.id)||{};return {...group,messages:stat?.last?[stat.last]:[],unreadCount:stat?.unreadCount||0,pinned:Boolean(pref.pinned),muted:Boolean(pref.muted)}}),directMeta={},directMessages=[];
     for(const [peer,stat] of directStats){const pref=prefs.get('direct:'+peer)||{};directMeta[peer]={unreadCount:stat.unreadCount,pinned:Boolean(pref.pinned),muted:Boolean(pref.muted)};if(stat.last)directMessages.push(stat.last)}
-    return send(res,200,{groups,directMessages,directMeta,compact:true});
+    const summary={groups,directMessages,directMeta,compact:true};
+    writeChatSummaryCache(user.id,summary);
+    return send(res,200,summary);
   }
 
   if (method === 'GET' && path === '/api/chats') { const prefs=db.conversationPrefs.filter(x=>x.userId===user.id),rooms = db.groups.filter(group => group.members?.includes(user.id) || group.createdBy === user.id).map(group => ({ ...group, messages: db.messages.filter(message => message.chatId === group.id&&!isBlocked(db,user.id,message.userId)).slice(-60),unreadCount:db.messages.filter(message=>message.chatId===group.id&&message.userId!==user.id&&!message.readBy?.includes(user.id)).length,pinned:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.pinned),muted:prefs.some(x=>x.kind==='group'&&x.peerId===group.id&&x.muted) })); const directs = db.messages.filter(message => message.kind === 'direct' && message.participants?.includes(user.id)&&!message.participants.some(id=>id!==user.id&&isBlocked(db,user.id,id))).slice(-160),directMeta={};for(const message of directs){const peer=message.participants.find(x=>x!==user.id);directMeta[peer]||={unreadCount:0,pinned:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.pinned),muted:prefs.some(x=>x.kind==='direct'&&x.peerId===peer&&x.muted)};if(message.userId!==user.id&&!message.readBy?.includes(user.id))directMeta[peer].unreadCount++}return send(res, 200, { groups: rooms, directMessages: directs,directMeta }); }
