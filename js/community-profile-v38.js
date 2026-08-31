@@ -8,8 +8,19 @@
   // in the background. A different account or a new sign-in gets a different
   // key, so one learner never sees another learner's cached Community view.
   const communityCacheKey=()=>{const session=token()?.split('.')[0]||'';return session?`velora-community:${session}`:''};
-  const readCommunityCache=()=>{try{const key=communityCacheKey(),saved=key&&JSON.parse(sessionStorage.getItem(key)||'null');if(!saved||Date.now()-Number(saved.savedAt||0)>15*60*1000||!saved.data?.currentUser||!saved.chats)return null;return saved}catch{return null}};
-  const writeCommunityCache=()=>{try{const key=communityCacheKey();if(key&&data&&chats)sessionStorage.setItem(key,JSON.stringify({savedAt:Date.now(),data,chats}))}catch{}};
+  // Community used to remember its last view only for the current tab. A page
+  // reload (or a phone restoring the app) therefore rebuilt the whole social
+  // payload before the learner could see anything. Keep a compact, account-
+  // scoped copy for twelve hours and refresh it silently in the background.
+  const COMMUNITY_CACHE_MAX_AGE=12*60*60*1000;
+  const compactCommunityCache=source=>{
+    const compactPosts=(source?.posts||[]).slice(0,16).map(post=>({...post,comments:(post.comments||[]).slice(-6)}));
+    const me=source?.currentUser?.id;
+    const people=(source?.people||[]).filter(person=>person.id===me||compactPosts.some(post=>post.userId===person.id)).concat((source?.people||[]).filter(person=>person.id!==me&&!compactPosts.some(post=>post.userId===person.id)).slice(0,18));
+    return {...source,people,posts:compactPosts};
+  };
+  const readCommunityCache=()=>{try{const key=communityCacheKey(),raw=key&&(localStorage.getItem(key)||sessionStorage.getItem(key)),saved=raw&&JSON.parse(raw);if(!saved||Date.now()-Number(saved.savedAt||0)>COMMUNITY_CACHE_MAX_AGE||!saved.data?.currentUser||!saved.chats)return null;return saved}catch{return null}};
+  const writeCommunityCache=()=>{try{const key=communityCacheKey();if(key&&data&&chats){const payload=JSON.stringify({savedAt:Date.now(),data:compactCommunityCache(data),chats});localStorage.setItem(key,payload);sessionStorage.removeItem(key)}}catch{}};
   const communityVisible=()=>!!document.querySelector('.nav-item[data-view="community"].active')&&!!document.querySelector('#content-area .v38');
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const initials=name=>String(name||'VL').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -47,6 +58,16 @@
     window.vlNotify?.(title,message,error?'×':'✓',{type:error?'error':'success'})||window.toast?.(title,message,'◇');
   }
   const person=id=>data.people.find(item=>item.id===id)||(id===data.currentUser.id?data.currentUser:null);
+  const syncCommunityStreak=()=>{
+    const learner=data?.currentUser,activeUser=localStorage.getItem('velora-active-user-id');
+    if(!learner?.id||activeUser!==learner.id)return;
+    const source=learner.streak&&typeof learner.streak==='object'?learner.streak:{current:learner.streak,best:learner.bestStreak,todayActive:learner.todayActive};
+    // Never let an incomplete cached snapshot replace a verified streak with zero.
+    if(!Number.isFinite(Number(source?.current)))return;
+    const current=Math.max(0,Number(source.current)||0),best=Math.max(current,Number(source.best)||0),todayActive=Boolean(source.todayActive);
+    try{localStorage.setItem(`velora-streak-v117:${learner.id}`,JSON.stringify({current,best,todayActive,lastActiveAt:source.lastActiveAt||null,capturedAt:Date.now()}))}catch{}
+    if(window.vlDashboardState){window.vlDashboardState={...window.vlDashboardState,streak:current,bestStreak:best,todayActive};const label=document.querySelector('.stat-icon.streak')?.nextElementSibling;if(label)label.textContent=`${current} Day${current===1?'':'s'} Streak`;}
+  };
   const header=()=>`<header class="v37-head v38-head"><div><div class="vl2-eyebrow">VE LORA COMMUNITY</div><h1>Your learning network. <span>Your real identity.</span></h1><p>Learn together, ask thoughtful questions and practise safer crypto conversations.</p></div><div class="v43-head-actions"><button class="v83-search-launch" onclick="v83SearchOpen()">⌕ Search</button><button class="v44-safety" onclick="v44Safety()">◇ Safety</button><button class="v43-create-post" onclick="v43CreatePost()">＋ Create</button><button class="v38-chat-launch" onclick="v38Mode('chats')">Messages <b>›</b></button></div></header><nav class="v37-tabs">${[['home','Home'],['explore','Explore'],['people','Students'],['groups','Groups'],['saved','Saved'],['announcements','Announcements'],['chats','Messages']].map(item=>`<button class="${mode===item[0]||(mode==='profile'&&item[0]==='people')?'active':''}" onclick="v38Mode('${item[0]}')">${item[1]}${item[0]==='announcements'&&data.announcements?.length?` <b class="v49-badge">${data.announcements.length}</b>`:''}${item[0]==='chats'&&v83Unread()?` <b class="v49-badge">${v83Unread()}</b>`:''}</button>`).join('')}</nav>`;
   const profileCard=p=>`<button class="v38-student" onclick="v38Profile('${p.id}')">${avatar(p)}<span><b>${esc(p.name)}</b><small>${esc(p.headline||'Crypto learner')}</small><em>${esc(p.plan||'explorer')} · ${Number(p.lessons||0)} lessons</em></span><strong>View profile</strong></button>`;
   const composer=()=>`<section class="v37-compose v38-compose v41-compose v83-compose">${avatar(data.currentUser)}<div><header><div><small>CREATE IN COMMUNITY</small><b>What would you like to share?</b></div><select id="v83-post-type" onchange="v83ComposerType(this.value)"><option value="general">Post</option><option value="question">Ask a question</option><option value="discussion">Start a discussion</option><option value="market-observation">Market observation</option><option value="learning-achievement">Learning achievement</option><option value="lab-achievement">Lab achievement</option><option value="simulator-result">Simulator result</option></select></header><textarea id="v38-post" maxlength="1800" placeholder="Share something useful to your learning journey…"></textarea><div class="v83-context" id="v83-context"><input id="v83-topic" maxlength="60" placeholder="Topic (optional)"><input id="v83-lesson" maxlength="120" placeholder="Related VE LORA lesson (optional)"><input id="v83-asset" maxlength="20" placeholder="Asset, e.g. BTC (optional)"><input id="v83-timeframe" maxlength="20" placeholder="Timeframe (optional)"><select id="v83-post-group"><option value="">Community home</option>${data.groups.filter(g=>g.joined).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></div><div id="v41-preview"></div><div class="v83-composer-safety">Educational discussion only · never share passwords, private keys or recovery phrases.</div><footer><span><label class="v41-photo">▧ Add photo<input type="file" accept="image/jpeg,image/png,image/webp" onchange="v41Photo(this)"></label></span><button onclick="v38Post()">Publish post</button></footer></div></section>`;
@@ -235,13 +256,14 @@
     const communityStillActive=()=>routeToken&&typeof window.vlRouteIsActive==='function'?window.vlRouteIsActive('community',routeToken):communityVisible();
     if(busy)return;if(silent&&mode==='chats'&&sending){scheduleChatPoll();return}busy=true;
     const draft=document.getElementById('v38-message')?.value||'',messages=document.querySelector('.v37-messages'),nearBottom=!messages||messages.scrollHeight-messages.scrollTop-messages.clientHeight<100,scrollTop=messages?.scrollTop||0;
-    if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading">Opening your Community…</div>';
+    if(!silent)document.getElementById('content-area').innerHTML='<div class="vl2-page v37-loading"><div><span>VE LORA COMMUNITY</span><h2>Preparing your learning space</h2><p>Your conversations, groups and latest discussions will appear here.</p></div></div>';
     try{
       const needsCommunity=!silent||mode!=='chats'||!data;
       const [nextData,nextChats]=await Promise.all([needsCommunity?api('/community/snapshot'):Promise.resolve(data),api('/chats/summary')]),nextState=stateSignature(nextData,nextChats);
       // Never let an in-flight Community request repaint the screen after the learner has navigated away.
       if(!communityStillActive()||(silent&&mode==='chats'&&sending))return;
       data=nextData;chats=nextChats;
+      syncCommunityStreak();
       writeCommunityCache();
       const composer=document.getElementById('v38-message'),composerActive=document.activeElement===composer;
       const learnerIsReading=!!(silent&&active&&!nearBottom&&!forceBottom);
