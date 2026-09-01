@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../js/trading-desk-v5.js', import.meta.url), 'utf8');
 const platformSource = await readFile(new URL('../js/platform-application.js', import.meta.url), 'utf8');
+const ledgerSource = await readFile(new URL('../js/simulator-ledger-v115.js', import.meta.url), 'utf8');
 const dashboardSource = await readFile(new URL('../velora-dashboard-upgraded.html', import.meta.url), 'utf8');
 const bundleSource = await readFile(new URL('../js/platform-bundle-v114.js', import.meta.url), 'utf8');
 let state = {
@@ -54,6 +55,8 @@ assert.equal(dormantLegacyWindow.vlPlaceOrder, undefined, 'the retired simulator
 assert.equal(dormantLegacyWindow.renderSimulator, undefined, 'the retired simulator must not own the active route');
 assert.match(dashboardSource, /function renderLegacyLessonSimulator\(\)/, 'the page fallback may not claim the simulator route');
 assert.match(bundleSource, /Retired pre-v5 simulator/, 'the generated bundle must carry the inert legacy guard');
+assert.match(platformSource, /paperAccepted===false&&result\.user\?\.paper\)replacePaper\(result\.user\.paper\)/, 'a rejected stale device state must reconcile from the server record');
+assert.match(ledgerSource, /paperAccepted===false&&result\.user\?\.paper\)window\.vlApp\?\.replacePaper\?\.\(result\.user\.paper\)/, 'the ledger outbox must not resend a rejected stale paper state');
 
 vm.runInNewContext(source, {
   window,

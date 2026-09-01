@@ -6,3 +6,7 @@
 .v88-upgrade{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:18px;padding:22px;border-radius:18px;border:1px solid rgba(139,92,246,.2);background:linear-gradient(125deg,rgba(139,92,246,.1),rgba(245,158,11,.05))}.v88-upgrade small{color:#a78bfa;font-size:10px;font-weight:900;letter-spacing:1.3px}.v88-upgrade h2{margin:5px 0}.v88-upgrade p{margin:0;color:var(--text-muted);font-size:12px;line-height:1.6}.v88-upgrade button{min-width:170px;color:white}
 @media(max-width:900px){.v88-tier,.v88-upgrade{align-items:flex-start;flex-direction:column}.v88-tier aside{width:100%;text-align:left}.v88-pro-grid{grid-template-columns:1fr}.v88-fields{grid-template-columns:1fr}.v88-bracket>div{grid-template-columns:auto 1fr}.v88-upgrade button{width:100%}}
 @media(max-width:560px){.v88-tier,.v88-pro-grid>article,.v88-depth,.v88-upgrade{padding:16px}.v88-tier h2{font-size:17px}.v88-result{flex-direction:column}}
+
+/* Explorer is intentionally a single-Bitcoin practice desk. The other market cards
+   stay unavailable until the learner has a membership that includes them. */
+html[data-vl-plan="explorer"] .v87-simulator .vlex-tickers button:not(:first-child){display:none}
