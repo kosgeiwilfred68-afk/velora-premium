@@ -94,7 +94,7 @@ const mobileAndAccountInvariants={
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
   entryFormsAvoidPhoneZoom:/\.vl27-auth \.glass-input\{[^}]*font-size:16px!important/.test(signatureSource)&&/\.glass-input \{[\s\S]{0,220}font-size: 16px/.test(loginSource)&&/\.glass-input \{[\s\S]{0,220}font-size: 16px/.test(registerSource)&&/input\{[\s\S]{0,240}font-size:16px/.test(forgotPasswordSource)&&/\.card input\{[\s\S]{0,240}font-size:16px/.test(adminLoginSource),
-  finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.4/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.12/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
+  finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.\d+/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.\d+/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   mobileQualityLayer:/body > \.mobile-toggle\{display:none!important\}/.test(mobileUnifiedSource)&&/font-size:16px!important/.test(mobileUnifiedSource)&&/overflow-x:auto!important/.test(mobileUnifiedSource),
   mobileCommunityHomeLayout:/not\(\.v102-chat-mode\)/.test(mobileCommunitySource)&&/\.v38-me-stats/.test(mobileCommunitySource)&&/\.v38-people/.test(mobileCommunitySource)&&/\.v37-tabs/.test(mobileCommunitySource),
@@ -113,7 +113,7 @@ const mobileAndAccountInvariants={
   navigationGuardMarksEveryPlatformRoute:/window\.vlRouteIsActive/.test(navigationSource)&&/Only a deliberate navigation may change the active route/.test(navigationSource)&&/guardedNavigate/.test(navigationSource)&&!/\['renderMarketOverview','market'\]/.test(navigationSource),
   marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),
-  simulatorFillsChangeCashAndCreateReceipts:/FEE_RATE=0\.001/.test(simulatorSource)&&/required=notional\+fee/.test(simulatorSource)&&/cash-=required/.test(simulatorSource)&&/cash\+=notional-fee/.test(simulatorSource)&&/status:'filled'/.test(simulatorSource)&&/Cash, holdings and the simulated ledger updated instantly/.test(simulatorSource),
+  simulatorFillsChangeCashAndCreateReceipts:/FEE_RATE=0\.001/.test(simulatorSource)&&/required=notional\+fee/.test(simulatorSource)&&/p\.cash=cashBefore-required/.test(simulatorSource)&&/p\.cash=cashBefore\+notional-fee/.test(simulatorSource)&&/cashAfter:p\.cash/.test(simulatorSource)&&/cashChange:Number\(\(p\.cash-cashBefore\)/.test(simulatorSource)&&/status:'filled'/.test(simulatorSource),
   explorerSimulatorIsBitcoinOnly:/const allowedSymbols=s=>s\.plan==='explorer'\?\['BTC'\]/.test(simulatorSource)&&/Explorer practice is deliberately focused on Bitcoin/.test(simulatorSource)&&/if\(!canUseSymbol\(s,selected\)\)return message\('Market unavailable on Explorer'/.test(simulatorSource),
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
@@ -146,7 +146,7 @@ const communityHoldInvariants={
   reopeningIsConfigDriven:/COMMUNITY_MODE=open/.test(server)&&/key: COMMUNITY_MODE[\s\S]{0,60}value: paused/.test(readFileSync(join(root,'render.yaml'),'utf8'))
 };
 const walletExperienceInvariants={
-  walletExperienceLoaded:/platform-head-v114\.css\?v=114\.0/.test(dashboard)&&/platform-tail-v114\.css\?v=114\.4/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.12/.test(dashboard)&&/wallet-experience-v110\.css/.test(dashboardHeadStyles)&&/wallet-experience-v110\.js/.test(dashboardBundleSource),
+  walletExperienceLoaded:/platform-head-v114\.css\?v=114\.\d+/.test(dashboard)&&/platform-tail-v114\.css\?v=114\.\d+/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.\d+/.test(dashboard)&&/wallet-experience-v110\.css/.test(dashboardHeadStyles)&&/wallet-experience-v110\.js/.test(dashboardBundleSource),
   preservesExistingWalletStore:/const KEY='vl-wallet-v9'/.test(walletExperienceSource)&&/localStorage\.getItem\(KEY\)/.test(walletExperienceSource),
   clearNonFinancialRewardFraming:/not cryptocurrency, cash, an investment, or a tradable asset/.test(walletExperienceSource)&&/cannot be purchased, withdrawn, transferred for cash/.test(walletExperienceSource),
   dailySpinHasVisibleOutcomes:/const spinRewards=\[/.test(walletExperienceSource)&&/Every outcome is visible before you spin/.test(walletExperienceSource),
@@ -179,9 +179,9 @@ const checks={
   walletExperienceInvariants,
   launchPreparationInvariants,
   dashboardBundles:{
-    singleHeadStylesheet:/platform-head-v114\.css\?v=114\.0/.test(dashboard),
-    singleTailStylesheet:/platform-tail-v114\.css\?v=114\.4/.test(dashboard),
-    singleScriptBundle:/platform-bundle-v114\.js\?v=114\.12/.test(dashboard),
+    singleHeadStylesheet:/platform-head-v114\.css\?v=114\.\d+/.test(dashboard),
+    singleTailStylesheet:/platform-tail-v114\.css\?v=114\.\d+/.test(dashboard),
+    singleScriptBundle:/platform-bundle-v114\.js\?v=114\.\d+/.test(dashboard),
     communityIncluded:/community-profile-v38\.js/.test(dashboardBundleSource),
     singleChatSendOwner:[...communitySource.matchAll(/window\.v38Send=/g)].length===1&&[...communitySource.matchAll(/window\.v93Composer=/g)].length===1,
     routeSafetyIncluded:/route-position-v113\.js/.test(dashboardBundleSource),

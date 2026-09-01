@@ -10,6 +10,7 @@
     "audit:accessibility": "node tools/audit-accessibility-baseline.mjs",
     "audit:curriculum": "node tools/audit-curriculum-v26.mjs",
     "test:backend": "node tools/test-backend.mjs",
-    "test": "npm run build:dashboard && npm run audit:launch && npm run audit:accessibility && npm run test:backend"
+    "test:simulator": "node tools/test-simulator-ledger.mjs",
+    "test": "npm run build:dashboard && npm run audit:launch && npm run audit:accessibility && npm run test:backend && npm run test:simulator"
   }
 }
