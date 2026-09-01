@@ -1,6 +1,6 @@
 # VE LORA owner launch-evidence register
 
-Use this private checklist for the five non-payment launch gates. Do **not** add a date to Render merely to turn the readiness screen green. Record it only after the listed evidence exists and is retained safely.
+Use this owner checklist for the five non-payment launch gates. Do **not** add a date to Render merely to turn the readiness screen green. Record it only after the listed evidence exists and is retained safely.
 
 ## 2. Legal and policy approval
 
