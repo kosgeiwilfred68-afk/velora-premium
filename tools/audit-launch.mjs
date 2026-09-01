@@ -90,6 +90,7 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
+  entryFormsAvoidPhoneZoom:/\.vl27-auth \.glass-input\{[^}]*font-size:16px!important/.test(signatureSource),
   finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.4/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.12/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   mobileQualityLayer:/body > \.mobile-toggle\{display:none!important\}/.test(mobileUnifiedSource)&&/font-size:16px!important/.test(mobileUnifiedSource)&&/overflow-x:auto!important/.test(mobileUnifiedSource),
