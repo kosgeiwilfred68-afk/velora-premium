@@ -1641,6 +1641,15 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
   // payload before the learner could see anything. Keep a compact, account-
   // scoped copy for twelve hours and refresh it silently in the background.
   const COMMUNITY_CACHE_MAX_AGE=12*60*60*1000;
+  const compactChatMessage=message=>({...message,avatar:null});
+  const compactChatCache=source=>{
+    if(!source)return source;
+    return {
+      ...source,
+      directMessages:(source.directMessages||[]).map(compactChatMessage),
+      groups:(source.groups||[]).map(group=>({...group,messages:(group.messages||[]).map(compactChatMessage)}))
+    };
+  };
   const compactCommunityCache=source=>{
     const compactPosts=(source?.posts||[]).slice(0,16).map(post=>({...post,comments:(post.comments||[]).slice(-6)}));
     const me=source?.currentUser?.id;
@@ -1649,8 +1658,8 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
     // deeper data only when the learner intentionally opens them.
     return {...source,people,posts:compactPosts,snapshotScope:'home'};
   };
-  const readCommunityCache=()=>{try{const key=communityCacheKey(),raw=key&&(localStorage.getItem(key)||sessionStorage.getItem(key)),saved=raw&&JSON.parse(raw);if(!saved||Date.now()-Number(saved.savedAt||0)>COMMUNITY_CACHE_MAX_AGE||!saved.data?.currentUser||!saved.chats)return null;return saved}catch{return null}};
-  const writeCommunityCache=()=>{try{const key=communityCacheKey();if(key&&data&&chats){const payload=JSON.stringify({savedAt:Date.now(),data:compactCommunityCache(data),chats});localStorage.setItem(key,payload);sessionStorage.removeItem(key)}}catch{}};
+  const readCommunityCache=()=>{try{const key=communityCacheKey(),raw=key&&(localStorage.getItem(key)||sessionStorage.getItem(key)),saved=raw&&JSON.parse(raw);if(!saved||Date.now()-Number(saved.savedAt||0)>COMMUNITY_CACHE_MAX_AGE||!saved.data?.currentUser||!saved.chats)return null;saved.chats=compactChatCache(saved.chats);return saved}catch{return null}};
+  const writeCommunityCache=()=>{try{const key=communityCacheKey();if(key&&data&&chats){const payload=JSON.stringify({savedAt:Date.now(),data:compactCommunityCache(data),chats:compactChatCache(chats)});localStorage.setItem(key,payload);sessionStorage.removeItem(key)}}catch{}};
   const communityVisible=()=>!!document.querySelector('.nav-item[data-view="community"].active')&&!!document.querySelector('#content-area .v38');
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const initials=name=>String(name||'VL').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -1941,7 +1950,7 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
     const [kind,id]=active.split(':'),key=threadKey(kind,id),button=document.querySelector('.v93-send');
     if(!kind||!id){notify('Choose a conversation','Open a student or learning group before sending a message.',true);return}
     if(kind==='direct'&&id===data?.currentUser?.id){notify('Choose another student','Private messages need a different VE LORA learner.',true);return}
-    const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,clientMessageId:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,clientMessageId:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:data.currentUser.avatar,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
+    const sentAt=new Date().toISOString(),pendingId=`pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,replyId=replyTo,pending=kind==='direct'?{id:pendingId,clientMessageId:pendingId,kind:'direct',participants:[data.currentUser.id,id].sort(),userId:data.currentUser.id,author:data.currentUser.name,avatar:null,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true}:{id:pendingId,clientMessageId:pendingId,kind:'group',chatId:id,userId:data.currentUser.id,author:data.currentUser.name,avatar:null,text,imageUrl:image,replyTo:replyId||null,readBy:[data.currentUser.id],createdAt:sentAt,clientPending:true};
     sendsInFlight.add(pendingId);sending=true;absorbSentMessage(pending,kind,id);
     if(input)input.value='';window.v42ChatImage='';replyTo='';document.querySelector('.v83-replying')?.remove();
     if(button){button.classList.add('sending');button.setAttribute('aria-busy','true')}

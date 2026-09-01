@@ -55,7 +55,12 @@ const initialDb = { users: [], groups: [{ id: 'global', name: 'VE LORA Lounge', 
 const clone = value => JSON.parse(JSON.stringify(value));
 const supabaseServerKey = () => env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 const cloudDatabaseConfigured = () => Boolean(env.SUPABASE_URL && supabaseServerKey());
-function normalizeDb(data) { data.notifications ||= []; data.announcements ||= []; data.announcementDismissals ||= []; data.purchases ||= []; data.passwordResets ||= []; data.emailVerifications ||= []; data.savedLessons ||= []; data.lessonNotes ||= []; data.studentEmailChallenges ||= []; data.reports ||= []; data.feedback ||= []; data.audit ||= []; data.adminSecurity ||= []; data.adminEmailChallenges ||= []; data.blocks ||= []; data.postSaves ||= []; data.commentHelpful ||= []; data.follows ||= []; data.conversationPrefs ||= []; data.groupRestrictions ||= []; data.users ||= []; data.groups ||= []; data.messages ||= []; data.progress ||= []; data.learningActivity ||= []; data.certificates ||= []; data.posts ||= []; data.comments ||= []; data.postLikes ||= []; data.users.forEach(user=>{user.role ||= 'learner';if(user.emailVerifiedAt===undefined)user.emailVerifiedAt=user.createdAt||new Date().toISOString()}); data.groups.forEach(group=>{group.rules||=[];group.moderators||=[];group.pinnedPosts||=[];group.resources||=[]}); return data; }
+// A message only needs its sender ID and name. Its avatar is shown once in the
+// conversation directory from the student's profile, never in every message
+// bubble. Keeping a base64 profile photo on every message made Community load
+// several megabytes of duplicated data for a small chat history.
+const messageAvatar=()=>null;
+function normalizeDb(data) { data.notifications ||= []; data.announcements ||= []; data.announcementDismissals ||= []; data.purchases ||= []; data.passwordResets ||= []; data.emailVerifications ||= []; data.savedLessons ||= []; data.lessonNotes ||= []; data.studentEmailChallenges ||= []; data.reports ||= []; data.feedback ||= []; data.audit ||= []; data.adminSecurity ||= []; data.adminEmailChallenges ||= []; data.blocks ||= []; data.postSaves ||= []; data.commentHelpful ||= []; data.follows ||= []; data.conversationPrefs ||= []; data.groupRestrictions ||= []; data.users ||= []; data.groups ||= []; data.messages ||= []; data.progress ||= []; data.learningActivity ||= []; data.certificates ||= []; data.posts ||= []; data.comments ||= []; data.postLikes ||= []; data.users.forEach(user=>{user.role ||= 'learner';if(user.emailVerifiedAt===undefined)user.emailVerifiedAt=user.createdAt||new Date().toISOString()}); data.groups.forEach(group=>{group.rules||=[];group.moderators||=[];group.pinnedPosts||=[];group.resources||=[]}); data.messages.forEach(message=>{if(message&&'avatar' in message)message.avatar=messageAvatar(message.avatar)}); return data; }
 const isBlocked=(db,a,b)=>db.blocks.some(item=>(item.userId===a&&item.blockedId===b)||(item.userId===b&&item.blockedId===a));
 const communityPostTypes=['general','question','discussion','market-observation','learning-achievement','lab-achievement','simulator-result','announcement'];
 const cleanCommunityField=(value,max=120)=>String(value||'').trim().slice(0,max);
@@ -140,7 +145,7 @@ const groupConversationKey=id=>`group:${id}`;
 const messageFromStore=row=>({
   id:row.id,clientMessageId:row.client_message_id||null,kind:row.kind,chatId:row.chat_id||undefined,
   participants:Array.isArray(row.participants)?row.participants:[],userId:row.user_id,author:row.author,
-  avatar:row.avatar||null,text:row.text||'',imagePath:row.image_path||null,replyTo:row.reply_to||null,
+  avatar:messageAvatar(row.avatar),text:row.text||'',imagePath:row.image_path||null,replyTo:row.reply_to||null,
   readBy:Array.isArray(row.read_by)?row.read_by:[],createdAt:row.created_at,editedAt:row.edited_at||null,
   deletedAt:row.deleted_at||null,deletedBy:row.deleted_by||null
 });
@@ -153,7 +158,7 @@ const messageForStore=message=>({
   id:message.id,client_message_id:message.clientMessageId||null,
   conversation_key:message.kind==='direct'?directConversationKey(...(message.participants||[])):groupConversationKey(message.chatId),
   kind:message.kind,chat_id:message.chatId||null,participants:message.participants||[],user_id:message.userId,
-  author:message.author||'',avatar:message.avatar||null,text:message.text||'',image_path:message.imagePath||null,
+  author:message.author||'',avatar:messageAvatar(message.avatar),text:message.text||'',image_path:message.imagePath||null,
   reply_to:message.replyTo||null,read_by:message.readBy||[],created_at:message.createdAt,
   edited_at:message.editedAt||null,deleted_at:message.deletedAt||null,deleted_by:message.deletedBy||null
 });
@@ -570,7 +575,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     const existing=clientMessageId&&(messageStoreWritable()?await messageStoreExisting(user.id,clientMessageId):db.messages.find(item=>item.kind==='direct'&&item.userId===user.id&&item.clientMessageId===clientMessageId&&item.participants?.join(':')===participants.join(':')));
     if(existing)return send(res,200,{message:existing,duplicate:true});
     let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}
-    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'direct',participants,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
+    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'direct',participants,userId:user.id,author:user.name,avatar:messageAvatar(user.avatar),text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
     const notice={id:id('notice'),userId:recipient.id,type:'message',title:`New message from ${user.name}`,body:text||'Sent you a photo.',link:'community',sourceId:message.id,readAt:null,createdAt};
     if(messageStoreWritable()){
       const stored=await storeMessage(message);
@@ -641,7 +646,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
     const existing=clientMessageId&&(messageStoreWritable()?await messageStoreExisting(user.id,clientMessageId):db.messages.find(item=>item.kind==='group'&&item.chatId===chatId&&item.userId===user.id&&item.clientMessageId===clientMessageId));
     if(existing)return send(res,200,{message:existing,duplicate:true});
     let imagePath=null;try{if(image)imagePath=await uploadCommunityImage(image,user.id,'chats')}catch(error){return send(res,422,{error:error.message})}
-    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'group',chatId,userId:user.id,author:user.name,avatar:user.avatar,text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
+    const createdAt=new Date().toISOString(),message={id:id('msg'),clientMessageId:clientMessageId||null,kind:'group',chatId,userId:user.id,author:user.name,avatar:messageAvatar(user.avatar),text,imagePath,replyTo:cleanCommunityField(input.replyTo,120)||null,readBy:[user.id],createdAt};
     const notices=db.users.filter(account=>account.id!==user.id&&account.status!=='suspended'&&(group.members?.includes(account.id)||group.createdBy===account.id)).flatMap(account=>{
       const muted=db.conversationPrefs.some(x=>x.userId===account.id&&x.kind==='group'&&x.peerId===group.id&&x.muted);
       return muted?[]:[{id:id('notice'),userId:account.id,type:'message',title:`${group.name}: ${user.name}`,body:text||'Shared a photo in the group.',link:'community',sourceId:message.id,readAt:null,createdAt}];
