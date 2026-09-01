@@ -61,6 +61,10 @@ const accessValueSource=readFileSync(join(root,'js/access-value-v89.js'),'utf8')
 const qolSource=readFileSync(join(root,'js/platform-qol-v91.js'),'utf8');
 const themeAlertSource=readFileSync(join(root,'js/themes-community-alerts-v54.js'),'utf8');
 const visualSignatureSource=readFileSync(join(root,'js/visual-signature-v97.js'),'utf8');
+const legalPages=['terms.html','privacy.html','refunds.html','disclaimer.html','community-guidelines.html'];
+const legalSources=legalPages.map(file=>readFileSync(join(root,file),'utf8'));
+const backupDrillSource=readFileSync(join(root,'BACKUP-RESTORE-DRILL.md'),'utf8');
+const ownerEvidenceSource=readFileSync(join(root,'OWNER-LAUNCH-EVIDENCE.md'),'utf8');
 const fabricatedFallbackTokens=['1,284 members learning','CryptoKing','VeloraMaster','BlockHunter','Mentor Maya','Amina K.','Kelvin R.','Verification ID: VL-','Daily Login Bonus'];
 const fabricatedFallbacks=fabricatedFallbackTokens.filter(token=>trustSources.includes(token));
 const serverInvariants={
@@ -145,6 +149,13 @@ const walletExperienceInvariants={
   spinCannotHijackNavigation:/const routeActive=.*vlRouteIsActive\('wallet'\)/.test(walletExperienceSource)&&/if\(!routeActive\(\)\)return/.test(walletExperienceSource),
   ownedRewardsCanApply:/window\.vlw110Apply/.test(walletExperienceSource)&&/window\.vl13Equip/.test(walletExperienceSource)
 };
+const launchPreparationInvariants={
+  legalPagesPresentAndSemanticallyStructured:legalSources.every(source=>/<html lang="en">/.test(source)&&/<meta name="viewport"/.test(source)&&/<main>/.test(source)&&/<h1>/.test(source)),
+  legalPagesRemainHonestDrafts:legalSources.every(source=>/Owner\/legal review required/.test(source)),
+  backupDrillUsesIsolatedRestore:/isolated project or provider-approved recovery environment/.test(backupDrillSource)&&/never over the live database/.test(backupDrillSource)&&/Keep checkout and outbound transactional email disabled/.test(backupDrillSource),
+  ownerEvidenceCoversEveryNonPaymentGate:['LEGAL_APPROVED_AT','BACKUP_RESTORE_VERIFIED_AT','DEVICE_MATRIX_VERIFIED_AT','SECURITY_REVIEW_APPROVED_AT','ACCESSIBILITY_REVIEW_APPROVED_AT'].every(name=>ownerEvidenceSource.includes(name)),
+  ownerEvidenceRequiresRealProof:/Do \*\*not\*\* add a date to Render merely to turn the readiness screen green/.test(ownerEvidenceSource)
+};
 const checks={
   pages:pages.length,
   activeScripts:scripts.size,
@@ -162,6 +173,7 @@ const checks={
   messageAlertInvariants,
   communityHoldInvariants,
   walletExperienceInvariants,
+  launchPreparationInvariants,
   dashboardBundles:{
     singleHeadStylesheet:/platform-head-v114\.css\?v=114\.0/.test(dashboard),
     singleTailStylesheet:/platform-tail-v114\.css\?v=114\.4/.test(dashboard),
@@ -174,4 +186,4 @@ const checks={
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(communityHoldInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value)||Object.values(checks.dashboardBundles).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(communityHoldInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value)||Object.values(launchPreparationInvariants).some(value=>!value)||Object.values(checks.dashboardBundles).some(value=>!value))process.exitCode=1;
