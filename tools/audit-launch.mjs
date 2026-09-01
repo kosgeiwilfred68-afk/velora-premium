@@ -114,6 +114,7 @@ const mobileAndAccountInvariants={
   marketRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('market'\)/.test(marketSource)&&/(if\(routeActive\(\)\)render\(\)|unsafeMarketRender)/.test(marketSource),
   simulatorRefreshCannotHijackRoute:/const routeActive=.*vlRouteIsActive\('simulator'\)/.test(simulatorSource)&&/area\.dataset\.vlSimulatorSession/.test(simulatorSource)&&/!routeActive\(\)\|\|area\.dataset\.vlSimulatorSession!==session/.test(simulatorSource),
   simulatorFillsChangeCashAndCreateReceipts:/FEE_RATE=0\.001/.test(simulatorSource)&&/required=notional\+fee/.test(simulatorSource)&&/p\.cash=cashBefore-required/.test(simulatorSource)&&/p\.cash=cashBefore\+notional-fee/.test(simulatorSource)&&/cashAfter:p\.cash/.test(simulatorSource)&&/cashChange:Number\(\(p\.cash-cashBefore\)/.test(simulatorSource)&&/status:'filled'/.test(simulatorSource),
+  retiredSimulatorCannotClaimTheRoute:/Retired pre-v5 simulator[\s\S]{0,260}if \(false\) \{/.test(appSource)&&/function renderLegacyLessonSimulator\(\)/.test(dashboard)&&/Retired pre-v5 simulator/.test(dashboardBundleSource),
   explorerSimulatorIsBitcoinOnly:/const allowedSymbols=s=>s\.plan==='explorer'\?\['BTC'\]/.test(simulatorSource)&&/Explorer practice is deliberately focused on Bitcoin/.test(simulatorSource)&&/if\(!canUseSymbol\(s,selected\)\)return message\('Market unavailable on Explorer'/.test(simulatorSource),
   privateStateSyncIsAuthenticated:/path==='\/api\/me\/state'/.test(server)&&/privateState:true/.test(server)&&/fetch\('\/api\/me\/state'/.test(appSource),
   privateStateExcludedFromPublicProfiles:/function publicUser\(user,\{privateState=false\}/.test(server)&&/\.\.\.\(privateState\?\{paper:paper\|\|null,prefs:prefs\|\|null\}:\{\}\)/.test(server)
@@ -124,7 +125,8 @@ const curriculumPresentationInvariants={
   awarenessLessonTierTeaserRemoved:!awarenessLessonSource.includes('${lesson.tier.toUpperCase()} · CRYPTO AWARENESS')
 };
 const routePositionInvariants={
-  normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/directViews=\{/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource),
+  normalViewsOpenAtTop:/function top\(\)/.test(routePositionSource)&&/wrap\('navigateTo'/.test(routePositionSource)&&/topAfterPaint\(\)/.test(routePositionSource)&&!/directViews=\{/.test(routePositionSource),
+  backgroundRenderersCannotRewriteRoute:!['renderDashboard','renderMarketOverview','renderSimulator','renderWallet','renderSettings'].some(name=>routePositionSource.includes(`wrap('${name}'`)),
   reloadRestoresCurrentRoute:/navigation\?\.type!=='reload'/.test(routePositionSource)&&/state\.kind==='lesson'/.test(routePositionSource)&&/state\.kind==='community'/.test(routePositionSource)&&/state\.kind==='profile'/.test(routePositionSource)&&/state\.kind==='certificate'/.test(routePositionSource),
   messagesRestoreNewestThread:/function restoreCommunity\(state,attempt=0\)/.test(routePositionSource)&&/v38Mode\?\.\('chats'\)/.test(routePositionSource)&&/v38Direct\?\.\(state\.thread\.id\)/.test(routePositionSource)
 };

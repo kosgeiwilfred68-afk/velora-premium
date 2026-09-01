@@ -2577,7 +2577,7 @@
                     <div class="market-card"><div style="font-size:11px;color:var(--accent-purple-light);font-weight:800;letter-spacing:1px;">MARKET ROUTINE</div><h2>Five-minute daily review</h2><p style="margin-bottom:14px;">Use this before opening a chart or reading social posts.</p><ol style="padding-left:18px;color:var(--text-secondary);font-size:13px;line-height:2.1"><li>Check broad market and macro context.</li><li>Read one credible source—not only headlines.</li><li>Identify the asset, timeframe, and catalyst.</li><li>Write one risk and one invalidation condition.</li><li>Choose: observe, research, paper-practice, or pass.</li></ol><div class="lesson-callout" style="margin:16px 0 0"><strong>VE LORA rule:</strong> If you cannot explain the risk in one sentence, you are not ready to act.</div></div></div></div>`;
         }
 
-        function renderSimulator() {
+        function renderLegacyLessonSimulator() {
             const fallback = { levelId: 'crypto-basics', lessonIdx: 3 };
             const active = currentLesson || fallback, level = curriculum[active.levelId], lesson = level.lessons[active.lessonIdx], model = lessonModel(active.levelId, lesson);
             // Explorer can use the market-order practice desk; deeper tools are tiered inside it.
@@ -2779,6 +2779,6 @@
 <script src="js/route-position-v113.js?v=113.2"></script>
     -->
 <link rel="stylesheet" href="css/platform-tail-v114.css?v=114.5">
-<script src="js/platform-bundle-v114.js?v=114.13"></script>
+<script src="js/platform-bundle-v114.js?v=114.14"></script>
 </body>
 </html>

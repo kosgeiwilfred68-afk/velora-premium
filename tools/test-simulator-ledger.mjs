@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../js/trading-desk-v5.js', import.meta.url), 'utf8');
+const platformSource = await readFile(new URL('../js/platform-application.js', import.meta.url), 'utf8');
+const dashboardSource = await readFile(new URL('../velora-dashboard-upgraded.html', import.meta.url), 'utf8');
+const bundleSource = await readFile(new URL('../js/platform-bundle-v114.js', import.meta.url), 'utf8');
 let state = {
   plan: 'explorer',
   paper: { cash: 50000, holdings: { BTC: 0, ETH: 0, SOL: 0, BNB: 0 }, orders: [] }
@@ -30,6 +33,27 @@ const window = {
   toast: () => {},
   v115RefreshLedger: () => {}
 };
+
+const dormantLegacyWindow = {};
+vm.runInNewContext(platformSource, {
+  window: dormantLegacyWindow,
+  document: { addEventListener: () => {}, querySelectorAll: () => [] },
+  localStorage: { getItem: () => null, setItem: () => {} },
+  structuredClone: value => JSON.parse(JSON.stringify(value)),
+  clearTimeout: () => {},
+  setTimeout: () => 1,
+  fetch: async () => ({ ok: true }),
+  console,
+  Date,
+  Number,
+  String,
+  Object,
+  JSON
+}, { filename: 'platform-application.js' });
+assert.equal(dormantLegacyWindow.vlPlaceOrder, undefined, 'the retired simulator must not register an old order handler');
+assert.equal(dormantLegacyWindow.renderSimulator, undefined, 'the retired simulator must not own the active route');
+assert.match(dashboardSource, /function renderLegacyLessonSimulator\(\)/, 'the page fallback may not claim the simulator route');
+assert.match(bundleSource, /Retired pre-v5 simulator/, 'the generated bundle must carry the inert legacy guard');
 
 vm.runInNewContext(source, {
   window,
@@ -70,5 +94,6 @@ console.log(JSON.stringify({
   buyCash: afterBuy,
   sellCash: afterSell,
   finalBtc: state.paper.holdings.BTC,
-  receipts: state.paper.orders.length
+  receipts: state.paper.orders.length,
+  legacyHandlersActive: false
 }));

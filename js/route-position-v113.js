@@ -55,14 +55,9 @@
   }
   function install(){
     wrap('navigateTo',args=>view(args[0]));
-    // These can also be opened from in-page buttons, not only the sidebar.
-    // Give each full page the same predictable entry point as navigation.
-    const directViews={
-      renderDashboard:'dashboard',renderMarketOverview:'market',renderSimulator:'simulator',
-      renderAchievements:'achievements',renderWallet:'wallet',renderSettings:'settings',
-      renderFeedbackV80:'feedback',renderSavedLessonsV92:'saved',renderTradingSafetyV92:'safety'
-    };
-    Object.entries(directViews).forEach(([name,route])=>wrap(name,()=>view(route)));
+    // Renderers can run after a slow network response. They must never become
+    // navigation owners: only navigateTo (a deliberate learner action) can
+    // change the stored route or scroll position.
     wrap('renderCommunity',()=>view('community'));
     wrap('renderStudentProfile',()=>{setRoute('profile');write({kind:'profile'});topAfterPaint()});
     wrap('viewCertificate',args=>{setRoute('certificate');write({kind:'certificate',id:args[0]});topAfterPaint()});
