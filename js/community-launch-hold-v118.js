@@ -1,17 +1,23 @@
-/* VE LORA Community v118 — a safe, low-cost launch hold.
-   This replaces the social workspace without reading messages, profiles,
-   groups or announcements. Nothing is deleted; reopening only requires the
-   owner to set COMMUNITY_MODE=open on the production service. */
+/* VE LORA Community v118 — a capacity-aware launch hold.
+   The server is the single source of truth. When COMMUNITY_MODE=open, the
+   student Community renderer resumes; otherwise social work remains paused
+   before any Community database request is made. */
 (()=>{
   'use strict';
-  window.vlCommunityPaused=true;
+  const MODE_CACHE='velora-community-mode-v118',CACHE_AGE=30_000;
   const session=()=>localStorage.getItem('velora-session-token');
-  const show=()=>{
+  const area=()=>document.getElementById('content-area');
+  const isStillCommunity=route=>{
+    const root=area();
+    return Boolean(root)&&document.querySelector('.nav-item[data-view="community"].active')&&(!route||root.dataset.vlRouteToken===route);
+  };
+  const showHold=()=>{
     if(!session())return location.replace('login.html');
-    const area=document.getElementById('content-area');
-    if(!area)return;
-    area.dataset.vlCommunityPaused='true';
-    area.innerHTML=`
+    const root=area();
+    if(!root)return;
+    window.vlCommunityPaused=true;
+    root.dataset.vlCommunityPaused='true';
+    root.innerHTML=`
       <main class="vl2-page v37 v38 v118-community-hold" aria-labelledby="v118-title">
         <section class="v118-hero">
           <div class="v118-orbit v118-orbit-one" aria-hidden="true"></div>
@@ -34,11 +40,28 @@
         <p class="v118-footnote">While Community rests, every Academy, market, simulator, wallet and account feature remains available.</p>
       </main>`;
   };
-  // Route recovery can call the former Community helpers after a reload. Keep
-  // all of them on this static hold rather than allowing a legacy renderer to
-  // fetch social data in the background.
-  window.renderCommunity=show;
-  window.v38Mode=show;
-  window.v38Direct=show;
-  window.v38Group=show;
+  const cachedMode=()=>{try{const saved=JSON.parse(sessionStorage.getItem(MODE_CACHE)||'null');return saved&&Date.now()-saved.checkedAt<CACHE_AGE&&['open','paused'].includes(saved.mode)?saved.mode:null}catch{return null}};
+  const remember=mode=>{try{sessionStorage.setItem(MODE_CACHE,JSON.stringify({mode,checkedAt:Date.now()}))}catch{}return mode};
+  async function communityMode(){
+    const cached=cachedMode();
+    if(cached)return cached;
+    try{
+      const response=await fetch('/api/health',{cache:'no-store',headers:{accept:'application/json'}});
+      const payload=await response.json();
+      return remember(payload.communityMode==='open'?'open':'paused');
+    }catch{return remember('paused')}
+  }
+  const savedRenderer=window.renderCommunity;
+  window.renderCommunity=async()=>{
+    if(!session())return location.replace('login.html');
+    const root=area(),route=root?.dataset.vlRouteToken||'';
+    const mode=await communityMode();
+    if(!isStillCommunity(route))return;
+    if(mode==='open'&&typeof savedRenderer==='function'){
+      window.vlCommunityPaused=false;
+      delete root.dataset.vlCommunityPaused;
+      return savedRenderer();
+    }
+    showHold();
+  };
 })();

@@ -424,7 +424,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   // must never wait on Supabase, market data, or any other provider—those are
   // readiness concerns, not liveness concerns. Waiting here caused healthy
   // instances to be restarted when a cloud-database read exceeded five seconds.
-  if (method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, service: 'VE LORA API', kind:'liveness', databaseConfigured:providerStatus().database, messageStorage:messageStoreMode(), launchReady:launchReadiness().ready, time: new Date().toISOString() });
+  if (method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, service: 'VE LORA API', kind:'liveness', databaseConfigured:providerStatus().database, messageStorage:messageStoreMode(), communityMode:communityPaused()?'paused':'open', launchReady:launchReadiness().ready, time: new Date().toISOString() });
   if (method === 'GET' && path === '/api/launch-readiness') return send(res, 200, launchReadiness());
   if (method === 'GET' && path === '/api/providers') return send(res, 200, { providers: providerStatus() });
   if (method === 'GET' && path === '/api/support') return send(res, 200, { email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(env.SUPPORT_EMAIL||'')) ? String(env.SUPPORT_EMAIL).trim().toLowerCase() : null });
