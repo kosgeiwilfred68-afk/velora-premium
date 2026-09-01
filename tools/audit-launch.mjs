@@ -54,6 +54,9 @@ const marketSource=readFileSync(join(root,'js/market-live-v24.js'),'utf8');
 const navigationSource=readFileSync(join(root,'js/navigation-stability-v95.js'),'utf8');
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const loginSource=readFileSync(join(root,'login.html'),'utf8');
+const registerSource=readFileSync(join(root,'register.html'),'utf8');
+const forgotPasswordSource=readFileSync(join(root,'forgot-password.html'),'utf8');
+const adminLoginSource=readFileSync(join(root,'admin-login.html'),'utf8');
 const studentTwoFactorSource=readFileSync(join(root,'js/two-factor-ui-v100.js'),'utf8');
 const messageAlertSource=readFileSync(join(root,'js/message-alerts-v101.js'),'utf8');
 const walletExperienceSource=readFileSync(join(root,'js/wallet-experience-v110.js'),'utf8');
@@ -90,7 +93,7 @@ const mobileAndAccountInvariants={
   messageViewportUsesDynamicHeight:/100dvh/.test(mobileMessageSource)&&/--v93-keyboard-inset/.test(mobileMessageSource)&&/visualViewport/.test(sidebarSource),
   messageHistoryScrollsIndependently:/\.v37-messages\{[^}]*overflow-y:auto!important/.test(mobileMessageSource),
   composerRemainsPhoneReadable:/\.v93-compose-field textarea\{[^}]*font-size:16px!important/.test(mobileMessageSource)&&/safe-area-inset-bottom/.test(mobileMessageSource),
-  entryFormsAvoidPhoneZoom:/\.vl27-auth \.glass-input\{[^}]*font-size:16px!important/.test(signatureSource),
+  entryFormsAvoidPhoneZoom:/\.vl27-auth \.glass-input\{[^}]*font-size:16px!important/.test(signatureSource)&&/\.glass-input \{[\s\S]{0,220}font-size: 16px/.test(loginSource)&&/\.glass-input \{[\s\S]{0,220}font-size: 16px/.test(registerSource)&&/input\{[\s\S]{0,240}font-size:16px/.test(forgotPasswordSource)&&/\.card input\{[\s\S]{0,240}font-size:16px/.test(adminLoginSource),
   finalMobileMessageViewport:/platform-tail-v114\.css\?v=114\.4/.test(dashboard)&&/platform-bundle-v114\.js\?v=114\.12/.test(dashboard)&&/community-profile-v38\.js/.test(dashboardBundleSource)&&/grid-template-rows:54px minmax\(0,1fr\)/.test(mobileMessageFinalSource)&&/overflow-y:auto!important/.test(mobileMessageFinalSource),
   phoneDirectoryAndThreadHaveSeparateScrollOwners:/grid-template-rows:56px auto minmax\(0,1fr\)/.test(mobileFirstSource)&&/\.v38-chat>aside #v38-chat-list\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource)&&/\.v37-messages\{[\s\S]*?overflow-y:auto!important/.test(mobileFirstSource),
   mobileQualityLayer:/body > \.mobile-toggle\{display:none!important\}/.test(mobileUnifiedSource)&&/font-size:16px!important/.test(mobileUnifiedSource)&&/overflow-x:auto!important/.test(mobileUnifiedSource),
