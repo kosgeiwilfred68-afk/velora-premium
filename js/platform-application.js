@@ -98,6 +98,7 @@
   const cacheStreak=(userId,value)=>{if(!userId||!value)return null;const next=normaliseStreak(value);localStorage.setItem(streakCacheKey(userId),JSON.stringify({...next,capturedAt:Date.now()}));return next;};
   const baseApplyAccount=applyAccount;
   applyAccount=(user,hydration={})=>{baseApplyAccount(user);const known=hydration.streak?cacheStreak(user.id,hydration.streak):(cachedStreak(user.id)||normaliseStreak(null,{current:window.vlDashboardState?.streak,best:window.vlDashboardState?.bestStreak,todayActive:window.vlDashboardState?.todayActive}));window.vlDashboardState={...window.vlDashboardState,completed:Number.isFinite(Number(hydration.completed))?Number(hydration.completed):window.vlDashboardState?.completed||0,streak:known.current,bestStreak:known.best,todayActive:known.todayActive};syncStreak();};
+  const applyVerifiedLearningState=(user,payload={})=>{const current=window.vlDashboardState||{},streak=cacheStreak(user?.id||localStorage.getItem('velora-active-user-id'),payload.streak||{})||normaliseStreak(payload.streak||{}),completed=Number.isFinite(Number(payload.completedLessons))?Number(payload.completedLessons):Number(current.completed||0);applyAccount(user||JSON.parse(localStorage.getItem('velora-account')||'{}'),{streak,completed});window.vlDashboardState={...window.vlDashboardState,xp:Number(user?.xp??current.xp??0),coins:Number(user?.coins??current.coins??0),completed,streak:streak.current,bestStreak:streak.best,todayActive:streak.todayActive};syncStreak();return {completed,streak};};
   window.vlAuthModal=()=>{document.body.insertAdjacentHTML('beforeend',`<div class="vl-modal"><section class="vl-modal-card compact vl-auth"><button class="vl-modal-close" onclick="this.closest('.vl-modal').remove()">Ã—</button><div class="vl-kicker">VE LORA ACCOUNT</div><h2>Save your progress for real.</h2><p>Create an account to sync Academy rewards, profile, membership, and community activity with the platform backend.</p><div class="vl-auth-tabs"><button class="active" onclick="vlAuthMode('login',this)">Sign in</button><button onclick="vlAuthMode('register',this)">Create account</button></div><div id="vl-auth-fields"><input id="vl-auth-email" type="email" placeholder="Email address"><input id="vl-auth-password" type="password" placeholder="Password"><button class="nav-btn next" onclick="vlAuthSubmit('login')">Sign in</button></div></section></div>`);};
   window.vlAuthMode=(mode,button)=>{document.querySelectorAll('.vl-auth-tabs button').forEach(x=>x.classList.toggle('active',x===button));document.getElementById('vl-auth-fields').innerHTML=`${mode==='register'?'<input id="vl-auth-name" placeholder="Display name">':''}<input id="vl-auth-email" type="email" placeholder="Email address"><input id="vl-auth-password" type="password" placeholder="Password (10+ characters)"><button class="nav-btn next" onclick="vlAuthSubmit('${mode}')">${mode==='register'?'Create account':'Sign in'}</button>`;};
   window.vlAuthSubmit=async mode=>{try{const email=document.getElementById('vl-auth-email').value.trim(),password=document.getElementById('vl-auth-password').value;const body=mode==='register'?{name:document.getElementById('vl-auth-name').value.trim(),email,password}:{email,password};const data=await apiCall(`/auth/${mode}`,{method:'POST',body:JSON.stringify(body)});if(data.requiresEmailVerification){document.querySelector('.vl-modal')?.remove();return notify('Check your email',data.message)}localStorage.setItem('velora-session-token',data.token);await hydrateAccountDashboard();document.querySelector('.vl-modal')?.remove();notify('Account connected','Your VE LORA progress will now sync with the platform.');}catch(error){notify('Could not connect account',error.message);}};
@@ -109,23 +110,19 @@
     try{
       const data=await apiCall(`/progress/${encodeURIComponent(`${levelId}:${index}`)}`,{method:'POST'});
       const streak=cacheStreak(data.user?.id||localStorage.getItem('velora-active-user-id'),data.streak||{})||normaliseStreak(data.streak||{});
-      window.vlDashboardState={...window.vlDashboardState,streak:streak.current,bestStreak:streak.best,todayActive:streak.todayActive};
-      syncStreak();
       if(!data.awarded){
         lesson.status='completed';
         saveAcademyProgress();
-        notify('Today’s streak is active',`You are now on a ${window.vlDashboardState.streak}-day learning streak.`);
+        const verified=applyVerifiedLearningState(data.user,{streak,completedLessons:data.completedLessons});
+        notify('Today’s streak is active',`Your account shows ${verified.completed} completed lesson${verified.completed===1?'':'s'} and a ${verified.streak.current}-day learning streak.`);
         return showLevel(levelId);
       }
       lesson.xp=data.reward.xp;
       lesson.coins=data.reward.coins;
       localStorage.setItem('vl-xp',data.user.xp-data.reward.xp);
       localStorage.setItem('vl-coins',data.user.coins-data.reward.coins);
-      const nextCompleted=(window.vlDashboardState?.completed||0)+1;
-      applyAccount({...data.user,xp:data.user.xp-data.reward.xp,coins:data.user.coins-data.reward.coins},{streak,completed:nextCompleted});
       localCompleteThroughUi(levelId,index);
-      window.vlDashboardState={...window.vlDashboardState,xp:data.user.xp,coins:data.user.coins,completed:nextCompleted,streak:streak.current,bestStreak:streak.best,todayActive:streak.todayActive};
-      syncStreak();
+      applyVerifiedLearningState(data.user,{streak,completedLessons:data.completedLessons});
       if(data.newCertificates?.length)setTimeout(()=>window.vlCelebrateCertificates?.(data.newCertificates),1150);
     }catch(error){notify('Reward not saved',error.message);}
   };
