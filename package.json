@@ -11,6 +11,7 @@
     "audit:curriculum": "node tools/audit-curriculum-v26.mjs",
     "test:backend": "node tools/test-backend.mjs",
     "test:simulator": "node tools/test-simulator-ledger.mjs",
-    "test": "npm run build:dashboard && npm run audit:launch && npm run audit:accessibility && npm run test:backend && npm run test:simulator"
+    "test:routes": "node tools/test-route-stability.mjs",
+    "test": "npm run build:dashboard && npm run audit:launch && npm run audit:accessibility && npm run test:backend && npm run test:simulator && npm run test:routes"
   }
 }
