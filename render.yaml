@@ -25,6 +25,8 @@ services:
         sync: false
       - key: SUPABASE_MEDIA_BUCKET
         value: community-media
+      - key: COMMUNITY_MODE
+        value: paused
       - key: MPESA_ENV
         sync: false
       - key: MPESA_BASE_URL

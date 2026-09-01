@@ -566,7 +566,7 @@ window.vl19ReadAll=()=>{save(read().map(item=>({...item,read:true})));syncDot();
 window.vl19Delete=id=>{save(read().filter(item=>String(item.id)!==String(id)));syncDot();center()};
 window.vl19Clear=()=>{save([]);syncDot();center()};
 window.vl19CommunityRead=()=>{save(read().map(item=>item.type==='message'?{...item,read:true}:item));syncDot()};
-async function checkServer(){if(window.vl101MessageFastLane)return void setTimeout(checkServer,20000);const token=localStorage.getItem('velora-session-token');if(!token||document.hidden)return void setTimeout(checkServer,20000);try{const response=await fetch('/api/notifications',{headers:{authorization:`Bearer ${token}`}});if(!response.ok)return;const payload=await response.json(),seen=new Set(JSON.parse(localStorage.getItem(SERVER_SEEN)||'[]')),incoming=(payload.notifications||[]).filter(item=>!item.readAt&&!seen.has(item.id));if(incoming.length){const items=read();incoming.slice().reverse().forEach(item=>{items.unshift({id:item.id,title:item.title,copy:item.body,icon:item.type==='message'?'✉':'!',type:item.type||'info',time:item.createdAt,read:false});seen.add(item.id)});save(items);localStorage.setItem(SERVER_SEEN,JSON.stringify([...seen].slice(-100)));syncDot();const newest=incoming[0];show(newest.title,newest.body,newest.type==='message'?'✉':'!',{store:false,type:newest.type||'info'})}}catch{}finally{setTimeout(checkServer,20000)}}
+async function checkServer(){if(window.vlCommunityPaused)return;if(window.vl101MessageFastLane)return void setTimeout(checkServer,20000);const token=localStorage.getItem('velora-session-token');if(!token||document.hidden)return void setTimeout(checkServer,20000);try{const response=await fetch('/api/notifications',{headers:{authorization:`Bearer ${token}`}});if(!response.ok)return;const payload=await response.json(),seen=new Set(JSON.parse(localStorage.getItem(SERVER_SEEN)||'[]')),incoming=(payload.notifications||[]).filter(item=>!item.readAt&&!seen.has(item.id));if(incoming.length){const items=read();incoming.slice().reverse().forEach(item=>{items.unshift({id:item.id,title:item.title,copy:item.body,icon:item.type==='message'?'✉':'!',type:item.type||'info',time:item.createdAt,read:false});seen.add(item.id)});save(items);localStorage.setItem(SERVER_SEEN,JSON.stringify([...seen].slice(-100)));syncDot();const newest=incoming[0];show(newest.title,newest.body,newest.type==='message'?'✉':'!',{store:false,type:newest.type||'info'})}}catch{}finally{if(!window.vlCommunityPaused)setTimeout(checkServer,20000)}}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-vl19]');if(!button)return;const action=button.dataset.vl19;if(action==='close')button.closest('.vl19-center')?.remove();if(action==='read')window.vl19ReadAll();if(action==='sound')window.vlNotificationSound(!enabled());if(action==='delete')window.vl19Delete(button.dataset.id);if(action==='clear')window.vl19Clear()});
 document.addEventListener('DOMContentLoaded',()=>{syncDot();const bell=document.querySelector('.header-actions .icon-btn');if(bell)bell.addEventListener('click',event=>{event.stopImmediatePropagation();center()},true);setTimeout(checkServer,2500)},{once:true});
 })();
@@ -2822,6 +2822,9 @@ window.vl31Asset=async s=>{selected=s;await load(true)};window.vl31Frame=async f
   };
   async function poll(){
     clearTimeout(pollTimer);
+    // Community has a deliberate low-cost pause mode. Do not poll a database
+    // for chat or announcement alerts while the Community entrance is closed.
+    if(window.vlCommunityPaused)return;
     if(pollBusy){pollTimer=setTimeout(poll,ACTIVE_DELAY);return}
     const session=token();if(!session){pollTimer=setTimeout(poll,BACKGROUND_DELAY);return}
     pollBusy=true;
@@ -3038,5 +3041,51 @@ window.vl31Asset=async s=>{selected=s;await load(true)};window.vl31Frame=async f
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
   window.addEventListener('load',()=>setTimeout(restore,90),{once:true});
+})();
+;
+/* js/community-launch-hold-v118.js */
+/* VE LORA Community v118 — a safe, low-cost launch hold.
+   This replaces the social workspace without reading messages, profiles,
+   groups or announcements. Nothing is deleted; reopening only requires the
+   owner to set COMMUNITY_MODE=open on the production service. */
+(()=>{
+  'use strict';
+  window.vlCommunityPaused=true;
+  const session=()=>localStorage.getItem('velora-session-token');
+  const show=()=>{
+    if(!session())return location.replace('login.html');
+    const area=document.getElementById('content-area');
+    if(!area)return;
+    area.dataset.vlCommunityPaused='true';
+    area.innerHTML=`
+      <main class="vl2-page v37 v38 v118-community-hold" aria-labelledby="v118-title">
+        <section class="v118-hero">
+          <div class="v118-orbit v118-orbit-one" aria-hidden="true"></div>
+          <div class="v118-orbit v118-orbit-two" aria-hidden="true"></div>
+          <div class="v118-emblem" aria-hidden="true"><span>V</span></div>
+          <div class="vl2-eyebrow">VE LORA COMMUNITY</div>
+          <span class="v118-status"><i></i> PREPARING FOR LAUNCH</span>
+          <h1 id="v118-title">A better place to learn together is <em>coming soon.</em></h1>
+          <p>We are preparing Community carefully so messages, groups, profiles and announcements can reopen with the reliability learners deserve.</p>
+          <div class="v118-actions">
+            <button class="v118-primary" type="button" onclick="navigateTo('dashboard')">Continue learning <b>→</b></button>
+            <button class="v118-secondary" type="button" onclick="navigateTo('settings')">View your profile</button>
+          </div>
+        </section>
+        <section class="v118-reassurance" aria-label="What happens next">
+          <article><i aria-hidden="true">⌁</i><div><b>Your account is safe</b><p>Your personal learning progress and membership are unaffected.</p></div></article>
+          <article><i aria-hidden="true">◌</i><div><b>Community data is preserved</b><p>Existing profiles, groups, messages and announcements are securely kept for reopening.</p></div></article>
+          <article><i aria-hidden="true">✦</i><div><b>One thoughtful relaunch</b><p>Community will return when capacity is ready for a dependable student experience.</p></div></article>
+        </section>
+        <p class="v118-footnote">While Community rests, every Academy, market, simulator, wallet and account feature remains available.</p>
+      </main>`;
+  };
+  // Route recovery can call the former Community helpers after a reload. Keep
+  // all of them on this static hold rather than allowing a legacy renderer to
+  // fetch social data in the background.
+  window.renderCommunity=show;
+  window.v38Mode=show;
+  window.v38Direct=show;
+  window.v38Group=show;
 })();
 ;

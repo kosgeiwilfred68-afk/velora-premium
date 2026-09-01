@@ -42,7 +42,7 @@ const storeServer=createServer(async(req,res)=>{
   return sendJson(res,404,{error:'Mock route not found'});
 });
 await new Promise(resolve=>storeServer.listen(storePort,'127.0.0.1',resolve));
-const child=spawn(process.execPath,['backend/server.mjs'],{cwd:root,env:{...process.env,NODE_ENV:'test',PORT:String(appPort),HOST:'127.0.0.1',APP_ORIGIN:appOrigin,SESSION_SECRET:'message-store-test-session-secret-more-than-thirty-two-characters',SUPABASE_URL:storeOrigin,SUPABASE_SECRET_KEY:'test-secret',SUPABASE_MESSAGE_STORE:'active'},stdio:['ignore','pipe','pipe']});
+const child=spawn(process.execPath,['backend/server.mjs'],{cwd:root,env:{...process.env,NODE_ENV:'test',PORT:String(appPort),HOST:'127.0.0.1',APP_ORIGIN:appOrigin,SESSION_SECRET:'message-store-test-session-secret-more-than-thirty-two-characters',SUPABASE_URL:storeOrigin,SUPABASE_SECRET_KEY:'test-secret',SUPABASE_MESSAGE_STORE:'active',COMMUNITY_MODE:'open'},stdio:['ignore','pipe','pipe']});
 let output='';child.stdout.on('data',chunk=>output+=chunk);child.stderr.on('data',chunk=>output+=chunk);
 const request=async(path,{method='GET',token,body}={})=>{const response=await fetch(`${appOrigin}${path}`,{method,headers:{...(token?{authorization:`Bearer ${token}`}:{}) ,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});return{response,data:await response.json().catch(()=>({}))}};
 const expect=async(path,status,options)=>{const result=await request(path,options);assert.equal(result.response.status,status,`${path}: ${JSON.stringify(result.data)}`);return result;};

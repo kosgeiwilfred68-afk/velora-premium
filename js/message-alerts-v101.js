@@ -21,6 +21,9 @@
   };
   async function poll(){
     clearTimeout(pollTimer);
+    // Community has a deliberate low-cost pause mode. Do not poll a database
+    // for chat or announcement alerts while the Community entrance is closed.
+    if(window.vlCommunityPaused)return;
     if(pollBusy){pollTimer=setTimeout(poll,ACTIVE_DELAY);return}
     const session=token();if(!session){pollTimer=setTimeout(poll,BACKGROUND_DELAY);return}
     pollBusy=true;
