@@ -1635,7 +1635,10 @@ window.v77Decision=(b,k)=>{const l=b.closest('[data-v77]'),n=l.querySelectorAll(
   // It lets a learner return to Community immediately, then refreshes quietly
   // in the background. A different account or a new sign-in gets a different
   // key, so one learner never sees another learner's cached Community view.
-  const communityCacheKey=()=>{const session=token()?.split('.')[0]||'';return session?`velora-community:${session}`:''};
+  // v2 deliberately ignores the old cache format. Some browsers still held a
+  // multi-megabyte copy from before message avatars were compacted, which made
+  // the first Community open on a phone feel frozen even after the server fix.
+  const communityCacheKey=()=>{const session=token()?.split('.')[0]||'';return session?`velora-community:v2:${session}`:''};
   // Community used to remember its last view only for the current tab. A page
   // reload (or a phone restoring the app) therefore rebuilt the whole social
   // payload before the learner could see anything. Keep a compact, account-
