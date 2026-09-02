@@ -189,6 +189,7 @@ const checks={
     singleHeadStylesheet:/platform-head-v114\.css\?v=114\.\d+/.test(dashboard),
     singleTailStylesheet:/platform-tail-v114\.css\?v=114\.\d+/.test(dashboard),
     singleScriptBundle:/platform-bundle-v114\.js\?v=114\.\d+/.test(dashboard),
+    startupAssetHints:/rel="preconnect"\s+href="https:\/\/fonts\.googleapis\.com"/.test(dashboard)&&/rel="preconnect"\s+href="https:\/\/fonts\.gstatic\.com"\s+crossorigin/.test(dashboard)&&/rel="preload"\s+href="css\/platform-tail-v114\.css\?v=114\.\d+"\s+as="style"/.test(dashboard)&&/rel="preload"\s+href="js\/platform-bundle-v114\.js\?v=114\.\d+"\s+as="script"/.test(dashboard),
     communityIncluded:/community-profile-v38\.js/.test(dashboardBundleSource),
     singleChatSendOwner:[...communitySource.matchAll(/window\.v38Send=/g)].length===1&&[...communitySource.matchAll(/window\.v93Composer=/g)].length===1,
     routeSafetyIncluded:/route-position-v113\.js/.test(dashboardBundleSource),
