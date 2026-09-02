@@ -2,6 +2,16 @@
 
 Use this file to record real decisions and evidence. It is an approval record, not a place for API keys, passwords, codes, card details, or M-Pesa credentials.
 
+## Safe approval wording
+
+Use only the statement that matches work you are ready to do. Replace bracketed text with your real decision, but never paste credentials or personal payment details.
+
+- **Goal 2:** “I choose [M-Pesa/Stripe] as VE LORA's first live payment route. I approve the final one-time prices of [amounts], and authorize private configuration in Render.”
+- **Goal 3:** “I approve controlled low-value live payment tests for [provider]. Test success, cancellation/failure, duplicate callback protection, membership activation, Admin receipt, and refund handling.”
+- **Goal 4–5:** “I authorize qualified Kenyan legal review. I will provide final business, age, country, refund, support, and moderation decisions only after that review.”
+- **Goal 6:** “I approve an isolated, non-production backup-and-restore drill. The live database, checkout, and outbound email must not be used for the drill.”
+- **Device/review gate:** “I will complete and record representative device, security, and accessibility reviews before unrestricted public launch.”
+
 ## Goal 2 — First production payment route
 
 - [ ] I choose the first live route: **M-Pesa** / **Stripe**.
