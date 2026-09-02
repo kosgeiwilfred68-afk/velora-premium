@@ -29,10 +29,19 @@ const window = {
   vlRouteIsActive: route => route === 'simulator',
   vlApp: {
     read: () => state,
-    save: next => { state = next; }
+    save: next => { state = next; },
+    replacePaper: paper => { state = { ...state, paper }; }
   },
   toast: () => {},
   v115RefreshLedger: () => {}
+};
+const localStorage = {
+  getItem: key => key === 'velora-session-token' ? 'test-token' : null,
+  removeItem: () => {}
+};
+const fetch = async (_url, options={}) => {
+  const input=JSON.parse(options.body||'{}'),current=state.paper,amount=Number(input.amount),price=Number(input.price),notional=amount*price,fee=Number((notional*.001).toFixed(8)),cashBefore=Number(current.cash),holdingBefore=Number(current.holdings[input.symbol]||0),cashAfter=Number((input.side==='buy'?cashBefore-notional-fee:cashBefore+notional-fee).toFixed(8)),holdingAfter=Number((input.side==='buy'?holdingBefore+amount:holdingBefore-amount).toFixed(8)),order={id:`test-${current.orders.length+1}`,side:input.side,symbol:input.symbol,amount,price,fee,notional,cashBefore,cashAfter,cashChange:cashAfter-cashBefore,holdingBefore,holdingAfter,time:'test'};
+  return {ok:true,json:async()=>({paper:{...current,cash:cashAfter,holdings:{...current.holdings,[input.symbol]:holdingAfter},orders:[order,...current.orders],updatedAt:new Date().toISOString()}})};
 };
 
 const dormantLegacyWindow = {};
@@ -72,10 +81,15 @@ vm.runInNewContext(source, {
   setInterval: () => 1,
   clearInterval: () => {},
   queueMicrotask: fn => fn(),
-  alert: () => {}
+  alert: () => {},
+  localStorage,
+  fetch,
+  AbortController,
+  clearTimeout: () => {},
+  setTimeout: () => 1
 }, { filename: 'trading-desk-v5.js' });
 
-assert.equal(window.vltOrder(), true, 'a valid Explorer buy should fill');
+assert.equal(await window.vltOrder(), true, 'a valid Explorer buy should fill');
 const afterBuy = state.paper.cash;
 assert(afterBuy < 50000, 'a buy must reduce virtual cash');
 assert.equal(state.paper.holdings.BTC, 0.1, 'a buy must increase the Bitcoin holding');
@@ -83,7 +97,7 @@ assert(state.paper.orders[0].cashChange < 0, 'a buy receipt must show a negative
 
 window.vltSide('sell');
 amountInput.value = '0.1';
-assert.equal(window.vltOrder(), true, 'a held Explorer position should be sellable');
+assert.equal(await window.vltOrder(), true, 'a held Explorer position should be sellable');
 const afterSell = state.paper.cash;
 assert(afterSell > afterBuy, 'a sell must credit virtual cash rather than reduce it');
 assert.equal(state.paper.holdings.BTC, 0, 'a sell must reduce the Bitcoin holding');

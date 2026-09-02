@@ -318,9 +318,39 @@
   window.vltSelect=sym=>{const s=app();if(!canUseSymbol(s,sym))return message('Bitcoin is your Explorer market','Explorer practice is deliberately focused on Bitcoin. Premium and Pro unlock Ethereum, Solana and BNB.');selected=sym;liveRender()};window.vltSide=value=>{side=value;liveRender()};window.vltFrame=value=>{frame=value;liveRender()};
   window.vltPreview=()=>updateOrderEstimate();
   window.vltPercent=pct=>{const s=app(),p=paper(s),max=side==='buy'?p.cash/(markets[selected].price*(1+FEE_RATE)):p.holdings[selected],input=document.getElementById('vlt-amount');if(input){input.value=(max*pct).toFixed(6);vltPreview()}};
-  window.vltOrder=()=>{const input=document.getElementById('vlt-amount'),amount=Number(input?.value||0),s=app(),p=paper(s),price=markets[selected].price,notional=amount*price,fee=feeFor(notional),required=notional+fee,cashBefore=Number(p.cash),holdingBefore=Number(p.holdings[selected]||0);if(!canUseSymbol(s,selected))return message('Market unavailable on Explorer','Explorer practice is focused on Bitcoin.');if(!amount||amount<=0)return message('Enter an amount','Choose a simulated amount greater than zero.');if(side==='buy'&&required>p.cash+.001)return message('Insufficient paper cash','The amount plus the 0.10% modelled practice fee must fit in your virtual cash balance.');if(side==='sell'&&amount>p.holdings[selected]+.0000001)return message('Insufficient simulated asset',`You hold ${num(p.holdings[selected])} ${selected}.`);if(side==='buy'){p.cash=cashBefore-required;p.holdings[selected]=holdingBefore+amount}else{p.cash=cashBefore+notional-fee;p.holdings[selected]=holdingBefore-amount}p.cash=Number(p.cash.toFixed(8));p.holdings[selected]=Number(p.holdings[selected].toFixed(8));const createdAt=new Date().toISOString(),order={id:`vlt-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,side,type:'market',symbol:selected,amount,price,fillPrice:price,fee,notional,status:'filled',cashBefore,cashAfter:p.cash,cashChange:Number((p.cash-cashBefore).toFixed(8)),holdingBefore,holdingAfter:p.holdings[selected],time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),createdAt,executedAt:createdAt};p.orders.unshift(order);p.updatedAt=createdAt;save(s);message('Paper order filled',`${side==='buy'?'Bought':'Sold'} ${num(amount)} ${selected} at ${money(price)}. ${side==='buy'?'Cash after fill':'Cash credited'}: ${money(p.cash)}. No real trade was placed.`);render();return true};
+  let orderInFlight=false;
+  window.vltOrder=async()=>{
+    if(orderInFlight)return false;
+    const input=document.getElementById('vlt-amount'),amount=Number(input?.value||0),s=app(),p=paper(s),price=markets[selected].price,notional=amount*price,fee=feeFor(notional),required=notional+fee;
+    if(!canUseSymbol(s,selected))return message('Market unavailable on Explorer','Explorer practice is focused on Bitcoin.');
+    if(!amount||amount<=0)return message('Enter an amount','Choose a simulated amount greater than zero.');
+    if(side==='buy'&&required>p.cash+.001)return message('Insufficient paper cash','The amount plus the 0.10% modelled practice fee must fit in your virtual cash balance.');
+    if(side==='sell'&&amount>p.holdings[selected]+.0000001)return message('Insufficient simulated asset',`You hold ${num(p.holdings[selected])} ${selected}.`);
+    const token=localStorage.getItem('velora-session-token');
+    if(!token)return message('Sign in required','Sign in again to record this paper trade safely to your account.');
+    const button=document.querySelector('.vlt-submit');
+    orderInFlight=true;
+    if(button){button.disabled=true;button.textContent='Recording simulated order…';}
+    const controller=typeof AbortController==='function'?new AbortController():null,timeout=controller?setTimeout(()=>controller.abort(),12000):null;
+    try{
+      const response=await fetch('/api/simulator/orders',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify({symbol:selected,side,amount,price}),signal:controller?.signal});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw Error(data.error||'The simulated order could not be recorded.');
+      window.vlApp?.replacePaper?.(data.paper);
+      localStorage.removeItem('velora-simulator-v115-outbox');
+      render();
+      markLiveUi();
+      accountClarity();
+      window.v115RefreshLedger?.();
+      message('Paper order filled',`${side==='buy'?'Bought':'Sold'} ${num(amount)} ${selected} at ${money(price)}. ${side==='buy'?'Cash after fill':'Cash credited'}: ${money(data.paper.cash)}. No real trade was placed.`);
+      return true;
+    }catch(error){
+      message('Order not recorded',error.name==='AbortError'?'The connection took too long. Your balance was not changed; please try once more.':error.message);
+      if(button){button.disabled=false;button.textContent=`${side==='buy'?'Buy':'Sell'} ${selected}`;}
+      return false;
+    }finally{if(timeout)clearTimeout(timeout);orderInFlight=false;}
+  };
   function message(title,body){if(window.toast)window.toast(title,body,'◇');else alert(`${title}\n\n${body}`)}
-  const baseOrder=window.vltOrder;window.vltOrder=()=>{const filled=baseOrder();if(filled)queueMicrotask(()=>{markLiveUi();accountClarity();window.v115RefreshLedger?.()});return filled};
   const unsafeTradeRender=render;
   render=()=>{if(routeActive())unsafeTradeRender()};
   window.renderSimulator=async()=>{clearInterval(ticker);const area=document.getElementById('content-area');if(!area||!routeActive())return;const session=String(Number(area.dataset.vlSimulatorSession||0)+1);area.dataset.vlSimulatorSession=session;area.innerHTML='<div class="vl2-page vlt"><div class="vlt-panel" style="padding:30px">Loading live market reference prices…</div></div>';try{await loadLive();if(!routeActive()||area.dataset.vlSimulatorSession!==session)return;liveRender();ticker=setInterval(async()=>{if(!routeActive()||area.dataset.vlSimulatorSession!==session)return clearInterval(ticker);try{await loadLive();if(!routeActive()||area.dataset.vlSimulatorSession!==session)return clearInterval(ticker);const root=document.querySelector('#content-area .vlt');if(!root){clearInterval(ticker);return}const editing=root.contains(document.activeElement)&&document.activeElement?.matches?.('input,textarea,select,[contenteditable="true"]');if(!editing)liveRender()}catch{}},60000)}catch(error){if(!routeActive()||area.dataset.vlSimulatorSession!==session)return;area.innerHTML=`<div class="vl2-page vlt"><div class="vlt-panel" style="padding:30px"><h2>Live prices are unavailable</h2><p>${String(error.message).replace(/[&<>]/g,'')} No invented prices are shown. Check the connection and try again.</p><button class="vl2-btn" onclick="renderSimulator()">Retry live prices</button></div></div>`}};
