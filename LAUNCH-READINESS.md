@@ -1,6 +1,6 @@
 # VE LORA public launch readiness
 
-Last reviewed: 31 August 2026
+Last reviewed: 2 September 2026
 
 ## Current decision
 
@@ -16,6 +16,7 @@ The application code is suitable for continued real-user testing, but paid publi
 - Explorer, VIP Premium and VIP Pro lesson-progress permissions enforced by the server.
 - Server-recorded progress, streak activity, educational XP/VLC rewards and completion-based certificates.
 - Account-linked profile, plan, progress, safe preferences and paper-simulator state that can be restored consistently across signed-in devices; private simulator state is excluded from public Community profiles.
+- Each paper buy or sell is now recorded as one server-owned transaction before the browser updates. The receipt retains cash before/after, simulated fee, holding before/after and a transaction ID, so a stale browser or another device cannot replace a completed sell with an older balance.
 - Consolidated Coins Academy certificate plus Explorer, Premium, Pro and Curriculum Master certificates.
 - Payment webhook validation, receipt/idempotency checks and server-owned entitlement activation.
 - Authenticated Community posts, groups, direct messages, media, reports, blocking, moderation and expiring announcements.
@@ -40,7 +41,7 @@ The application code is suitable for continued real-user testing, but paid publi
 
 These cannot be completed honestly from source code alone:
 
-Live readiness checked on 31 August 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
+Live readiness checked on 2 September 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
 
 1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
