@@ -9,7 +9,19 @@
   const token=()=>localStorage.getItem('velora-session-token');
   const readSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch{return new Set()}};
   const saveSeen=seen=>localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-200)));
-  const openMessages=()=>{if(typeof window.navigateTo==='function')window.navigateTo('community');else document.querySelector('.nav-item[data-view="community"]')?.click();setTimeout(()=>window.v38Mode?.('chats'),120)};
+  const openMessages=()=>{
+    if(typeof window.navigateTo==='function')window.navigateTo('community');else document.querySelector('.nav-item[data-view="community"]')?.click();
+    // A Community navigation asks the server whether Community is available.
+    // Only switch to Chats after the real workspace exists; this avoids a
+    // notification click rendering stale chat UI over the paused screen.
+    const until=Date.now()+3500;
+    const openWhenReady=()=>{
+      if(window.vlCommunityPaused)return;
+      if(document.querySelector('#content-area .v38:not(.v118-community-hold)'))return window.v38Mode?.('chats');
+      if(Date.now()<until)setTimeout(openWhenReady,80);
+    };
+    setTimeout(openWhenReady,80);
+  };
   const nativeAlert=item=>{
     if(!document.hidden||!('Notification'in window)||Notification.permission!=='granted')return;
     try{const notice=new Notification(`VE LORA · ${item.title}`,{body:item.body||'You have a new Community update.',tag:`velora-${item.id}`,renotify:true});notice.onclick=()=>{window.focus();openMessages();notice.close()}}catch{}
@@ -23,7 +35,7 @@
     clearTimeout(pollTimer);
     // Community has a deliberate low-cost pause mode. Do not poll a database
     // for chat or announcement alerts while the Community entrance is closed.
-    if(window.vlCommunityPaused)return;
+    if(window.vlCommunityPaused){clearTimeout(pollTimer);return}
     if(pollBusy){pollTimer=setTimeout(poll,ACTIVE_DELAY);return}
     const session=token();if(!session){pollTimer=setTimeout(poll,BACKGROUND_DELAY);return}
     pollBusy=true;
@@ -46,6 +58,7 @@
   }
   const baseRender=window.renderSettings;
   if(typeof baseRender==='function')window.renderSettings=()=>{baseRender();queueMicrotask(decorateSettings)};
+  window.addEventListener('vl-community-mode',()=>{clearTimeout(pollTimer);if(!window.vlCommunityPaused)poll()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
   setTimeout(poll,350);
 })();

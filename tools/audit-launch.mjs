@@ -139,14 +139,17 @@ const learnerTwoFactorInvariants={
 const messageAlertInvariants={
   fastAuthenticatedPolling:/fetch\('\/api\/notifications'/.test(messageAlertSource)&&/authorization:`Bearer \$\{session\}`/.test(messageAlertSource),
   unreadBannerAndBackgroundOption:/window\.vlNotify/.test(messageAlertSource)&&/Notification\.requestPermission/.test(messageAlertSource)&&/openMessages/.test(messageAlertSource),
-  mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource)
+  mobileAwareIntervals:/ACTIVE_DELAY=8000/.test(messageAlertSource)&&/BACKGROUND_DELAY=25000/.test(messageAlertSource),
+  pausedCommunityStopsNotificationPolling:/if\(window\.vlCommunityPaused\)\{clearTimeout\(pollTimer\);return\}/.test(messageAlertSource),
+  notificationClickWaitsForChatWorkspace:/v38:not\(\.v118-community-hold\)/.test(messageAlertSource)&&/Date\.now\(\)<until/.test(messageAlertSource)
 };
 const communityHoldInvariants={
   holdScreenDefersToServerMode:/const savedRenderer=window\.renderCommunity/.test(communityHoldSource)&&/window\.renderCommunity=async/.test(communityHoldSource)&&/payload\.communityMode==='open'/.test(communityHoldSource),
   communityHoldAvoidsStaleRouteToken:/const mode=await communityMode\(\);\s*\/\*[\s\S]*?if\(!isStillCommunity\(\)\)return;/.test(communityHoldSource),
-  holdScreenBlocksSocialWorkWhenPaused:/window\.vlCommunityPaused=true/.test(communityHoldSource)&&/communityPaused\(\) && communityApiPath\(path\)\) return send\(res,423/.test(server),
+  holdScreenBlocksSocialWorkWhenPaused:/const setCommunityMode=mode=>\{[\s\S]*window\.vlCommunityPaused=paused/.test(communityHoldSource)&&/setCommunityMode\('paused'\)/.test(communityHoldSource)&&/communityPaused\(\) && communityApiPath\(path\)\) return send\(res,423/.test(server),
   healthExposesCommunityMode:/communityMode:communityPaused\(\)\?'paused':'open'/.test(server),
-  automatedCommunityAlertsStop:/if\(window\.vlCommunityPaused\)return/.test(messageAlertSource)&&/if\(window\.vlCommunityPaused\)return/.test(readFileSync(join(root,'js/platform-notifications-v19.js'),'utf8')),
+  automatedCommunityAlertsStop:/if\(window\.vlCommunityPaused\)\{clearTimeout\(pollTimer\);return\}/.test(messageAlertSource)&&/if\(window\.vlCommunityPaused\)return/.test(readFileSync(join(root,'js/platform-notifications-v19.js'),'utf8')),
+  pausedCommunityIsKnownBeforeNotificationPolling:/setCommunityMode\('paused'\);\s*void communityMode\(\);/.test(communityHoldSource),
   reopeningIsConfigDriven:/COMMUNITY_MODE=open/.test(server)&&/key: COMMUNITY_MODE[\s\S]{0,60}value: paused/.test(readFileSync(join(root,'render.yaml'),'utf8'))
 };
 const walletExperienceInvariants={

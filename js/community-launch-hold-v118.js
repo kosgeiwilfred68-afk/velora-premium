@@ -7,6 +7,12 @@
   const MODE_CACHE='velora-community-mode-v118',CACHE_AGE=30_000;
   const session=()=>localStorage.getItem('velora-session-token');
   const area=()=>document.getElementById('content-area');
+  const setCommunityMode=mode=>{
+    const paused=mode!=='open';
+    window.vlCommunityPaused=paused;
+    try{window.dispatchEvent(new CustomEvent('vl-community-mode',{detail:{mode,paused}}))}catch{}
+    return mode;
+  };
   const isStillCommunity=route=>{
     const root=area();
     return Boolean(root)&&document.querySelector('.nav-item[data-view="community"].active')&&(!route||root.dataset.vlRouteToken===route);
@@ -15,7 +21,7 @@
     if(!session())return location.replace('login.html');
     const root=area();
     if(!root)return;
-    window.vlCommunityPaused=true;
+    setCommunityMode('paused');
     root.dataset.vlCommunityPaused='true';
     root.innerHTML=`
       <main class="vl2-page v37 v38 v118-community-hold" aria-labelledby="v118-title">
@@ -40,8 +46,8 @@
         <p class="v118-footnote">While Community rests, every Academy, market, simulator, wallet and account feature remains available.</p>
       </main>`;
   };
-  const cachedMode=()=>{try{const saved=JSON.parse(sessionStorage.getItem(MODE_CACHE)||'null');return saved&&Date.now()-saved.checkedAt<CACHE_AGE&&['open','paused'].includes(saved.mode)?saved.mode:null}catch{return null}};
-  const remember=mode=>{try{sessionStorage.setItem(MODE_CACHE,JSON.stringify({mode,checkedAt:Date.now()}))}catch{}return mode};
+  const cachedMode=()=>{try{const saved=JSON.parse(sessionStorage.getItem(MODE_CACHE)||'null');return saved&&Date.now()-saved.checkedAt<CACHE_AGE&&['open','paused'].includes(saved.mode)?setCommunityMode(saved.mode):null}catch{return null}};
+  const remember=mode=>{try{sessionStorage.setItem(MODE_CACHE,JSON.stringify({mode,checkedAt:Date.now()}))}catch{}return setCommunityMode(mode)};
   async function communityMode(){
     const cached=cachedMode();
     if(cached)return cached;
@@ -52,6 +58,11 @@
     }catch{return remember('paused')}
   }
   const savedRenderer=window.renderCommunity;
+  // Capacity safety defaults to paused until the lightweight health check says
+  // otherwise.  That prevents every open tab from polling social endpoints
+  // while Community is intentionally held back.
+  setCommunityMode('paused');
+  void communityMode();
   window.renderCommunity=async()=>{
     if(!session())return location.replace('login.html');
     const root=area();
@@ -64,7 +75,7 @@
        check from painting Community after the learner has moved elsewhere. */
     if(!isStillCommunity())return;
     if(mode==='open'&&typeof savedRenderer==='function'){
-      window.vlCommunityPaused=false;
+      setCommunityMode('open');
       delete root.dataset.vlCommunityPaused;
       return savedRenderer();
     }
