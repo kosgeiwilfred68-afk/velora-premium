@@ -143,6 +143,7 @@ const messageAlertInvariants={
 };
 const communityHoldInvariants={
   holdScreenDefersToServerMode:/const savedRenderer=window\.renderCommunity/.test(communityHoldSource)&&/window\.renderCommunity=async/.test(communityHoldSource)&&/payload\.communityMode==='open'/.test(communityHoldSource),
+  communityHoldAvoidsStaleRouteToken:/const mode=await communityMode\(\);\s*\/\*[\s\S]*?if\(!isStillCommunity\(\)\)return;/.test(communityHoldSource),
   holdScreenBlocksSocialWorkWhenPaused:/window\.vlCommunityPaused=true/.test(communityHoldSource)&&/communityPaused\(\) && communityApiPath\(path\)\) return send\(res,423/.test(server),
   healthExposesCommunityMode:/communityMode:communityPaused\(\)\?'paused':'open'/.test(server),
   automatedCommunityAlertsStop:/if\(window\.vlCommunityPaused\)return/.test(messageAlertSource)&&/if\(window\.vlCommunityPaused\)return/.test(readFileSync(join(root,'js/platform-notifications-v19.js'),'utf8')),

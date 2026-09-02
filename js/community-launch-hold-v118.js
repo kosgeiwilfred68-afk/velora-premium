@@ -54,9 +54,15 @@
   const savedRenderer=window.renderCommunity;
   window.renderCommunity=async()=>{
     if(!session())return location.replace('login.html');
-    const root=area(),route=root?.dataset.vlRouteToken||'';
+    const root=area();
     const mode=await communityMode();
-    if(!isStillCommunity(route))return;
+    /* navigateTo is wrapped by the route-position controller, which updates
+       its token immediately after calling this asynchronous renderer.  The
+       previous token therefore belonged to the view we had just left and
+       made Community abandon a perfectly valid navigation.  The active nav
+       state is the stable ownership check: it still prevents a slow health
+       check from painting Community after the learner has moved elsewhere. */
+    if(!isStillCommunity())return;
     if(mode==='open'&&typeof savedRenderer==='function'){
       window.vlCommunityPaused=false;
       delete root.dataset.vlCommunityPaused;
