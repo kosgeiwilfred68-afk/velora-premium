@@ -110,6 +110,10 @@ assert.match(source, /Cash credited \(after fee\)/, 'the sell ticket must label 
 assert.match(source, /cash credited.*balance/, 'the order receipt must expose the cash credit and resulting paper balance');
 assert.match(source, /AVAILABLE SIMULATED CASH/, 'the prominent simulator balance must be available cash, which rises when an asset is sold');
 assert.match(source, /Total practice equity/, 'the simulator must show total equity separately from spendable cash');
+assert.match(source, /YOUR \$\{selected\} HOLDING/, 'the order desk must state the learner’s current holding for the selected coin');
+assert.match(source, /function refreshQuoteUi\(\)/, 'background quotes must update through a non-destructive UI patch');
+assert.doesNotMatch(source, /if\(!editing\)liveRender\(\)/, 'background price updates must not rebuild the simulator workspace');
+assert.match(source, /status\?\.remove\(\)/, 'the balance explanation must be removed from the rendered simulator interface');
 assert.match(source, /api\/market\/candles/, 'the simulator must request live OHLC candles rather than draw an invented price line');
 assert.match(source, /Live \$\{frame\} candles/, 'the simulator must identify its live candle timeframe');
 assert.match(source, /Live \$\{m\.name\} \$\{frame\} candlestick chart/, 'the visible simulator chart must be an OHLC candlestick chart');
