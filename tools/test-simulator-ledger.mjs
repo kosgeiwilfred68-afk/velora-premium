@@ -108,8 +108,9 @@ assert.equal((contentArea.innerHTML.match(/vlt-chart-unavailable/g) || []).lengt
 assert.equal((contentArea.innerHTML.match(/vlt-mini-chart/g) || []).length, 0, 'Explorer must not render a duplicate Bitcoin mini-chart');
 assert.match(source, /Cash credited \(after fee\)/, 'the sell ticket must label the cash credit after its modelled fee');
 assert.match(source, /cash credited.*balance/, 'the order receipt must expose the cash credit and resulting paper balance');
+assert.match(source, /AVAILABLE SIMULATED CASH/, 'the prominent simulator balance must be available cash, which rises when an asset is sold');
+assert.match(source, /Total practice equity/, 'the simulator must show total equity separately from spendable cash');
 assert.match(source, /api\/market\/candles/, 'the simulator must request live OHLC candles rather than draw an invented price line');
-assert.match(source, /Cash balance \$\{money\(p\.cash\)\}/, 'the simulator must make cash balance distinct from portfolio value');
 assert.match(source, /Live \$\{frame\} candles/, 'the simulator must identify its live candle timeframe');
 assert.match(source, /Live \$\{m\.name\} \$\{frame\} candlestick chart/, 'the visible simulator chart must be an OHLC candlestick chart');
 
