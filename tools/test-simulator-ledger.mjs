@@ -105,6 +105,8 @@ assert(state.paper.orders[0].cashChange > 0, 'a sell receipt must show a positiv
 assert.equal(state.paper.orders.length, 2, 'each fill must create a separate receipt');
 assert.equal((contentArea.innerHTML.match(/vlt-big-chart/g) || []).length, 1, 'Explorer must render one full Bitcoin chart');
 assert.equal((contentArea.innerHTML.match(/vlt-mini-chart/g) || []).length, 0, 'Explorer must not render a duplicate Bitcoin mini-chart');
+assert.match(source, /Cash credited \(after fee\)/, 'the sell ticket must label the cash credit after its modelled fee');
+assert.match(source, /cash credited.*balance/, 'the order receipt must expose the cash credit and resulting paper balance');
 
 console.log(JSON.stringify({
   passed: true,
