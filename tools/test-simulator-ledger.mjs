@@ -103,10 +103,15 @@ assert(afterSell > afterBuy, 'a sell must credit virtual cash rather than reduce
 assert.equal(state.paper.holdings.BTC, 0, 'a sell must reduce the Bitcoin holding');
 assert(state.paper.orders[0].cashChange > 0, 'a sell receipt must show a positive cash movement');
 assert.equal(state.paper.orders.length, 2, 'each fill must create a separate receipt');
-assert.equal((contentArea.innerHTML.match(/vlt-big-chart/g) || []).length, 1, 'Explorer must render one full Bitcoin chart');
+assert.equal((contentArea.innerHTML.match(/vlt-big-chart/g) || []).length, 0, 'the offline fixture must not invent a candlestick chart when it has no OHLC provider response');
+assert.equal((contentArea.innerHTML.match(/vlt-chart-unavailable/g) || []).length, 1, 'the simulator must show an honest chart-data state before live candles arrive');
 assert.equal((contentArea.innerHTML.match(/vlt-mini-chart/g) || []).length, 0, 'Explorer must not render a duplicate Bitcoin mini-chart');
 assert.match(source, /Cash credited \(after fee\)/, 'the sell ticket must label the cash credit after its modelled fee');
 assert.match(source, /cash credited.*balance/, 'the order receipt must expose the cash credit and resulting paper balance');
+assert.match(source, /api\/market\/candles/, 'the simulator must request live OHLC candles rather than draw an invented price line');
+assert.match(source, /Cash balance \$\{money\(p\.cash\)\}/, 'the simulator must make cash balance distinct from portfolio value');
+assert.match(source, /Live \$\{frame\} candles/, 'the simulator must identify its live candle timeframe');
+assert.match(source, /Live \$\{m\.name\} \$\{frame\} candlestick chart/, 'the visible simulator chart must be an OHLC candlestick chart');
 
 console.log(JSON.stringify({
   passed: true,
