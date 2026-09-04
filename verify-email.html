@@ -16,7 +16,7 @@
     <section>
       <div class="mark" id="mark">✦</div>
       <h1 id="title">Verifying your email…</h1>
-      <p id="copy">Please keep this page open while VE LORA confirms your secure link.</p>
+      <p id="copy">Please keep this page open while CRESTELIER confirms your secure link.</p>
       <div class="status" id="status" role="status" aria-live="polite">Checking verification link…</div>
       <a href="login.html" id="action" hidden>Continue to sign in</a>
     </section>
@@ -25,8 +25,8 @@
   <script>
     (async()=>{
       const token=new URLSearchParams(location.search).get('token'),status=document.getElementById('status'),title=document.getElementById('title'),copy=document.getElementById('copy'),action=document.getElementById('action'),mark=document.getElementById('mark');
-      if(!token){title.textContent='Verification link missing';copy.textContent='Open the complete link from your VE LORA email.';status.textContent='This page needs a secure verification token.';status.className='status error';action.hidden=false;return}
-      try{const response=await fetch('/api/auth/email/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Email verification failed.');localStorage.setItem('velora-session-token',data.token);localStorage.setItem('velora-account',JSON.stringify(data.user));title.textContent='Email verified';copy.textContent='Your Explorer account and learning workspace are ready.';status.textContent=data.message;status.className='status success';mark.textContent='✓';action.href='velora-dashboard-upgraded.html';action.textContent='Open my dashboard';action.hidden=false;history.replaceState(null,'','verify-email.html')}catch(error){title.textContent='Link could not be verified';copy.textContent='The link may have expired or already been used.';status.textContent=error.message;status.className='status error';mark.textContent='!';action.hidden=false}}
+      if(!token){title.textContent='Verification link missing';copy.textContent='Open the complete link from your CRESTELIER email.';status.textContent='This page needs a secure verification token.';status.className='status error';action.hidden=false;return}
+      try{const response=await fetch('/api/auth/email/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Email verification failed.');localStorage.setItem('velora-session-token',data.token);localStorage.setItem('velora-account',JSON.stringify(data.user));title.textContent='Email verified';copy.textContent='Your Explorer account and learning workspace are ready.';status.textContent='Verified securely. Opening your dashboard…';status.className='status success';mark.textContent='✓';action.href='velora-dashboard-upgraded.html';action.textContent='Open my dashboard now';action.hidden=false;history.replaceState(null,'','verify-email.html');setTimeout(()=>location.replace('velora-dashboard-upgraded.html?verified=1'),700)}catch(error){title.textContent='Link could not be verified';copy.textContent='The link may have expired or already been used.';status.textContent=error.message;status.className='status error';mark.textContent='!';action.hidden=false}}
     )();
   </script>
 </body>
