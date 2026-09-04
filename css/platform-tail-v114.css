@@ -1406,3 +1406,17 @@ html.crestelier-brand .brand b {
   letter-spacing: .045em;
 }
 
+/* Standalone account and policy pages previously painted their crest in CSS. */
+html.crestelier-brand .shell .brand .mark,
+html.crestelier-brand .top .brand .mark {
+  background:
+    url('../assets/crestelier-mark-v1.png') center / 72% no-repeat,
+    linear-gradient(145deg, rgba(116, 80, 218, .30), rgba(70, 43, 163, .48)) !important;
+  color: transparent !important;
+}
+
+/* This watermark is rendered by a legacy dashboard skin, not by the DOM text layer. */
+html.crestelier-brand .v85-welcome::after {
+  content: 'CRESTELIER' !important;
+}
+
