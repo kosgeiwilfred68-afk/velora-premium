@@ -78,7 +78,7 @@ services:
       - key: ADMIN_EMAILS
         sync: false
       - key: SUPPORT_EMAIL
-        value: veloraassistant3@gmail.com
+        value: crestelierassistant@gmail.com
       - key: PAYMENT_E2E_VERIFIED_AT
         sync: false
       - key: LEGAL_APPROVED_AT

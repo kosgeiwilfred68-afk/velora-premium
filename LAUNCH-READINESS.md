@@ -44,7 +44,7 @@ These cannot be completed honestly from source code alone:
 
 Live readiness checked on 2 September 2026 confirms production runtime, HTTPS, session secret, database, transactional email configuration, support contact configuration and market data. It still reports payment configuration, payment-flow verification, legal approval, backup restore, physical-device matrix, independent security review and independent accessibility review as incomplete.
 
-1. Confirm that `veloraassistant3@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
+1. Confirm that `crestelierassistant@gmail.com` is monitored and receives a successful external test message; it is configured as `SUPPORT_EMAIL`.
 2. Complete at least one production payment route: either all required Stripe product/webhook values or all required production Daraja values.
 3. Run successful and failed end-to-end payment tests, including duplicate callbacks, cancellation, entitlement activation and the refund workflow.
 4. Have a qualified Kenyan legal professional approve the Terms, Privacy, Refund, Disclaimer and Community Guidelines pages and replace every draft marker.
