@@ -432,12 +432,10 @@ function issueEligibleCertificates(db,user){
 const streakDate=value=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)),read=type=>parts.find(x=>x.type===type)?.value;return `${read('year')}-${read('month')}-${read('day')}`};
 const streakNumber=key=>Math.floor(Date.parse(`${key}T12:00:00Z`)/86400000);
 function learningStreak(db,userId){
-  const records=[...db.progress.filter(item=>item.userId===userId&&item.completedAt),...(db.learningActivity||[]).filter(item=>item.userId===userId&&item.createdAt).map(item=>({completedAt:item.createdAt}))],days=[...new Set(records.map(item=>streakDate(item.completedAt)))].sort();
-  if(!days.length)return {current:0,best:0,todayActive:false,activeDays:0,lastActiveAt:null};
-  let best=1,run=1;for(let index=1;index<days.length;index++){run=streakNumber(days[index])-streakNumber(days[index-1])===1?run+1:1;best=Math.max(best,run)}
-  const today=streakDate(new Date()),yesterday=streakDate(new Date(Date.now()-86400000)),latest=days.at(-1);let current=latest===today||latest===yesterday?1:0;
-  if(current)for(let index=days.length-1;index>0;index--){if(streakNumber(days[index])-streakNumber(days[index-1])!==1)break;current++}
-  const last=records.sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt))[0];return {current,best,todayActive:latest===today,activeDays:days.length,lastActiveAt:last?.completedAt||null};
+  const user=db.users.find(item=>item.id===userId),records=[...db.progress.filter(item=>item.userId===userId&&item.completedAt),...(db.learningActivity||[]).filter(item=>item.userId===userId&&item.createdAt).map(item=>({completedAt:item.createdAt}))],days=[...new Set(records.map(item=>streakDate(item.completedAt)))].sort(),starts=[user?.createdAt,...records.map(item=>item.completedAt)].filter(value=>Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(a)-Date.parse(b));
+  if(!starts.length)return {current:0,best:0,todayActive:false,activeDays:0,lastActiveAt:null,startedAt:null,countsCalendarDays:true};
+  const startedAt=starts[0],startedDay=streakDate(startedAt),today=streakDate(new Date()),current=Math.max(1,streakNumber(today)-streakNumber(startedDay)+1),latest=days.at(-1),last=records.sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt))[0];
+  return {current,best:current,todayActive:latest===today,activeDays:days.length,lastActiveAt:last?.completedAt||null,startedAt,countsCalendarDays:true};
 }
 function recordLearningDay(db,userId,lessonId){db.learningActivity||=[];const today=streakDate(new Date()),exists=db.learningActivity.some(item=>item.userId===userId&&streakDate(item.createdAt)===today);if(exists)return false;db.learningActivity.push({id:id('activity'),userId,lessonId,createdAt:new Date().toISOString()});return true}
 

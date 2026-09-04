@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/platform-head-v114.css?v=114.4">
     <!-- Start fetching the existing application layer during first paint, especially on mobile connections. -->
     <link rel="preload" href="css/platform-tail-v114.css?v=114.7" as="style">
-    <link rel="preload" href="js/platform-bundle-v114.js?v=114.25" as="script">
+    <link rel="preload" href="js/platform-bundle-v114.js?v=114.26" as="script">
     <style>
         :root {
             --bg-primary: #0B0F1A;
@@ -1629,7 +1629,7 @@
                     </div>
                     <div class="stat-item">
                         <div class="stat-icon streak">&#128293;</div>
-                        <span>0 Day Streak</span>
+                        <span>0 Journey Days</span>
                     </div>
                 </div>
 
@@ -2179,12 +2179,12 @@
                                 <div class="stat-card-icon green">&#128293;</div>
                                 <div>
                                     <div class="stat-card-title">${account.streak || 0} Days</div>
-                                    <div class="stat-card-label">Current Streak</div>
+                                    <div class="stat-card-label">Learning Journey</div>
                                 </div>
                             </div>
                             <div class="stat-card-progress">
-                                <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width:${Math.min(100,(account.streak||0)*10)}%"></div></div>
-                                <div class="progress-text">${account.todayActive ? 'Today is secured—return tomorrow to extend it' : account.streak ? 'Complete one lesson today to protect your streak' : 'Complete a lesson to begin your streak'}</div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width:${Math.min(100,((account.streak||0)/30)*100)}%"></div></div>
+                                <div class="progress-text">Every calendar day counts. Learn at your own pace—your journey never resets.</div>
                             </div>
                         </div>
                     </div>
@@ -2784,6 +2784,6 @@
 <script src="js/route-position-v113.js?v=113.2"></script>
     -->
 <link rel="stylesheet" href="css/platform-tail-v114.css?v=114.7">
-<script src="js/platform-bundle-v114.js?v=114.25"></script>
+<script src="js/platform-bundle-v114.js?v=114.26"></script>
 </body>
 </html>
