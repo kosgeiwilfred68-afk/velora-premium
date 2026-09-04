@@ -1,0 +1,34 @@
+/* CRESTELIER brand mark placement and legacy-class compatibility. */
+:root {
+  --crestelier-ink: #090d1a;
+  --crestelier-violet: #7450da;
+  --crestelier-gold: #f2bd53;
+}
+
+html.crestelier-brand img[data-crestelier-mark="true"],
+html.crestelier-brand img[src*="crestelier-mark-v1"] {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(116, 80, 218, .26));
+}
+
+html.crestelier-brand .vl-inline-mark {
+  border-radius: 9px;
+}
+
+html.crestelier-brand .logo-icon img {
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  object-fit: contain;
+}
+
+html.crestelier-brand .admin-shell-brand .vl-brand-mark,
+html.crestelier-brand .brand .vl-brand-mark {
+  padding: 7%;
+}
+
+html.crestelier-brand .logo-text,
+html.crestelier-brand .admin-shell-brand b,
+html.crestelier-brand .brand b {
+  letter-spacing: .045em;
+}

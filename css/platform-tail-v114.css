@@ -1370,3 +1370,39 @@ body.light-theme .v118-community-hold,body[data-theme="light"] .v118-community-h
 @media(max-width:980px){.v115-summary{grid-template-columns:repeat(2,1fr)}.v115-controls{flex-wrap:wrap}.v115-search{order:3;width:100%;min-width:0}.v115-row{grid-template-columns:1.4fr 1.1fr 1fr 1fr}.v115-row .v115-cell:nth-of-type(3){display:none}.v115-row time{justify-self:start;text-align:left}}
 @media(max-width:620px){.v115-ledger{margin-inline:-2px;padding:16px}.v115-ledger-head{flex-direction:column}.v115-ledger-head aside{justify-items:start}.v115-summary{grid-template-columns:1fr 1fr}.v115-summary article{min-height:94px}.v115-controls{align-items:stretch}.v115-filters{display:grid;grid-template-columns:1fr 1fr}.v115-filters button,.v115-export{width:100%}.v115-row{grid-template-columns:1fr 1fr;gap:10px;padding:14px 2px}.v115-direction{grid-column:1/-1}.v115-row .v115-cell:nth-of-type(3){display:block}.v115-row time{grid-column:1/-1}.v115-pro-foot{align-items:stretch;flex-direction:column}.v115-pro-foot button{width:100%}}
 
+/* css/crestelier-brand-v1.css */
+/* CRESTELIER brand mark placement and legacy-class compatibility. */
+:root {
+  --crestelier-ink: #090d1a;
+  --crestelier-violet: #7450da;
+  --crestelier-gold: #f2bd53;
+}
+
+html.crestelier-brand img[data-crestelier-mark="true"],
+html.crestelier-brand img[src*="crestelier-mark-v1"] {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(116, 80, 218, .26));
+}
+
+html.crestelier-brand .vl-inline-mark {
+  border-radius: 9px;
+}
+
+html.crestelier-brand .logo-icon img {
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  object-fit: contain;
+}
+
+html.crestelier-brand .admin-shell-brand .vl-brand-mark,
+html.crestelier-brand .brand .vl-brand-mark {
+  padding: 7%;
+}
+
+html.crestelier-brand .logo-text,
+html.crestelier-brand .admin-shell-brand b,
+html.crestelier-brand .brand b {
+  letter-spacing: .045em;
+}
+

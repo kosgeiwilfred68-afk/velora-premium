@@ -6,7 +6,8 @@ import { execFile } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env, launchReadiness, providerStatus } from './config.mjs';
-import { createCheckout, createMpesaCheckout, marketCandles, marketPrices, paymentOptions, sendAdminLoginCode, sendEmailVerification, sendPasswordResetEmail, sendStudentSecurityCode, sendWelcomeEmail } from './providers.mjs';
+import { createCheckout, createMpesaCheckout, marketCandles, marketPrices, paymentOptions } from './providers.mjs';
+import { sendAdminLoginCode, sendEmailVerification, sendPasswordResetEmail, sendStudentSecurityCode, sendWelcomeEmail } from './crestelier-emails.mjs';
 import { pricingConfig, pricingQuote, stripePriceId } from './pricing.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -51,7 +52,7 @@ function rewardFor(lessonId, user) {
   if (tierRank[accessPlan(user)] < tierRank[tier]) return { denied: tier };
   return { xp: tier === 'pro' ? 100 : tier === 'premium' ? 75 : 50, coins: tier === 'pro' ? 30 : tier === 'premium' ? 20 : 12 };
 }
-const initialDb = { users: [], groups: [{ id: 'global', name: 'VE LORA Lounge', private: false, members: [] }, { id: 'markets', name: 'Market Study Room', private: false, members: [] }, { id: 'vip-lab', name: 'VIP Practice Lab', private: true, tier: 'premium', members: [] }], messages: [], progress: [], certificates: [], notifications: [], purchases: [], emailVerifications: [], reports: [], feedback: [], audit: [], adminSecurity: [], adminEmailChallenges: [] };
+const initialDb = { users: [], groups: [{ id: 'global', name: 'CRESTELIER Lounge', private: false, members: [] }, { id: 'markets', name: 'Market Study Room', private: false, members: [] }, { id: 'vip-lab', name: 'VIP Practice Lab', private: true, tier: 'premium', members: [] }], messages: [], progress: [], certificates: [], notifications: [], purchases: [], emailVerifications: [], reports: [], feedback: [], audit: [], adminSecurity: [], adminEmailChallenges: [] };
 const clone = value => JSON.parse(JSON.stringify(value));
 const supabaseServerKey = () => env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 const cloudDatabaseConfigured = () => Boolean(env.SUPABASE_URL && supabaseServerKey());
@@ -411,7 +412,7 @@ const certificateCatalog = {
   explorer: { title:'Explorer Certificate', courses:['crypto-basics','blockchain','wallet-security','market-vocab'] },
   premium: { title:'VIP Premium Certificate', courses:['technical-analysis','candlestick','risk-management','trading-psychology'] },
   pro: { title:'VIP Pro Certificate', courses:['institutional','smart-money','ai-trading','mastery-lab'] },
-  coins: { title:'VE LORA Coins Academy Certificate', courses:['bitcoin-academy','ethereum-academy','solana-academy','bnb-academy','meme-academy'] }
+  coins: { title:'CRESTELIER Coins Academy Certificate', courses:['bitcoin-academy','ethereum-academy','solana-academy','bnb-academy','meme-academy'] }
 };
 const expectedLessons = courses => courses.flatMap(course => Array.from({length:12},(_,index)=>`${course}:${index}`));
 const certificateRequirements = id => id === 'master' ? Object.values(certificateCatalog).flatMap(item=>expectedLessons(item.courses)) : expectedLessons(certificateCatalog[id].courses);
@@ -420,7 +421,7 @@ function issueEligibleCertificates(db,user){
   for(const certificateId of [...Object.keys(certificateCatalog),'master']){
     if(db.certificates.some(item=>item.userId===user.id&&item.certificateId===certificateId))continue;
     if(!certificateRequirements(certificateId).every(lessonId=>completed.has(lessonId)))continue;
-    const details=certificateId==='master'?{title:'VE LORA Curriculum Master'}:certificateCatalog[certificateId],issuedAt=new Date().toISOString();
+    const details=certificateId==='master'?{title:'CRESTELIER Curriculum Master'}:certificateCatalog[certificateId],issuedAt=new Date().toISOString();
     const record={id:id('cert'),certificateId,userId:user.id,learnerName:user.name,title:details.title,issuedAt,verificationId:`VL-${randomBytes(8).toString('hex').toUpperCase()}`};
     db.certificates.push(record);newlyIssued.push(record);
     db.notifications.push({id:id('notice'),userId:user.id,type:'certificate',title:`${details.title} earned`,body:'Your verified certificate is now available in the Certificate Vault.',readAt:null,createdAt:issuedAt});
@@ -740,9 +741,11 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 const staticCachePolicy = extension => ['.js','.css','.svg','.png','.jpg','.jpeg','.webp'].includes(extension) ? 'public, max-age=300, stale-while-revalidate=86400' : 'no-store, max-age=0';
 const compressibleStatic = extension => ['.html','.js','.css','.json','.svg'].includes(extension);
-async function staticFile(req, res, pathname) { const requested = pathname === '/' ? '/index.html' : pathname; const file = normalize(join(root, requested)); if (!file.startsWith(root)) return send(res, 403, { error: 'Forbidden.' }); try { await access(file); const raw = await readFile(file),extension=extname(file),gzip=compressibleStatic(extension)&&/\bgzip\b/i.test(String(req.headers['accept-encoding']||'')),content=gzip?gzipSync(raw):raw; res.writeHead(200, { ...securityHeaders,'content-type': mime[extension] || 'application/octet-stream', 'cache-control':staticCachePolicy(extension),'vary':'Accept-Encoding','content-length':content.length,...(gzip?{'content-encoding':'gzip'}:{}),'x-request-id':res._requestId||'' }); res.end(content); } catch { send(res, 404, { error: 'File not found.' }); } }
+const crestelierBrandAssets='<link rel="stylesheet" href="css/crestelier-brand-v1.css?v=1"><script src="js/crestelier-brand-v1.js?v=1"></script>';
+function brandHtml(raw,requested){const html=raw.toString('utf8');if(requested==='/velora-dashboard-upgraded.html'||html.includes('crestelier-brand-v1'))return html;return html.includes('</head>')?html.replace('</head>',`${crestelierBrandAssets}</head>`):html;}
+async function staticFile(req, res, pathname) { const requested = pathname === '/' ? '/index.html' : pathname; const file = normalize(join(root, requested)); if (!file.startsWith(root)) return send(res, 403, { error: 'Forbidden.' }); try { await access(file); const extension=extname(file); let raw=await readFile(file); if(extension==='.html')raw=Buffer.from(brandHtml(raw,requested),'utf8'); const gzip=compressibleStatic(extension)&&/\bgzip\b/i.test(String(req.headers['accept-encoding']||'')),content=gzip?gzipSync(raw):raw; res.writeHead(200, { ...securityHeaders,'content-type': mime[extension] || 'application/octet-stream', 'cache-control':staticCachePolicy(extension),'vary':'Accept-Encoding','content-length':content.length,...(gzip?{'content-encoding':'gzip'}:{}),'x-request-id':res._requestId||'' }); res.end(content); } catch { send(res, 404, { error: 'File not found.' }); } }
 createServer(async (req, res) => { let url;req._requestId=id('req');res._requestId=req._requestId;try { if (req.method === 'OPTIONS') return send(res, 204, {}); url = new URL(req.url, `http://${req.headers.host}`); if (url.pathname.startsWith('/api/')) { const requiresFreshState=mutatesState(req.method,url.pathname),work=()=>api(req,res,url.pathname,url.searchParams,{freshDatabase:requiresFreshState});return requiresFreshState?await serializeMutation(work):await work(); } return await staticFile(req,res, url.pathname); } catch (error) { recordServerError(error,req,url?.pathname||req.url);send(res, 500, { error: 'The request could not be completed. Please try again.',requestId:req._requestId }); } }).listen(port, host, () => {
   const localUrl=env.START_PAGE==='admin'?`http://${host}:${port}/admin-login.html`:`http://${host}:${port}/login.html`;
-  console.log(`VE LORA is running at ${localUrl}`);
-  if(env.OPEN_BROWSER==='1' && process.platform==='win32')execFile('rundll32.exe',['url.dll,FileProtocolHandler',localUrl],{windowsHide:true},error=>{if(error)console.error('Open VE LORA:',error.message)});
+  console.log(`CRESTELIER is running at ${localUrl}`);
+  if(env.OPEN_BROWSER==='1' && process.platform==='win32')execFile('rundll32.exe',['url.dll,FileProtocolHandler',localUrl],{windowsHide:true},error=>{if(error)console.error('Open CRESTELIER:',error.message)});
 });
