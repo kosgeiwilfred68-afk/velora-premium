@@ -75,6 +75,16 @@ services:
         sync: false
       - key: RESEND_FROM
         sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       - key: ADMIN_EMAILS
         sync: false
       - key: SUPPORT_EMAIL

@@ -9,6 +9,9 @@ async function localEnv(){try{const raw=await readFile(join(here,'..','.env'),'u
 const fileEnv=String(process.env.NODE_ENV||'').toLowerCase()==='test'?{}:await localEnv();
 export const env=new Proxy({}, {get:(_,key)=>process.env[key]||fileEnv[key]||''});
 const supabaseServerKey=()=>env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
+export const resendEmailConfigured=()=>Boolean(env.RESEND_API_KEY&&env.RESEND_FROM);
+export const smtpEmailConfigured=()=>Boolean(env.SMTP_HOST&&env.SMTP_USER&&env.SMTP_PASS);
+export const transactionalEmailConfigured=()=>resendEmailConfigured()||smtpEmailConfigured();
 export const providerStatus=()=>({
   database:Boolean(env.SUPABASE_URL&&supabaseServerKey()),
   realtime:Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY),
@@ -16,7 +19,7 @@ export const providerStatus=()=>({
   payments:Boolean((env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PREMIUM_PRICE_ID&&env.STRIPE_PRO_PRICE_ID)||(env.MPESA_CONSUMER_KEY&&env.MPESA_CONSUMER_SECRET&&env.MPESA_SHORTCODE&&env.MPESA_PASSKEY&&env.MPESA_CALLBACK_URL&&env.MPESA_CALLBACK_TOKEN)),
   stripe:Boolean(env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PREMIUM_PRICE_ID&&env.STRIPE_PRO_PRICE_ID),
   mpesa:Boolean(env.MPESA_CONSUMER_KEY&&env.MPESA_CONSUMER_SECRET&&env.MPESA_SHORTCODE&&env.MPESA_PASSKEY&&env.MPESA_CALLBACK_URL&&env.MPESA_CALLBACK_TOKEN),
-  email:Boolean(env.RESEND_API_KEY&&env.RESEND_FROM),
+  email:transactionalEmailConfigured(),
   markets:true
 });
 const verifiedDate=value=>{

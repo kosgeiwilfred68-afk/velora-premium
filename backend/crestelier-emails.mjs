@@ -1,11 +1,63 @@
-import { env } from './config.mjs';
+import { env, resendEmailConfigured, smtpEmailConfigured } from './config.mjs';
+import tls from 'node:tls';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 
 const emailShell = ({ eyebrow, title, content }) => `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:34px;background:#0b1120;color:#eef1f8;border:1px solid #2c3851;border-radius:20px"><div style="color:#c3a4ff;font-weight:900;letter-spacing:2px">${eyebrow}</div><h1 style="font-size:25px;line-height:1.25">${title}</h1>${content}</div>`;
 
-async function deliver({ to, subject, html, idempotencyKey }) {
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM) return { configured: false };
+const cleanHeader=value=>String(value||'').replace(/[\r\n]+/g,' ').trim();
+const smtpAddress=value=>{
+  const match=String(value||'').match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/)||String(value||'').match(/([^<>\s]+@[^<>\s]+)/);
+  return match?match[1]:'';
+};
+const smtpReply=(socket,buffer)=>new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{cleanup();reject(Error('SMTP timed out while sending the verification email.'))},15_000);
+  const cleanup=()=>{clearTimeout(timeout);socket.off('data',onData);socket.off('error',onError)};
+  const onError=error=>{cleanup();reject(error)};
+  const onData=chunk=>{
+    buffer.value+=chunk.toString('utf8');
+    const lines=buffer.value.split(/\r?\n/);
+    buffer.value=lines.pop()||'';
+    for(const line of lines){
+      if(!/^\d{3}[ -]/.test(line))continue;
+      if(line[3]===' '){cleanup();resolve({code:Number(line.slice(0,3)),line})}
+    }
+  };
+  socket.on('data',onData);socket.once('error',onError);
+});
+const smtpExpect=async(socket,buffer,command,accepted)=>{
+  if(command)socket.write(`${command}\r\n`);
+  const reply=await smtpReply(socket,buffer);
+  if(!accepted.includes(reply.code))throw Error(`SMTP rejected email delivery (${reply.code}).`);
+  return reply;
+};
+async function deliverViaSmtp({to,subject,html,idempotencyKey}){
+  const host=String(env.SMTP_HOST||'').trim(),port=Math.max(1,Math.min(65535,Number(env.SMTP_PORT)||465));
+  const username=String(env.SMTP_USER||'').trim(),password=String(env.SMTP_PASS||'').replace(/\s/g,''),from=cleanHeader(env.SMTP_FROM||username),fromAddress=smtpAddress(from);
+  if(!host||!username||!password||!fromAddress)return{configured:false};
+  const recipient=smtpAddress(to);if(!recipient)throw Error('SMTP recipient is invalid.');
+  const socket=tls.connect({host,port,servername:host,rejectUnauthorized:true});
+  const buffer={value:''};
+  try{
+    await smtpExpect(socket,buffer,null,[220]);
+    await smtpExpect(socket,buffer,'EHLO crestelier.app',[250]);
+    await smtpExpect(socket,buffer,'AUTH LOGIN',[334]);
+    await smtpExpect(socket,buffer,Buffer.from(username).toString('base64'),[334]);
+    await smtpExpect(socket,buffer,Buffer.from(password).toString('base64'),[235]);
+    await smtpExpect(socket,buffer,`MAIL FROM:<${fromAddress}>`,[250]);
+    await smtpExpect(socket,buffer,`RCPT TO:<${recipient}>`,[250,251]);
+    await smtpExpect(socket,buffer,'DATA',[354]);
+    const encoded=Buffer.from(String(html),'utf8').toString('base64').match(/.{1,76}/g)?.join('\r\n')||'';
+    const message=[`From: ${from}`,`To: ${recipient}`,`Subject: ${cleanHeader(subject)}`,'MIME-Version: 1.0','Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64',`Message-ID: <${cleanHeader(idempotencyKey)}@crestelier.app>`,'',encoded,'.'].join('\r\n');
+    await smtpExpect(socket,buffer,message,[250]);
+    await smtpExpect(socket,buffer,'QUIT',[221]);
+    return{configured:true,provider:'smtp'};
+  }catch(error){
+    console.error('Transactional SMTP delivery failed:',error.message);
+    throw error;
+  }finally{socket.destroy()}
+}
+async function deliverViaResend({ to, subject, html, idempotencyKey }) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -15,8 +67,21 @@ async function deliver({ to, subject, html, idempotencyKey }) {
     },
     body: JSON.stringify({ from: env.RESEND_FROM, to: [to], subject, html })
   });
-  if (!response.ok) throw Error(`Email provider returned ${response.status}.`);
-  return { configured: true, id: (await response.json()).id };
+  if (!response.ok) {
+    const details=await response.json().catch(()=>({}));
+    const message=cleanHeader(details.message||details.name||'Unknown provider error').slice(0,240);
+    console.error(`Transactional Resend delivery failed (${response.status}): ${message}`);
+    throw Error(`Email provider returned ${response.status}.`);
+  }
+  return { configured: true, provider:'resend', id: (await response.json()).id };
+}
+async function deliver(message) {
+  // A configured SMTP sender is preferred for the early CRESTELIER launch. It
+  // avoids Resend's test-domain recipient restriction while retaining Resend as
+  // the domain-based provider once a custom domain is verified.
+  if(smtpEmailConfigured())return deliverViaSmtp(message);
+  if(resendEmailConfigured())return deliverViaResend(message);
+  return { configured: false };
 }
 
 const primaryButton = (href, label) => `<a href="${escapeHtml(href)}" style="display:inline-block;margin:18px 0;padding:13px 20px;border-radius:10px;background:linear-gradient(135deg,#8158e7,#5a37cc);color:white;text-decoration:none;font-weight:800">${label}</a>`;
