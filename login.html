@@ -230,8 +230,9 @@
         const rememberedEmail = localStorage.getItem('velora-remembered-email');
         if (rememberedEmail) { loginEmail.value = rememberedEmail; document.getElementById('rememberEmail').checked = true; }
 
-        // Start VE LORA opens this page first. Restore a valid saved session
-        // automatically so returning learners go straight to their dashboard.
+        // A saved session is convenient, but must never prevent a learner from
+        // logging in when a hosted service is waking up or a token is stale.
+        let restoreController = null;
         const restoreSavedAccount = async () => {
             if (new URLSearchParams(window.location.search).get('switch') === '1') {
                 localStorage.removeItem('velora-session-token');
@@ -242,23 +243,37 @@
             if (!token) return;
             const message = document.getElementById('loginMessage');
             const submitButton = document.querySelector('#loginForm button[type="submit"]');
-            message.textContent = 'Restoring your VE LORA account...';
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 4000);
+            restoreController = controller;
+            message.textContent = 'Checking your saved CRESTELIER sign-in…';
             message.className = 'form-message show';
-            submitButton.disabled = true;
             try {
-                const response = await fetch(`${veloraApi}/api/me`, { headers:{ Authorization:`Bearer ${token}` } });
+                const response = await fetch(`${veloraApi}/api/me`, { headers:{ Authorization:`Bearer ${token}` }, signal:controller.signal });
                 const data = await response.json().catch(() => ({}));
-                if (!response.ok || !data.user) throw new Error('Saved session expired.');
+                if (!response.ok || !data.user) {
+                    // Clear only a confirmed-expired session. A timeout or a
+                    // temporary network problem must not sign a learner out.
+                    if ([401,403].includes(response.status)) {
+                        localStorage.removeItem('velora-session-token');
+                        localStorage.removeItem('velora-account');
+                    }
+                    return;
+                }
                 localStorage.setItem('velora-account', JSON.stringify(data.user));
                 const requestedPage = new URLSearchParams(window.location.search).get('next');
                 const destination = requestedPage === 'admin' && data.user.role === 'admin' ? 'admin.html' : 'velora-dashboard-upgraded.html';
                 window.location.replace(`${veloraServer}/${destination}`);
-            } catch {
-                localStorage.removeItem('velora-session-token');
-                localStorage.removeItem('velora-account');
-                message.textContent = 'Please log in to continue.';
-                message.className = 'form-message';
-                submitButton.disabled = false;
+            } catch (error) {
+                if (error?.name !== 'AbortError') console.warn('Saved sign-in check was unavailable.', error);
+            } finally {
+                clearTimeout(timeout);
+                if (restoreController === controller) restoreController = null;
+                if (submitButton.dataset.authSubmitting !== 'true') {
+                    message.textContent = '';
+                    message.className = 'form-message';
+                    submitButton.disabled = false;
+                }
             }
         };
         restoreSavedAccount();
@@ -269,7 +284,7 @@
         const studentCode=()=>studentCodeInputs.map(input=>input.value).join('');
         const clearStudentCode=()=>studentCodeInputs.forEach(input=>input.value='');
         studentCodeInputs.forEach((input,index)=>{input.addEventListener('input',event=>{const digit=event.target.value.replace(/\D/g,'').slice(-1);event.target.value=digit;if(digit&&index<studentCodeInputs.length-1)studentCodeInputs[index+1].focus()});input.addEventListener('keydown',event=>{if(event.key==='Backspace'&&!input.value&&index>0)studentCodeInputs[index-1].focus()});input.addEventListener('paste',event=>{const digits=(event.clipboardData?.getData('text')||'').replace(/\D/g,'').slice(0,studentCodeInputs.length);if(!digits)return;event.preventDefault();studentCodeInputs.forEach((field,fieldIndex)=>field.value=digits[fieldIndex]||'');studentCodeInputs[Math.min(digits.length,studentCodeInputs.length)-1].focus()})});
-        const loginFailure=error=>{const message=document.getElementById('loginMessage');message.textContent=error instanceof TypeError?(isServedPage?'VE LORA could not connect right now. Check your internet connection and try again.':'Could not reach VE LORA. Start the site with “Start VE LORA” and try again.'):error.message;message.className='form-message error show';loginSubmit.disabled=false;loginSubmit.textContent=studentChallenge?'Verify student code':'Log In';};
+        const loginFailure=error=>{const message=document.getElementById('loginMessage');message.textContent=error instanceof TypeError?(isServedPage?'CRESTELIER could not connect right now. Check your internet connection and try again.':'Could not reach CRESTELIER. Start the site with “Start CRESTELIER” and try again.'):error.message;message.className='form-message error show';loginSubmit.disabled=false;loginSubmit.textContent=studentChallenge?'Verify student code':'Log In';delete loginSubmit.dataset.authSubmitting;};
         const startResendTimer=(seconds=60)=>{clearInterval(studentResendTimer);let remaining=seconds;const tick=()=>{resendCodeButton.disabled=remaining>0;resendCodeButton.textContent=remaining>0?`Resend in ${remaining}s`:'Resend code';remaining-=1;if(remaining<0)clearInterval(studentResendTimer)};tick();studentResendTimer=setInterval(tick,1000);};
         const showTwoFactorStep=data=>{studentChallenge={challengeId:data.challengeId,...credentials()};twoFactorPanel.hidden=false;loginEmail.readOnly=true;document.getElementById('loginPassword').readOnly=true;twoFactorHelp.textContent=`Student sign-in code sent to ${data.maskedEmail}. It expires in 10 minutes and can only be used once.`;clearStudentCode();loginSubmit.textContent='Verify student code';startResendTimer();setTimeout(()=>studentCodeInputs[0]?.focus(),0);};
         const resetTwoFactorStep=()=>{studentChallenge=null;clearInterval(studentResendTimer);twoFactorPanel.hidden=true;loginEmail.readOnly=false;document.getElementById('loginPassword').readOnly=false;clearStudentCode();loginSubmit.textContent='Log In';loginEmail.focus();};
@@ -277,7 +292,7 @@
         const completeLogin=(data,email)=>{localStorage.setItem('velora-session-token',data.token);localStorage.setItem('velora-account',JSON.stringify(data.user));if(document.getElementById('rememberEmail').checked)localStorage.setItem('velora-remembered-email',email);else localStorage.removeItem('velora-remembered-email');const nextPage=new URLSearchParams(window.location.search).get('next'),destination=nextPage==='admin'?'admin.html':'velora-dashboard-upgraded.html';window.location.replace(`${veloraServer}/${destination}`);};
         document.getElementById('loginChangeAccount').addEventListener('click',resetTwoFactorStep);
         resendCodeButton.addEventListener('click',async()=>{try{resendCodeButton.disabled=true;await requestStudentCode()}catch(error){loginFailure(error)}});
-        loginForm.addEventListener('submit',async e=>{e.preventDefault();const message=document.getElementById('loginMessage'),current=credentials();message.className='form-message';loginSubmit.textContent=studentChallenge?'Verifying student code...':'Logging in...';loginSubmit.disabled=true;try{if(studentChallenge){const code=studentCode();if(!/^\d{6}$/.test(code))throw Error('Enter all six student code digits from your email.');const response=await fetch(`${veloraApi}/api/auth/student-2fa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...studentChallenge,emailCode:code})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'The student security code could not be verified.');completeLogin(data,current.email);return}const response=await fetch(`${veloraApi}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(current)}),data=await response.json().catch(()=>({}));if(data.requiresEmailVerification){message.textContent='Verify your email before signing in. ';const resendButton=document.createElement('button');resendButton.type='button';resendButton.className='text-purple-300 underline';resendButton.textContent='Resend verification email';resendButton.addEventListener('click',()=>resendVerification(current.email));message.appendChild(resendButton);message.className='form-message error show';loginSubmit.textContent='Log In';loginSubmit.disabled=false;return}if(data.requiresEmail2fa){message.textContent='This account is configured for the secure Administrator entrance. Student accounts use the student verification screen here.';message.className='form-message error show';loginSubmit.textContent='Log In';loginSubmit.disabled=false;return}if(data.requiresStudent2fa){await requestStudentCode();loginSubmit.disabled=false;return}if(!response.ok)throw Error(data.error||'Could not log in.');completeLogin(data,current.email)}catch(error){loginFailure(error)}});
+        loginForm.addEventListener('submit',async e=>{e.preventDefault();loginSubmit.dataset.authSubmitting='true';restoreController?.abort();const message=document.getElementById('loginMessage'),current=credentials();message.className='form-message';loginSubmit.textContent=studentChallenge?'Verifying student code...':'Logging in...';loginSubmit.disabled=true;try{if(studentChallenge){const code=studentCode();if(!/^\d{6}$/.test(code))throw Error('Enter all six student code digits from your email.');const response=await fetch(`${veloraApi}/api/auth/student-2fa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...studentChallenge,emailCode:code})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'The student security code could not be verified.');completeLogin(data,current.email);return}const response=await fetch(`${veloraApi}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(current)}),data=await response.json().catch(()=>({}));if(data.requiresEmailVerification){message.textContent='Verify your email before signing in. ';const resendButton=document.createElement('button');resendButton.type='button';resendButton.className='text-purple-300 underline';resendButton.textContent='Resend verification email';resendButton.addEventListener('click',()=>resendVerification(current.email));message.appendChild(resendButton);message.className='form-message error show';loginSubmit.textContent='Log In';loginSubmit.disabled=false;delete loginSubmit.dataset.authSubmitting;return}if(data.requiresEmail2fa){message.textContent='This account is configured for the secure Administrator entrance. Student accounts use the student verification screen here.';message.className='form-message error show';loginSubmit.textContent='Log In';loginSubmit.disabled=false;delete loginSubmit.dataset.authSubmitting;return}if(data.requiresStudent2fa){await requestStudentCode();loginSubmit.disabled=false;delete loginSubmit.dataset.authSubmitting;return}if(!response.ok)throw Error(data.error||'Could not log in.');completeLogin(data,current.email)}catch(error){loginFailure(error)}});
         window.resendVerification = async email => {
             const message=document.getElementById('loginMessage');
             try{const response=await fetch(`${veloraApi}/api/auth/email/resend`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Could not resend verification.');message.textContent=data.message;message.className='form-message success show'}catch(error){message.textContent=error.message;message.className='form-message error show'}

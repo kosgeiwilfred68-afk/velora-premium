@@ -364,12 +364,19 @@ function validEmail(email) {
   return labels.length > 1 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) && labels.at(-1).length >= 2;
 }
 const securityHeaders={'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','permissions-policy':'camera=(), microphone=(), geolocation=()','cross-origin-opener-policy':'same-origin','strict-transport-security':'max-age=31536000; includeSubDomains','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"};
-function send(res, status, data) { res.writeHead(status, { ...securityHeaders,'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'vary':'origin','access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS','cache-control':'no-store','x-request-id':res._requestId||'' }); res.end(JSON.stringify(data)); }
+// Persisted data and internal identifiers retain their historical names to
+// protect existing accounts and records. Public API text is branded at the
+// boundary so every learner-facing response consistently says CRESTELIER.
+const brandVisibleText=value=>String(value).replace(/\bVE LORA\b/g,'CRESTELIER').replace(/\bVe Lora\b/g,'Crestelier').replace(/\bVelora\b/g,'Crestelier');
+const brandPublicData=data=>JSON.parse(JSON.stringify(data,(_key,value)=>typeof value==='string'?brandVisibleText(value):value));
+function send(res, status, data) { const payload=JSON.stringify(brandPublicData(data));res.writeHead(status, { ...securityHeaders,'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'vary':'origin','access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS','cache-control':'no-store','x-request-id':res._requestId||'' }); res.end(payload); }
 async function rawBody(req) { const chunks = []; let bytes = 0; for await (const chunk of req) { bytes += chunk.length; if (bytes > 1_500_000) throw Error('Request is too large.'); chunks.push(chunk); } return Buffer.concat(chunks); }
 async function body(req) { try { return JSON.parse((await rawBody(req)).toString('utf8') || '{}'); } catch { throw Error('Invalid JSON body.'); } }
 const authAttempts=new Map();
-function authRateLimit(req,res){const key=String(req.socket.remoteAddress||'local'),now=Date.now(),entry=authAttempts.get(key)||{count:0,reset:now+15*60*1000};if(now>entry.reset){entry.count=0;entry.reset=now+15*60*1000}entry.count+=1;authAttempts.set(key,entry);if(entry.count>20){send(res,429,{error:'Too many sign-in attempts. Wait a few minutes and try again.'});return false}return true}
-function clearAuthAttempts(req){authAttempts.delete(String(req.socket.remoteAddress||'local'))}
+function authClientAddress(req){const forwarded=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();return forwarded||String(req.socket.remoteAddress||'local')}
+function pruneAuthAttempts(now){for(const [key,entry] of authAttempts)if(!entry||entry.reset<=now)authAttempts.delete(key)}
+function authRateLimit(req,res){const now=Date.now();pruneAuthAttempts(now);const key=authClientAddress(req),entry=authAttempts.get(key)||{count:0,reset:now+15*60*1000};entry.count+=1;authAttempts.set(key,entry);if(entry.count>20){send(res,429,{error:'Too many sign-in attempts. Wait a few minutes and try again.'});return false}return true}
+function clearAuthAttempts(req){authAttempts.delete(authClientAddress(req))}
 const base32Alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function base32Encode(buffer){let bits='',out='';for(const byte of buffer)bits+=byte.toString(2).padStart(8,'0');for(let index=0;index<bits.length;index+=5)out+=base32Alphabet[parseInt(bits.slice(index,index+5).padEnd(5,'0'),2)];return out}
 function base32Decode(value){let bits='';for(const char of String(value||'').replace(/=+$/,'').toUpperCase()){const index=base32Alphabet.indexOf(char);if(index<0)continue;bits+=index.toString(2).padStart(5,'0')}const bytes=[];for(let index=0;index+8<=bits.length;index+=8)bytes.push(parseInt(bits.slice(index,index+8),2));return Buffer.from(bytes)}

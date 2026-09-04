@@ -32,6 +32,7 @@ const dashboardHeadStyles=readFileSync(join(root,'css/platform-head-v114.css'),'
 const dashboardTailStyles=readFileSync(join(root,'css/platform-tail-v114.css'),'utf8');
 const server=readFileSync(join(root,'backend/server.mjs'),'utf8');
 const configSource=readFileSync(join(root,'backend/config.mjs'),'utf8');
+const providersSource=readFileSync(join(root,'backend/providers.mjs'),'utf8');
 const adminSessionFiles=['admin-login.html','js/admin-control-v21.js','js/admin-live-v36.js','js/admin-reports-v45.js','js/admin-feedback-v80.js','js/founder-control-v81.js'];
 const adminSessionSources=adminSessionFiles.map(file=>readFileSync(join(root,file),'utf8'));
 const trustSources=[dashboard,readFileSync(join(root,'js/platform-application.js'),'utf8'),readFileSync(join(root,'js/dashboard-premium-v2.js'),'utf8')].join('\n');
@@ -54,6 +55,7 @@ const marketSource=readFileSync(join(root,'js/market-live-v24.js'),'utf8');
 const navigationSource=readFileSync(join(root,'js/navigation-stability-v95.js'),'utf8');
 const appSource=readFileSync(join(root,'js/platform-application.js'),'utf8');
 const loginSource=readFileSync(join(root,'login.html'),'utf8');
+const savedSessionRestoreSource=loginSource.match(/const restoreSavedAccount[\s\S]*?restoreSavedAccount\(\);/)?.[0]||'';
 const registerSource=readFileSync(join(root,'register.html'),'utf8');
 const forgotPasswordSource=readFileSync(join(root,'forgot-password.html'),'utf8');
 const adminLoginSource=readFileSync(join(root,'admin-login.html'),'utf8');
@@ -136,6 +138,13 @@ const learnerTwoFactorInvariants={
   verifiedCodeCompletesLogin:/completeLogin\(data,current\.email\);return/.test(loginSource),
   accountSecurityControl:/\/security\/2fa\/request/.test(studentTwoFactorSource)&&/\/security\/2fa\/confirm/.test(studentTwoFactorSource)&&/velora-session-token/.test(studentTwoFactorSource)
 };
+const accountJourneyInvariants={
+  transactionalEmailsUseCrestelier:/const BRAND='CRESTELIER'/.test(providersSource)&&!/\bVE LORA\b/.test(providersSource),
+  publicApiResponsesUseCrestelier:/brandVisibleText/.test(server)&&/brandPublicData/.test(server),
+  hostedRateLimitUsesLearnerAddress:/x-forwarded-for/.test(server)&&/function authClientAddress/.test(server)&&/authAttempts\.delete\(authClientAddress\(req\)\)/.test(server),
+  savedSessionRestoreNeverBlocksLogin:/AbortController/.test(savedSessionRestoreSource)&&/setTimeout\(\(\) => controller\.abort\(\), 4000\)/.test(savedSessionRestoreSource)&&!/submitButton\.disabled = true/.test(savedSessionRestoreSource),
+  manualLoginCancelsStaleRestore:/restoreController\?\.abort\(\)/.test(loginSource)&&/dataset\.authSubmitting/.test(loginSource)
+};
 const messageAlertInvariants={
   fastAuthenticatedPolling:/fetch\('\/api\/notifications'/.test(messageAlertSource)&&/authorization:`Bearer \$\{session\}`/.test(messageAlertSource),
   unreadBannerAndBackgroundOption:/window\.vlNotify/.test(messageAlertSource)&&/Notification\.requestPermission/.test(messageAlertSource)&&/openMessages/.test(messageAlertSource),
@@ -181,6 +190,7 @@ const checks={
   curriculumPresentationInvariants,
   routePositionInvariants,
   learnerTwoFactorInvariants,
+  accountJourneyInvariants,
   messageAlertInvariants,
   communityHoldInvariants,
   walletExperienceInvariants,
@@ -198,4 +208,4 @@ const checks={
   warnings
 };
 console.log(JSON.stringify({checks,missing,syntax,inlineSyntax},null,2));
-if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(communityHoldInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value)||Object.values(launchPreparationInvariants).some(value=>!value)||Object.values(checks.dashboardBundles).some(value=>!value))process.exitCode=1;
+if(missing.length||syntax.length||inlineSyntax.length||fabricatedFallbacks.length||checks.unresolvedCoinTitle||Object.values(serverInvariants).some(value=>!value)||Object.values(mobileAndAccountInvariants).some(value=>!value)||Object.values(curriculumPresentationInvariants).some(value=>!value)||Object.values(routePositionInvariants).some(value=>!value)||Object.values(learnerTwoFactorInvariants).some(value=>!value)||Object.values(accountJourneyInvariants).some(value=>!value)||Object.values(messageAlertInvariants).some(value=>!value)||Object.values(communityHoldInvariants).some(value=>!value)||Object.values(walletExperienceInvariants).some(value=>!value)||Object.values(launchPreparationInvariants).some(value=>!value)||Object.values(checks.dashboardBundles).some(value=>!value))process.exitCode=1;

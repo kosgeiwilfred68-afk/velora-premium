@@ -73,6 +73,12 @@ const results=[];
 const check=async(name,work)=>{await work();results.push(name)};
 try{
   await waitForServer();
+  await check('hosted sign-in throttling is isolated to the actual learner address',async()=>{
+    const firstLearner={headers:{'x-forwarded-for':'198.51.100.10'},method:'POST',body:{email:'nobody@example.com',password}};
+    for(let attempt=0;attempt<20;attempt++)await expect('/api/auth/login',401,firstLearner);
+    await expect('/api/auth/login',429,firstLearner);
+    await expect('/api/auth/login',401,{...firstLearner,headers:{'x-forwarded-for':'198.51.100.11'}});
+  });
   await check('health, security headers and efficient dashboard delivery',async()=>{const {response,data}=await expect('/api/health',200);assert.equal(data.ok,true);assert.equal(data.kind,'liveness');assert.equal(data.communityMode,'open');assert.ok(response.headers.get('x-request-id'));assert.equal(response.headers.get('x-frame-options'),'DENY');const dashboard=await fetch(`${origin}/velora-dashboard-upgraded.html`),html=await dashboard.text(),activeHtml=html.replace(/<!--[\s\S]*?-->/g,'');assert.equal(dashboard.status,200);assert.match(activeHtml,/platform-head-v114\.css\?v=114\.\d+/);assert.match(activeHtml,/platform-tail-v114\.css\?v=114\.\d+/);assert.match(activeHtml,/platform-bundle-v114\.js\?v=114\.\d+/);assert.doesNotMatch(activeHtml,/(?:src|href)="(?:js|css)\/(?!platform-(?:head|tail|bundle)-v114\.)/);for(const path of ['/css/platform-head-v114.css','/css/platform-tail-v114.css','/js/platform-bundle-v114.js']){const asset=await fetch(`${origin}${path}`,{headers:{'accept-encoding':'gzip'}});assert.equal(asset.status,200);assert.match(asset.headers.get('cache-control')||'',/max-age=300/);assert.equal(asset.headers.get('content-encoding'),'gzip');assert.equal(asset.headers.get('x-frame-options'),'DENY');assert.ok((await asset.text()).includes('VE LORA'))}});
   await check('private API rejects anonymous access',async()=>{await expect('/api/me',401)});
   await check('registration validation and duplicate protection',async()=>{await expect('/api/auth/register',422,{method:'POST',body:{name:'A',email:'not-an-email',password:'weak'}});await expect('/api/auth/register',409,{method:'POST',body:{name:'Existing',email:'explorer@example.com',password}})});
