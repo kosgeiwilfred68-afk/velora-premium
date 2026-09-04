@@ -162,7 +162,7 @@ const walletExperienceInvariants={
 };
 const launchPreparationInvariants={
   legalPagesPresentAndSemanticallyStructured:legalSources.every(source=>/<html lang="en">/.test(source)&&/<meta name="viewport"/.test(source)&&/<main>/.test(source)&&/<h1>/.test(source)),
-  legalPagesRemainHonestDrafts:legalSources.every(source=>/Owner\/legal review required/.test(source)),
+  legalPagesRequirePreLaunchLegalReview:legalSources.every(source=>/Qualified Kenyan legal review is required before paid public launch\./.test(source)),
   backupDrillUsesIsolatedRestore:/isolated project or provider-approved recovery environment/.test(backupDrillSource)&&/never over the live database/.test(backupDrillSource)&&/Keep checkout and outbound transactional email disabled/.test(backupDrillSource),
   ownerEvidenceCoversEveryNonPaymentGate:['LEGAL_APPROVED_AT','BACKUP_RESTORE_VERIFIED_AT','DEVICE_MATRIX_VERIFIED_AT','SECURITY_REVIEW_APPROVED_AT','ACCESSIBILITY_REVIEW_APPROVED_AT'].every(name=>ownerEvidenceSource.includes(name)),
   ownerEvidenceRequiresRealProof:/Do \*\*not\*\* add a date to Render merely to turn the readiness screen green/.test(ownerEvidenceSource)
