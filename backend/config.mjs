@@ -11,7 +11,10 @@ export const env=new Proxy({}, {get:(_,key)=>process.env[key]||fileEnv[key]||''}
 const supabaseServerKey=()=>env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
 export const resendEmailConfigured=()=>Boolean(env.RESEND_API_KEY&&env.RESEND_FROM);
 export const smtpEmailConfigured=()=>Boolean(env.SMTP_HOST&&env.SMTP_USER&&env.SMTP_PASS);
-export const transactionalEmailConfigured=()=>resendEmailConfigured()||smtpEmailConfigured();
+// Brevo uses HTTPS, which remains available on Render's Free service while
+// outbound SMTP ports are intentionally blocked there.
+export const brevoEmailConfigured=()=>Boolean(env.BREVO_API_KEY&&env.BREVO_FROM);
+export const transactionalEmailConfigured=()=>brevoEmailConfigured()||resendEmailConfigured()||smtpEmailConfigured();
 export const providerStatus=()=>({
   database:Boolean(env.SUPABASE_URL&&supabaseServerKey()),
   realtime:Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY),

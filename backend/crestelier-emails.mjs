@@ -1,4 +1,4 @@
-import { env, resendEmailConfigured, smtpEmailConfigured } from './config.mjs';
+import { env, brevoEmailConfigured, resendEmailConfigured, smtpEmailConfigured } from './config.mjs';
 import tls from 'node:tls';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -9,6 +9,11 @@ const cleanHeader=value=>String(value||'').replace(/[\r\n]+/g,' ').trim();
 const smtpAddress=value=>{
   const match=String(value||'').match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/)||String(value||'').match(/([^<>\s]+@[^<>\s]+)/);
   return match?match[1]:'';
+};
+const providerSender=value=>{
+  const raw=cleanHeader(value),email=smtpAddress(raw);
+  const display=raw.replace(/\s*<[^<>]+>\s*$/,'').replace(/^['"]|['"]$/g,'').trim();
+  return { email, name: display || 'CRESTELIER' };
 };
 const smtpReply=(socket,buffer)=>new Promise((resolve,reject)=>{
   const timeout=setTimeout(()=>{cleanup();reject(Error('SMTP timed out while sending the verification email.'))},15_000);
@@ -75,12 +80,36 @@ async function deliverViaResend({ to, subject, html, idempotencyKey }) {
   }
   return { configured: true, provider:'resend', id: (await response.json()).id };
 }
+async function deliverViaBrevo({ to, subject, html, idempotencyKey }) {
+  const sender=providerSender(env.BREVO_FROM),recipient=smtpAddress(to);
+  if(!sender.email||!recipient)return { configured:false };
+  const response=await fetch('https://api.brevo.com/v3/smtp/email',{
+    method:'POST',
+    headers:{
+      accept:'application/json',
+      'api-key':env.BREVO_API_KEY,
+      'content-type':'application/json',
+      'idempotency-key':cleanHeader(idempotencyKey)
+    },
+    body:JSON.stringify({sender,to:[{email:recipient}],subject,htmlContent:html}),
+    signal:AbortSignal.timeout(15_000)
+  });
+  if(!response.ok){
+    const details=await response.json().catch(()=>({}));
+    const message=cleanHeader(details.message||details.code||'Unknown provider error').slice(0,240);
+    console.error(`Transactional Brevo delivery failed (${response.status}): ${message}`);
+    throw Error(`Email provider returned ${response.status}.`);
+  }
+  const result=await response.json().catch(()=>({}));
+  return { configured:true, provider:'brevo', id:result.messageId||null };
+}
 async function deliver(message) {
-  // A configured SMTP sender is preferred for the early CRESTELIER launch. It
-  // avoids Resend's test-domain recipient restriction while retaining Resend as
-  // the domain-based provider once a custom domain is verified.
-  if(smtpEmailConfigured())return deliverViaSmtp(message);
+  // Brevo uses HTTPS, so it works on Render's Free plan where SMTP ports are
+  // blocked. Resend and SMTP remain fallbacks for a later verified domain or a
+  // paid host.
+  if(brevoEmailConfigured())return deliverViaBrevo(message);
   if(resendEmailConfigured())return deliverViaResend(message);
+  if(smtpEmailConfigured())return deliverViaSmtp(message);
   return { configured: false };
 }
 
