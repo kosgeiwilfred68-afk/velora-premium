@@ -29,8 +29,39 @@
     }
   }
 
+  let latestLearningDays = 0;
+
+  function learningDayCopy(current) {
+    return `${current} Learning Day${current === 1 ? '' : 's'}`;
+  }
+
+  function refreshLearningDayVisuals(current = latestLearningDays) {
+    const title = learningDayCopy(current);
+    document.querySelectorAll('.stat-icon.streak + span, .header-stats .stat-item:nth-child(3) span').forEach(label => {
+      label.textContent = title;
+    });
+    document.querySelectorAll('.stat-card').forEach(card => {
+      if (!card.querySelector('.stat-card-icon.green')) return;
+      const cardTitle = card.querySelector('.stat-card-title');
+      const progress = card.querySelector('.progress-bar-fill.green');
+      const copy = card.querySelector('.progress-text');
+      if (cardTitle) cardTitle.textContent = title;
+      if (progress) progress.style.width = `${Math.min(100, (current / 30) * 100)}%`;
+      if (copy) copy.textContent = 'Each day you complete learning counts. Missed days never erase your progress.';
+    });
+    document.querySelectorAll('.vlw110-metrics > div, .vlw110-stat').forEach(card => {
+      const label = card.querySelector('small');
+      const value = card.querySelector('b');
+      if (label && value && /day\s*(?:streak|learning)|learning\s*days/i.test(label.textContent || '')) {
+        label.textContent = 'LEARNING DAYS';
+        value.textContent = title;
+      }
+    });
+  }
+
   function apply(streak, user) {
     const current = Math.max(0, Number(streak?.current) || 0);
+    latestLearningDays = current;
     if (window.vlDashboardState) {
       window.vlDashboardState = {
         ...window.vlDashboardState,
@@ -48,9 +79,7 @@
         capturedAt: Date.now()
       }));
     }
-    document.querySelectorAll('.stat-icon.streak + span').forEach(label => {
-      label.textContent = `${current} Learning Day${current === 1 ? '' : 's'}`;
-    });
+    refreshLearningDayVisuals(current);
     relabel();
   }
 
@@ -72,6 +101,7 @@
     requestAnimationFrame(() => {
       scheduled = false;
       relabel();
+      refreshLearningDayVisuals();
     });
   });
 
