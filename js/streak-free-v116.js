@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const isStreakCopy = value => /(?:current\s+)?(?:day|learning|journey)\s*streak|(?:journey|learning)\s+days?/i.test(String(value || ''));
+  const isStreakCopy = value => /current\s+streak|(?:current\s+)?(?:day|learning|journey)\s*streak|(?:journey|learning)\s+days?/i.test(String(value || ''));
   const remove = element => {
     if (element instanceof Element) element.remove();
   };
@@ -19,6 +19,7 @@
 
     [
       '.vl2-metrics > *',
+      '.v85-welcome > aside',
       '.v97-snapshot > article',
       '.vlw110-metrics > div',
       '.vlw110-stat',
