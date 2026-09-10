@@ -1,0 +1,22 @@
+/* Crestelier Admin Experience v103 — calm, confidence-building operations UI. */
+body.vl27-admin .admin-shell-head{border-bottom-color:rgba(175,145,255,.22);background:linear-gradient(105deg,rgba(15,22,42,.98),rgba(20,26,51,.94))!important}
+body.vl27-admin .admin-shell-brand i{background:linear-gradient(135deg,#ffcf4a,#eaa91f)!important;color:#16100a!important;box-shadow:0 10px 26px rgba(231,177,36,.24)}
+body.vl27-admin .admin-shell-head>a{border-color:rgba(174,145,255,.3);background:rgba(139,92,246,.08);color:#d4c6ff;transition:.18s ease}
+body.vl27-admin .admin-shell-head>a:hover{border-color:#b99cff;background:rgba(139,92,246,.18);color:#fff;transform:translateY(-1px)}
+body.vl27-admin .vlad-main{scroll-behavior:smooth}
+body.vl27-admin .vlad-head{gap:18px}
+body.vl27-admin .vlad-head>div:last-child{gap:8px}
+body.vl27-admin .vlad-head button{min-height:36px;border:1px solid rgba(177,151,255,.28);border-radius:10px;background:rgba(140,103,234,.1);color:#ded3ff;font-weight:800;letter-spacing:.01em;transition:transform .16s,border-color .16s,background .16s}
+body.vl27-admin .vlad-head button:hover{border-color:#b99cff;background:rgba(140,103,234,.2);color:#fff;transform:translateY(-1px)}
+body.vl27-admin .vlad-head button:focus-visible,body.vl27-admin .vlad-nav button:focus-visible,body.vl27-admin input:focus-visible,body.vl27-admin select:focus-visible,body.vl27-admin textarea:focus-visible{outline:3px solid rgba(197,174,255,.42);outline-offset:2px}
+body.vl27-admin .vlad-head button.v103-refreshing{cursor:wait;opacity:.78;transform:none}
+body.vl27-admin .vlad-live-sync{min-width:132px;grid-template-columns:8px auto;gap:1px 7px;border-color:rgba(80,215,162,.28);background:linear-gradient(135deg,rgba(12,203,129,.12),rgba(17,42,48,.25));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+body.vl27-admin .vlad-live-sync b{font-size:8px;color:#7be0bb;letter-spacing:.12em}
+body.vl27-admin .vlad-live-sync small{font-size:8px;white-space:nowrap}
+body.vl27-admin .vl81-kpi,body.vl27-admin .vl81-panel,body.vl27-admin .v80-admin-item{border-color:rgba(186,163,255,.13);box-shadow:0 16px 40px rgba(0,0,0,.15)}
+body.vl27-admin .vl81-kpi:hover{transform:translateY(-2px);border-color:rgba(195,173,255,.3)}
+body.vl27-admin .vl81-table-wrap{background:rgba(5,10,22,.34)}
+body.vl27-admin .vl81-table th{letter-spacing:.09em}
+body.vl27-admin .vl81-table tbody tr{transition:background .14s ease}
+body.vl27-admin .vl81-empty{border:1px dashed rgba(172,146,248,.22);background:rgba(124,88,215,.04)}
+@media(max-width:820px){body.vl27-admin .vlad-live-sync{min-width:0;padding:7px 9px}body.vl27-admin .vlad-live-sync small{display:none}body.vl27-admin .vlad-head>div:last-child{align-items:stretch}body.vl27-admin .vlad-head button{font-size:10px}}
