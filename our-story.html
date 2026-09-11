@@ -1117,6 +1117,18 @@
                 orb.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
             });
         });
-    </script>
+</script>
+<script>
+// Social profiles always leave CRESTELIER cleanly, even where a browser or an
+// embedded view interferes with ordinary external-link navigation.
+document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href^="https://www.instagram.com/crestelieracademy/"], a[href^="https://www.tiktok.com/@crestelieracademy"], a[href^="https://www.youtube.com/channel/UCyTBlv-cph5P_qsyrG4s2gA"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var opened = window.open(link.href, '_blank', 'noopener,noreferrer');
+    if (!opened) window.location.assign(link.href);
+}, true);
+</script>
 </body>
 </html>
