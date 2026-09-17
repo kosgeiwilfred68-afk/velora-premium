@@ -155,6 +155,12 @@
                             <a href="privacy.html" class="text-purple-400 hover:text-purple-300 transition-colors">Privacy Policy</a>.
                         </label>
                     </div>
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="learningCheckIns">
+                        <label for="learningCheckIns" class="text-sm text-slate-400 cursor-pointer">
+                            Optional: send me a gentle Crestelier learning check-in if I have not started, or if I pause learning for a month. I can turn this off anytime.
+                        </label>
+                    </div>
                     <div id="registerMessage" class="form-message" role="alert" aria-live="polite"></div>
                     <button type="submit" class="btn-primary py-3.5 text-base">
                         Create Free Account
@@ -229,13 +235,14 @@
             const email = document.getElementById('registerEmail').value.trim().toLowerCase();
             const password = document.getElementById('registerPassword').value;
             const name = `${document.getElementById('firstName').value.trim()} ${document.getElementById('lastName').value.trim()}`.trim();
+            const learningCheckIns = document.getElementById('learningCheckIns').checked;
             message.className = 'form-message';
             if (password !== document.getElementById('confirmPassword').value) { message.textContent='Passwords do not match.'; message.className='form-message error show'; return; }
             if (!/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) { message.textContent='Password must include at least one number and one symbol.'; message.className='form-message error show'; return; }
             submitButton.textContent = 'Creating account...';
             submitButton.disabled = true;
             try {
-                const response = await fetch(`${veloraApi}/api/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, password }) });
+                const response = await fetch(`${veloraApi}/api/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, password, learningCheckIns }) });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Could not create account.');
                 localStorage.setItem('velora-remembered-email', email);

@@ -86,7 +86,8 @@
     "css/community-mobile-v117.css",
     "css/community-launch-hold-v118.css",
     "css/simulator-ledger-v115.css",
-    "css/crestelier-brand-v1.css"
+    "css/crestelier-brand-v1.css",
+    "css/student-care-v118.css"
   ],
   "js": [
     "js/lesson-experience.js",
@@ -154,6 +155,7 @@
     "js/route-position-v113.js",
     "js/community-launch-hold-v118.js",
     "js/simulator-ledger-v115.js",
-    "js/crestelier-brand-v1.js"
+    "js/crestelier-brand-v1.js",
+    "js/student-care-preferences-v118.js"
   ]
 }

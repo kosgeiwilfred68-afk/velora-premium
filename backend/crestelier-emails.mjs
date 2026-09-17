@@ -143,6 +143,23 @@ export async function sendEmailVerification(user, verifyUrl, requestId) {
   });
 }
 
+export async function sendLearningCheckInEmail(user, kind, careId) {
+  const origin = env.APP_ORIGIN || env.RENDER_EXTERNAL_URL || 'http://127.0.0.1:3000';
+  const paused = kind === 'learning-pause';
+  return deliver({
+    to: user.email,
+    subject: paused ? 'Your Crestelier learning space is here when you are ready' : 'Your first Crestelier lesson is ready',
+    idempotencyKey: `student-care-${careId}`,
+    html: emailShell({
+      eyebrow: 'CRESTELIER STUDENT CARE',
+      title: paused ? 'There is no pressure to rush.' : 'A gentle first step is waiting for you.',
+      content: paused
+        ? `<p style="color:#aab5c8;line-height:1.7">Hello ${escapeHtml(user.name)}, if life became busy, that is completely okay. Your learning progress is still here, and you can return whenever it feels right.</p>${primaryButton(`${origin}/login.html`, 'Continue learning')}<p style="color:#aab5c8;line-height:1.7">If something about Crestelier made it difficult to return, your honest feedback will help us improve. You can share feedback inside your account whenever you are ready.</p>${safetyNote('You are receiving this because you enabled Learning check-ins in Crestelier settings. You can turn them off anytime. Crestelier will never ask for your password, private key, recovery phrase or security code.')}`
+        : `<p style="color:#aab5c8;line-height:1.7">Hello ${escapeHtml(user.name)}, you created your learning space, and we would love to make the first step feel easy. Start with one calm lesson—Evolution of Money—whenever you are ready.</p>${primaryButton(`${origin}/login.html`, 'Begin Lesson 1')}<p style="color:#aab5c8;line-height:1.7">If something about Crestelier made it difficult to begin, your honest feedback will help us improve. You can share feedback inside your account whenever you are ready.</p>${safetyNote('You are receiving this because you enabled Learning check-ins in Crestelier settings. You can turn them off anytime. Crestelier will never ask for your password, private key, recovery phrase or security code.')}`
+    })
+  });
+}
+
 export async function sendAdminLoginCode(user, code, challengeId) {
   return deliver({
     to: user.email,

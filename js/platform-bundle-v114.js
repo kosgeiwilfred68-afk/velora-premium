@@ -68,7 +68,7 @@
 /* VE LORA application layer: membership, persistent preferences, and paper trading. */
 (() => {
   const APP_KEY = 'velora-platform-v1';
-  const defaults = { plan:'explorer', profile:{name:'Learner', bio:''}, prefs:{theme:'midnight', motion:'balanced', notifications:true, mentions:true, online:true, autoContinue:true, dailyGoal:'45 minutes',watchlist:[]}, paper:{cash:50000, holdings:{BTC:0,ETH:0,SOL:0,BNB:0}, orders:[],pending:[],journal:[]} };
+  const defaults = { plan:'explorer', profile:{name:'Learner', bio:''}, prefs:{theme:'midnight', motion:'balanced', notifications:true, mentions:true, online:true, autoContinue:true, learningCheckIns:false, dailyGoal:'45 minutes',watchlist:[]}, paper:{cash:50000, holdings:{BTC:0,ETH:0,SOL:0,BNB:0}, orders:[],pending:[],journal:[]} };
   let accountHydrated=false,accountSyncTimer=null;
   const read = () => { try { return {...defaults, ...JSON.parse(localStorage.getItem(APP_KEY) || '{}'), prefs:{...defaults.prefs,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').prefs||{})}, paper:{...defaults.paper,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').paper||{}),holdings:{...defaults.paper.holdings,...(JSON.parse(localStorage.getItem(APP_KEY)||'{}').paper?.holdings||{})}}}; } catch { return structuredClone(defaults); } };
   const replacePaper = paper => {const state=read();state.paper={...defaults.paper,...(paper||{}),holdings:{...defaults.paper.holdings,...(paper?.holdings||{})},orders:Array.isArray(paper?.orders)?paper.orders:[],pending:Array.isArray(paper?.pending)?paper.pending:[],activity:Array.isArray(paper?.activity)?paper.activity:[],journal:Array.isArray(paper?.journal)?paper.journal:[]};localStorage.setItem(APP_KEY,JSON.stringify(state));window.dispatchEvent?.(new CustomEvent('vl-paper-reconciled',{detail:{paper:state.paper}}));return state.paper;};
@@ -3346,5 +3346,44 @@ window.vl31Asset=async s=>{selected=s;await load(true)};window.vl31Frame=async f
   window.CrestelierBrand = { apply, name: 'CRESTELIER', mark: asset };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
+})();
+;
+/* js/student-care-preferences-v118.js */
+/* Crestelier Student Care v118 — optional learner-controlled check-ins. */
+(()=>{'use strict';
+  let scheduled=false;
+  const preference=()=>Boolean(window.vlApp?.read?.().prefs?.learningCheckIns);
+  function wrapPrivacySave(){
+    if(typeof window.vlsSavePrivacy!=='function'||window.vlsSavePrivacy.__c118Care)return;
+    const original=window.vlsSavePrivacy;
+    const wrapped=function(){
+      const control=document.getElementById('c118-learning-checkins');
+      const state=window.vlApp?.read?.();
+      if(control&&state&&window.vlApp?.save){
+        state.prefs||={};
+        state.prefs.learningCheckIns=control.checked;
+        window.vlApp.save(state);
+      }
+      return original.apply(this,arguments);
+    };
+    wrapped.__c118Care=true;
+    window.vlsSavePrivacy=wrapped;
+  }
+  function mount(){
+    const root=document.getElementById('content-area');
+    if(!root)return;
+    const heading=[...root.querySelectorAll('h2')].find(item=>/privacy\s*&\s*community/i.test(item.textContent||''));
+    const save=[...root.querySelectorAll('button')].find(item=>/save privacy choices/i.test(item.textContent||''));
+    if(!heading||!save){wrapPrivacySave();return;}
+    if(!document.getElementById('c118-learning-checkins')){
+      const on=preference();
+      save.insertAdjacentHTML('beforebegin',`<label class="vls-row c118-care-row" for="c118-learning-checkins"><span class="vls-switch"><input id="c118-learning-checkins" type="checkbox" ${on?'checked':''}><i></i></span><span><b>Learning check-ins</b><small>Let Crestelier send one gentle, non-promotional email if you have not started a lesson or pause learning for 30 days. You can turn this off anytime.</small></span></label>`);
+    }
+    wrapPrivacySave();
+  }
+  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;mount()})}
+  const root=document.getElementById('content-area');
+  if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  mount();
 })();
 ;
