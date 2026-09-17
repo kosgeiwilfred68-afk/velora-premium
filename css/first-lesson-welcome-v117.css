@@ -1,0 +1,49 @@
+/* Crestelier v117 — a calm, clear first-learning moment for brand-new students. */
+.v85-dashboard[data-c117-welcome="true"] .v85-welcome.c117-welcome {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(94, 229, 191, .2), transparent 23%),
+    radial-gradient(circle at 68% 118%, rgba(238, 195, 93, .12), transparent 32%),
+    linear-gradient(125deg, #241a51 0%, #151d38 51%, #0d2330 100%) !important;
+}
+
+.v85-dashboard[data-c117-welcome="true"] .c117-welcome:after { content: "CRESTELIER"; }
+.c117-welcome .c117-eyebrow { color: #f6d27a !important; background: rgba(240, 199, 94, .12) !important; border-color: rgba(240, 199, 94, .28) !important; }
+.c117-welcome .c117-welcome-aside { border-color: rgba(240, 199, 94, .28) !important; }
+.c117-welcome .c117-welcome-aside:before { background: #f0c75e !important; box-shadow: 0 0 16px #f0c75e !important; }
+.c117-welcome .c117-welcome-aside b { color: #f6d27a !important; }
+
+.v85-dashboard[data-c117-welcome="true"] .v85-continue.c117-first-step {
+  align-items: stretch;
+  min-height: 0;
+  padding: 0 !important;
+  background: linear-gradient(112deg, rgba(124, 83, 241, .18), rgba(18, 29, 50, .94) 56%, rgba(61, 224, 190, .09)) !important;
+}
+
+.c117-first-step:before { right: 34px; bottom: -19px; color: rgba(240, 199, 94, .075); font-size: 105px; }
+.c117-step-copy { padding: 26px 28px; }
+.c117-step-label { display: inline-flex; align-items: center; gap: 7px; color: #f6d27a !important; }
+.c117-step-label::before { width: 8px; height: 8px; border-radius: 50%; background: #f0c75e; box-shadow: 0 0 14px rgba(240, 199, 94, .72); content: ""; }
+.c117-first-step h2 { margin: 10px 0 7px !important; }
+.c117-first-step p { max-width: 690px; margin: 0; line-height: 1.65; }
+.c117-gentle-points { display: flex; flex-wrap: wrap; gap: 8px; margin: 17px 0 0; padding: 0; list-style: none; }
+.c117-gentle-points li { padding: 7px 10px; border: 1px solid rgba(203, 190, 255, .15); border-radius: 999px; color: #cbd5e1; background: rgba(255, 255, 255, .045); font-size: .77rem; }
+.c117-step-actions { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 190px; padding: 24px; border-left: 1px solid rgba(203, 190, 255, .13); }
+.c117-step-actions .c117-start { width: 100%; min-height: 48px; background: linear-gradient(135deg, #8a60ff, #6340d7) !important; }
+.c117-step-actions .c117-later { width: 100%; min-height: 39px; border: 1px solid rgba(203, 190, 255, .17); border-radius: 12px; color: #d8d4ea; background: transparent; font-size: .8rem; font-weight: 750; cursor: pointer; }
+.c117-step-actions .c117-later:hover,.c117-step-actions .c117-later:focus-visible { border-color: rgba(240, 199, 94, .52); color: #f6d27a; }
+.c117-step-actions button:focus-visible { outline: 3px solid rgba(240, 199, 94, .64); outline-offset: 3px; }
+
+body.light-theme .v85-dashboard[data-c117-welcome="true"] .v85-welcome.c117-welcome,
+body[data-theme="light"] .v85-dashboard[data-c117-welcome="true"] .v85-welcome.c117-welcome { background: radial-gradient(circle at 87% 18%, #d8fff2, transparent 25%), radial-gradient(circle at 68% 118%, #fff3cf, transparent 33%), linear-gradient(125deg, #ffffff, #f4f0ff 55%, #f0fcf8) !important; }
+body.light-theme .v85-dashboard[data-c117-welcome="true"] .v85-continue.c117-first-step,
+body[data-theme="light"] .v85-dashboard[data-c117-welcome="true"] .v85-continue.c117-first-step { background: linear-gradient(112deg, #f1ecff, #ffffff 55%, #eefcf7) !important; }
+body.light-theme .c117-gentle-points li,body[data-theme="light"] .c117-gentle-points li { border-color: #dfd8f4; color: #59657a; background: rgba(255, 255, 255, .85); }
+body.light-theme .c117-step-actions,body[data-theme="light"] .c117-step-actions { border-color: #e3ddf4; }
+body.light-theme .c117-step-actions .c117-later,body[data-theme="light"] .c117-step-actions .c117-later { border-color: #ddd8ec; color: #6048ad; background: #fff; }
+
+@media (max-width: 700px) {
+  .c117-step-copy { padding: 22px 20px 16px; }
+  .c117-step-actions { min-width: 0; padding: 0 20px 20px; border-top: 1px solid rgba(203, 190, 255, .13); border-left: 0; }
+  .c117-gentle-points { gap: 6px; }
+  .c117-gentle-points li { font-size: .72rem; }
+}

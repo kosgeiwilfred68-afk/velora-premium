@@ -2611,7 +2611,12 @@ window.vlSafeMessage=safeMessage;
 function current(){return document.querySelector('.nav-item.active')?.dataset.view||window.currentView||'dashboard'}
 function breadcrumb(){const host=document.getElementById('content-area');if(!host)return;if(host.querySelector(':scope > .v102-chat-mode')){host.querySelector(':scope > .qol-breadcrumb')?.remove();return}if(host.querySelector(':scope > .qol-breadcrumb'))return;if(document.body.classList.contains('vl27-admin')){host.insertAdjacentHTML('afterbegin','<nav class="qol-breadcrumb" aria-label="Breadcrumb"><span>VE LORA</span><i aria-hidden="true">›</i><strong aria-current="page">Control Center</strong></nav>');return}const active=current(),lesson=document.querySelector('.lesson-content h1,.lesson-content h2')?.textContent?.trim(),title=lesson||labels[active]||'Learning';host.insertAdjacentHTML('afterbegin',`<nav class="qol-breadcrumb" aria-label="Breadcrumb"><button onclick="navigateTo('dashboard')">VE LORA</button><i aria-hidden="true">›</i>${active!=='dashboard'?`<button onclick="navigateTo('${esc(active)}')">${esc(labels[active]||'Academy')}</button><i aria-hidden="true">›</i>`:''}<strong aria-current="page">${esc(title)}</strong></nav>`)}
 function navState(){document.querySelectorAll('.nav-item,.nav-child').forEach(node=>{const active=node.classList.contains('active');if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');if(!node.hasAttribute('tabindex'))node.tabIndex=0;if(!node.dataset.qolKeys){node.dataset.qolKeys='1';node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();node.click()}})}})}
-function onboarding(){if(document.body.classList.contains('vl27-admin'))return;const page=document.querySelector('.v85-dashboard,.dashboard-view,.fade-in');if(!page||page.querySelector('.qol-onboarding')||sessionStorage.getItem('vl-qol-onboarding-dismissed'))return;const state=window.vlDashboardState||{};if(Number(state.completed||0)>0)return;page.insertAdjacentHTML('afterbegin',`<section class="qol-onboarding" aria-label="Start learning"><div><small>YOUR FIRST THREE MINUTES</small><h2>Welcome to VE LORA—start with one clear step.</h2><p>Begin with Crypto Basics, use the lesson clue before answering, and complete the practice activity to record progress. Explorer is free; VIP Premium and VIP Pro add deeper learning when you are ready.</p></div><div><button class="primary" onclick="showLevel('crypto-basics')">Start Crypto Basics</button><button onclick="vlQolHelp(true)">How VE LORA works</button><button onclick="sessionStorage.setItem('vl-qol-onboarding-dismissed','1');this.closest('.qol-onboarding').remove()" aria-label="Dismiss welcome guide">Not now</button></div></section>`)}
+const onboardingDismissed=()=>sessionStorage.getItem('crestelier-onboarding-dismissed')||sessionStorage.getItem('vl-qol-onboarding-dismissed');
+const dismissOnboarding=card=>{sessionStorage.setItem('crestelier-onboarding-dismissed','1');sessionStorage.setItem('vl-qol-onboarding-dismissed','1');card?.closest('.qol-onboarding')?.remove()};
+window.vlDismissOnboarding=button=>dismissOnboarding(button);
+window.vlStartFirstLesson=button=>{dismissOnboarding(button);if(typeof window.openLesson==='function')return window.openLesson('crypto-basics',0);return window.showLevel?.('crypto-basics')};
+window.vlViewLearningPath=button=>{dismissOnboarding(button);return window.showLevel?.('crypto-basics')};
+function onboarding(){if(document.body.classList.contains('vl27-admin'))return;const page=document.querySelector('.v85-dashboard,.dashboard-view,.fade-in');if(!page||page.querySelector('.qol-onboarding')||onboardingDismissed())return;const state=window.vlDashboardState||{};if(Number(state.completed||0)>0)return;page.insertAdjacentHTML('afterbegin',`<section class="qol-onboarding" aria-label="Begin your CRESTELIER learning journey"><div class="qol-onboarding__copy"><small>YOUR FIRST CALM STEP</small><h2>Welcome to CRESTELIER. Your first lesson is ready.</h2><p>No crypto background or money is needed. Start with one clear foundation, then let the explanation, practice and mastery check build on each other.</p><ol class="qol-onboarding__steps" aria-label="How your first lesson works"><li><b>1. Learn</b><span>Read a clear, beginner-first explanation.</span></li><li><b>2. Try</b><span>Use the guided activity to make the idea practical.</span></li><li><b>3. Keep it</b><span>Complete the mastery check and save real progress.</span></li></ol></div><div class="qol-onboarding__side"><div class="qol-onboarding__lesson"><small>START HERE</small><strong>Lesson 1 · Evolution of Money</strong><span>Crypto Basics · Explorer access</span></div><div class="qol-onboarding__actions"><button class="primary" onclick="vlStartFirstLesson(this)">Begin Lesson 1</button><button onclick="vlViewLearningPath(this)">See the learning path</button></div><button class="qol-onboarding__later" onclick="vlDismissOnboarding(this)" aria-label="Dismiss welcome guide">I’ll start later</button></div></section>`)}
 function help(){if(document.getElementById('qol-help'))return;const admin=document.body.classList.contains('vl27-admin');const questions=admin?'<details><summary>Why can I not open the control center?</summary><p>Sign in with an administrator account and complete the newest two-step verification code sent to the configured email.</p></details><details><summary>How should I handle learner access?</summary><p>Confirm the provider payment status before changing access. Never grant a paid plan from a screenshot or browser redirect alone.</p></details><details><summary>How do announcements work?</summary><p>Publish only verified platform information, set an expiry, and remove an announcement when it is no longer relevant.</p></details><details><summary>How do I report an operational problem?</summary><p>Use Feedback and include the affected page and time. Never paste passwords, payment secrets, API keys or recovery phrases.</p></details>':'<details><summary>Where should a new student begin?</summary><p>Open Learning and begin with Crypto Basics. Complete the lesson explanation, activity and mastery check in sequence.</p></details><details><summary>What do Explorer, VIP Premium and VIP Pro mean?</summary><p>Explorer contains the free foundation. VIP Premium adds deeper applied learning. VIP Pro adds advanced analysis, decision systems and capstones. All payments are one-time VE LORA access purchases, not deposits.</p></details><details><summary>Is the Trading Simulator real trading?</summary><p>No. It uses virtual funds for education and does not execute trades, hold assets, connect a wallet or promise returns.</p></details><details><summary>My payment or access is not showing</summary><p>Do not pay twice. Reopen Membership and check payment status. Provider-confirmed payments control access; a browser redirect alone never unlocks a plan.</p></details><details><summary>I cannot sign in</summary><p>Check the email spelling, then use Forgot password. If two-step verification is enabled, use the newest email code before it expires.</p></details><details><summary>How do I report a problem?</summary><p>Open Feedback in the sidebar and describe what happened, the page you were using and the device. Do not include passwords, PINs, API keys or recovery phrases.</p></details>';document.body.insertAdjacentHTML('beforeend',`<button class="qol-help-button" onclick="vlQolHelp(true)" aria-label="Open Help and Support">Help</button><aside class="qol-help" id="qol-help" role="dialog" aria-modal="true" aria-labelledby="qol-help-title" hidden><header><div><small>HELP & SUPPORT</small><h2 id="qol-help-title">How can we help?</h2></div><button onclick="vlQolHelp(false)" aria-label="Close Help and Support">×</button></header><main>${questions}</main><footer id="qol-support-contact">Loading the configured support channel…</footer></aside>`);fetch('/api/support').then(r=>r.json()).then(data=>{const footer=document.getElementById('qol-support-contact');if(!footer)return;footer.innerHTML=data.email?`Configured support: <a href="mailto:${esc(data.email)}">${esc(data.email)}</a>`:'No public support address is configured yet. Use Feedback inside VE LORA; do not send sensitive information.'}).catch(()=>{const footer=document.getElementById('qol-support-contact');if(footer)footer.textContent='Support information is temporarily unavailable. Use Feedback inside VE LORA.'})}
 window.vlQolHelp=open=>{const panel=document.getElementById('qol-help');if(!panel)return;panel.hidden=!open;if(open)panel.querySelector('button')?.focus()};
 function decorate(){navState();breadcrumb();onboarding();document.querySelectorAll('button:not([aria-label]),a:not([aria-label])').forEach(node=>{if(!(node.textContent||'').trim()&&node.querySelector('svg'))node.setAttribute('aria-label',node.title||'Open control')});document.querySelectorAll('img:not([alt])').forEach(img=>img.alt='')}
@@ -2621,6 +2626,113 @@ let decorateFrame=0;
 function scheduleDecorate(){if(decorateFrame)return;decorateFrame=requestAnimationFrame(()=>{decorateFrame=0;decorate()})}
 function start(){help();hook();decorate();const area=document.getElementById('content-area');if(area)new MutationObserver(scheduleDecorate).observe(area,{childList:true})}
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start,{once:true}):start();
+})();
+;
+/* js/first-lesson-welcome-v117.js */
+/* Crestelier v117 — presents one gentle, direct start for a learner with no completed lessons. */
+(() => {
+  'use strict';
+
+  const START_LEVEL = 'crypto-basics';
+  const START_INDEX = 0;
+  const QOL_DISMISSED = 'vl-qol-onboarding-dismissed';
+
+  function firstName() {
+    const name = String(window.vlDashboardState?.name || window.vlApp?.read?.().profile?.name || '').trim();
+    return name.split(/\s+/)[0] || '';
+  }
+
+  function isNewLearner() {
+    return Number(window.vlDashboardState?.completed || 0) === 0;
+  }
+
+  function beginLesson() {
+    if (typeof window.openLesson === 'function') {
+      window.openLesson(START_LEVEL, START_INDEX);
+      return;
+    }
+    if (typeof window.showLevel === 'function') window.showLevel(START_LEVEL);
+  }
+
+  function enhanceDashboard() {
+    const page = document.querySelector('.v85-dashboard');
+    if (!page || !isNewLearner()) return;
+
+    page.dataset.c117Welcome = 'true';
+    const oldOnboarding = page.querySelector('.qol-onboarding');
+    if (oldOnboarding) {
+      sessionStorage.setItem(QOL_DISMISSED, '1');
+      oldOnboarding.remove();
+    }
+
+    const welcome = page.querySelector('.v85-welcome');
+    if (welcome && !welcome.dataset.c117Enhanced) {
+      welcome.dataset.c117Enhanced = 'true';
+      welcome.classList.add('c117-welcome');
+      const eyebrow = welcome.querySelector('small');
+      const title = welcome.querySelector('h1');
+      const copy = welcome.querySelector('p');
+      const aside = welcome.querySelector('aside');
+      if (eyebrow) {
+        eyebrow.classList.add('c117-eyebrow');
+        eyebrow.textContent = 'WELCOME TO CRESTELIER';
+      }
+      if (title) {
+        const first = firstName();
+        title.textContent = first ? `${first}, you’ve already taken the hardest step: beginning.` : 'You’ve already taken the hardest step: beginning.';
+      }
+      if (copy) copy.textContent = 'No pressure. No experience needed. Start with one calm lesson, learn at your own pace, and let every small win count.';
+      if (aside) {
+        aside.classList.add('c117-welcome-aside');
+        aside.innerHTML = '<span>YOUR FIRST WIN</span><b>One lesson</b><small>is more than enough for today.</small>';
+      }
+    }
+
+    const continueCard = page.querySelector('.v85-continue');
+    const choseToExplore = sessionStorage.getItem('crestelier-first-welcome-paused') === '1';
+    if (continueCard && !choseToExplore && !continueCard.dataset.c117Enhanced) {
+      continueCard.dataset.c117Enhanced = 'true';
+      continueCard.classList.add('c117-first-step');
+      continueCard.innerHTML = [
+        '<div class="c117-step-copy">',
+        '  <small class="c117-step-label">START HERE · FREE EXPLORER LESSON</small>',
+        '  <h2>Evolution of Money</h2>',
+        '  <p>See how money changed over time—and why digital money exists—in a clear, beginner-friendly way.</p>',
+        '  <ul class="c117-gentle-points" aria-label="Your first lesson includes">',
+        '    <li>Simple examples</li><li>Learn at your pace</li><li>A short practice check</li>',
+        '  </ul>',
+        '</div>',
+        '<div class="c117-step-actions">',
+        '  <button type="button" class="c117-start" data-c117-start>Begin Lesson 1 →</button>',
+        '  <button type="button" class="c117-later" data-c117-later>I’ll explore first</button>',
+        '</div>'
+      ].join('');
+      continueCard.querySelector('[data-c117-start]')?.addEventListener('click', beginLesson);
+      continueCard.querySelector('[data-c117-later]')?.addEventListener('click', () => {
+        sessionStorage.setItem('crestelier-first-welcome-paused', '1');
+        continueCard.querySelector('[data-c117-later]').textContent = 'Take your time — we’ll be here.';
+      });
+    }
+  }
+
+  function observe() {
+    const content = document.getElementById('content-area');
+    if (!content) return;
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        enhanceDashboard();
+      });
+    };
+    new MutationObserver(schedule).observe(content, { childList: true, subtree: true });
+    schedule();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe, { once: true });
+  else observe();
 })();
 ;
 /* js/prelaunch-v92.js */
