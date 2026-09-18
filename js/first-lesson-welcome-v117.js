@@ -4,6 +4,7 @@
 
   const START_LEVEL = 'crypto-basics';
   const START_INDEX = 0;
+  const FIRST_DAY_MS = 24 * 60 * 60 * 1000;
   const QOL_DISMISSED = 'vl-qol-onboarding-dismissed';
 
   function firstName() {
@@ -11,8 +12,23 @@
     return name.split(/\s+/)[0] || '';
   }
 
+  function accountCreatedAt() {
+    const known = window.vlDashboardState?.createdAt || window.vlApp?.read?.().profile?.joinedAt;
+    if (known) return known;
+    try {
+      return JSON.parse(localStorage.getItem('velora-account') || '{}').createdAt || null;
+    } catch {
+      return null;
+    }
+  }
+
   function isNewLearner() {
-    return Number(window.vlDashboardState?.completed || 0) === 0;
+    const joinedAt = Date.parse(String(accountCreatedAt() || ''));
+    const age = Date.now() - joinedAt;
+    return Number(window.vlDashboardState?.completed || 0) === 0
+      && Number.isFinite(joinedAt)
+      && age >= 0
+      && age < FIRST_DAY_MS;
   }
 
   function beginLesson() {
