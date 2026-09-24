@@ -5,12 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
-        // New browsers see the public home. Returning browsers continue through sign-in.
-        (() => {
-            const forceHome = new URLSearchParams(location.search).get('home') === '1';
-            const returning = localStorage.getItem('velora-session-token') || localStorage.getItem('velora-account') || localStorage.getItem('velora-remembered-email');
-            if (!forceHome && returning) location.replace('login.html');
-        })();
+        // The public URL always opens Crestelier's landing page. Learners choose
+        // Log In from here; saved browser data must never silently replace the
+        // public home with a login or registration screen.
     </script>
     <title>CRESTELIER — Crypto Academy</title>
     <meta name="description" content="Learn crypto foundations, wallet safety, market structure and disciplined simulated trading through CRESTELIER's structured Academy.">
