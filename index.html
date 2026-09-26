@@ -756,5 +756,10 @@ document.addEventListener('click', function (event) {
     if (!opened) window.location.assign(link.href);
 }, true);
 </script>
+<script>
+// Count public landing-page opens without collecting visitor names, emails, or browsing profiles.
+// The server briefly deduplicates accidental refresh bursts before persisting the total.
+fetch('/api/metrics/landing-view', { method: 'POST', keepalive: true }).catch(function () {});
+</script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+/* CRESTELIER enrollment clarity — additive founder overview panel. */
+(()=>{'use strict';
+  const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const number=value=>Number(value||0).toLocaleString();
+  const stamp=value=>value?new Date(value).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'Tracking starts with the first landing-page visit.';
+  const token=()=>localStorage.getItem('velora-admin-session-token');
+  async function enrollment(){const response=await fetch('/api/admin/v2/enrollment',{headers:{authorization:`Bearer ${token()}`}}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Enrollment metrics could not be loaded.');return data}
+  const stat=(label,value,note)=>`<div class="vl81-stat"><b>${esc(label)}<small class="vl81-muted">${esc(note)}</small></b><span>${esc(number(value))}</span></div>`;
+  function panel(data){const tracked=data.landingTrackingStartedAt?`Landing tracking has been active since ${stamp(data.landingTrackingStartedAt)}.`:'Landing tracking begins with the first visit after this update.';return `<section class="vl81-grid" id="crestelier-enrollment-funnel"><article class="vl81-panel"><header><div><h2>Growth funnel</h2><p>${esc(tracked)}</p></div><span class="vl81-badge">LIVE COUNTS</span></header><div class="vl81-stat-list">${stat('Landing-page visits',data.landingViews,'Every measured public landing-page open')}${stat('Registered accounts',data.registeredAccounts,'Accounts stored in Crestelier')}${stat('Verified students',data.verifiedStudents,'Confirmed email and ready to learn')}</div></article><article class="vl81-panel"><header><div><h2>Where people stop</h2><p>See the difference between attention, sign-up, and an active learning journey.</p></div><span class="vl81-badge">HONEST DATA</span></header><div class="vl81-stat-list">${stat('Awaiting verification',data.pendingVerification,'Registered but email not confirmed')}${stat('Active students',data.activeStudents,'Learning activity in the past 30 days')}</div><div class="vl81-note">Visits begin from this deployment. No visitor names, emails, or browsing profiles are stored for this count.</div></article></section>`}
+  async function render(){const page=document.querySelector('.vl81-page');if(!page||document.getElementById('crestelier-enrollment-funnel'))return;try{const kpis=page.querySelector('.vl81-kpis'),data=await enrollment();if(kpis)kpis.insertAdjacentHTML('afterend',panel(data))}catch(error){console.warn('Enrollment funnel:',error.message)}}
+  const previous=window.vladOpen;
+  if(typeof previous==='function')window.vladOpen=async function(view){const result=await previous(view);if(view==='overview')await render();return result};
+  setTimeout(render,0);
+})();
