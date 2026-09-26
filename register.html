@@ -249,6 +249,9 @@
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Could not create account.');
                 localStorage.setItem('velora-remembered-email', email);
+                const journey = new URLSearchParams(window.location.search);
+                const purchasedPlan = journey.get('plan');
+                if (journey.get('next') === 'payment') localStorage.setItem('crestelier-after-verification', `payment-success.html${['premium','pro'].includes(purchasedPlan)?`?plan=${encodeURIComponent(purchasedPlan)}`:''}`);
                 if (data.requiresEmailVerification) {
                     message.innerHTML = `<strong>Check your email.</strong><br>${data.message} The link expires in 24 hours.`;
                     message.className = 'form-message success show';
@@ -258,7 +261,10 @@
                 }
                 localStorage.setItem('velora-session-token', data.token);
                 localStorage.setItem('velora-account', JSON.stringify(data.user));
-                window.location.replace(`${veloraServer}/velora-dashboard-upgraded.html`);
+                const pendingDestination = localStorage.getItem('crestelier-after-verification') || '';
+                const afterVerification = /^payment-success\.html(?:\?plan=(?:premium|pro))?$/.test(pendingDestination) ? pendingDestination : '';
+                localStorage.removeItem('crestelier-after-verification');
+                window.location.replace(`${veloraServer}/${afterVerification || 'velora-dashboard-upgraded.html'}`);
             } catch (error) {
                 if (error instanceof TypeError && isServedPage) {
                     message.textContent = 'VE LORA could not connect right now. Check your internet connection and try again.';
