@@ -4,5 +4,7 @@ Disallow: /admin.html
 Disallow: /admin-login.html
 Disallow: /velora-dashboard-upgraded.html
 Disallow: /forgot-password.html
+Disallow: /verify-email.html
+Disallow: /certificate-verify.html
 
 Sitemap: https://ve-lora.onrender.com/sitemap.xml
