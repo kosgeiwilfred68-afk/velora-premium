@@ -1,7 +1,7 @@
 /* VE LORA v20.4 — verified one-time Stripe + M-Pesa payments and live providers. */
 (()=>{
 'use strict';
-let providers={},markets=null,billing={options:{stripe:false,mpesa:false},pricing:{active:{premium:2499,pro:4999},currency:'KES',oneTime:true}},pollTimer=null;
+let providers={},markets=null,billing={options:{stripe:false,mpesa:false},pricing:{normal:{premium:2499,pro:4999},active:{premium:1499,pro:2999},launchActive:true,launchMode:'first-50',launchLimit:50,currency:'KES',oneTime:true}},pollTimer=null;
 const token=()=>localStorage.getItem('velora-session-token');
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const api=async(path,options={})=>{const headers={...(options.headers||{}),'content-type':'application/json'};if(token())headers.authorization=`Bearer ${token()}`;const response=await fetch(`/api${path}`,{...options,headers}),data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Service unavailable.');return data};

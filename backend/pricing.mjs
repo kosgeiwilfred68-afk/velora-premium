@@ -7,8 +7,12 @@ export function pricingConfig(now=Date.now()){
   const normal={premium:positiveInt(env.PREMIUM_NORMAL_PRICE_KES,2499),pro:positiveInt(env.PRO_NORMAL_PRICE_KES,4999)};
   const launch={premium:positiveInt(env.PREMIUM_LAUNCH_PRICE_KES,1499),pro:positiveInt(env.PRO_LAUNCH_PRICE_KES,2999)};
   const startsAt=dateValue(env.LAUNCH_PRICE_START),endsAt=dateValue(env.LAUNCH_PRICE_END);
-  const launchActive=Boolean(startsAt&&endsAt&&startsAt<=now&&now<=endsAt);
-  return{currency:'KES',oneTime:true,normal,launch,active:launchActive?launch:normal,launchActive,startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null};
+  const mode=String(env.LAUNCH_OFFER_MODE||'first-50').trim().toLowerCase();
+  const allocationLaunch=mode==='first-50';
+  const dateLaunch=mode==='date-window'&&Boolean(startsAt&&endsAt&&startsAt<=now&&now<=endsAt);
+  const launchActive=allocationLaunch||dateLaunch;
+  // Selar's first-50 allocation is monitored manually until an entitlement webhook exists.
+  return{currency:'KES',oneTime:true,normal,launch,active:launchActive?launch:normal,launchActive,launchMode:allocationLaunch?'first-50':(dateLaunch?'date-window':'standard'),launchLimit:allocationLaunch?50:null,startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null};
 }
 
 export function pricingQuote(db,user,plan,now=Date.now()){
