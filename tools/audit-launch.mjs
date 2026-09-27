@@ -18,6 +18,8 @@ for(const page of pages){
   }
   let inlineIndex=0;
   for(const match of activeHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)){
+    const openingTag=match[0].slice(0,match[0].indexOf('>')+1);
+    if(/\btype\s*=\s*["']application\/ld\+json["']/i.test(openingTag))continue;
     inlineIndex++;
     try{new vm.Script(match[1],{filename:`${page}:inline-${inlineIndex}`})}catch(error){inlineSyntax.push(`${page} inline script ${inlineIndex}: ${String(error.message).split('\n')[0]}`)}
   }
