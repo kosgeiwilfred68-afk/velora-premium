@@ -16,6 +16,10 @@ export const smtpEmailConfigured=()=>Boolean(env.SMTP_HOST&&env.SMTP_USER&&env.S
 // outbound SMTP ports are intentionally blocked there.
 export const brevoEmailConfigured=()=>Boolean(env.BREVO_API_KEY&&env.BREVO_FROM);
 export const transactionalEmailConfigured=()=>brevoEmailConfigured()||resendEmailConfigured()||smtpEmailConfigured();
+// Google sign-in is optional. The application keeps it disabled until both
+// server-only OAuth values are present, so learners never see a button that
+// leads to a dead or partially configured flow.
+export const googleOAuthConfigured=()=>Boolean(env.GOOGLE_OAUTH_CLIENT_ID&&env.GOOGLE_OAUTH_CLIENT_SECRET);
 export const providerStatus=()=>({
   database:Boolean(env.SUPABASE_URL&&supabaseServerKey()),
   realtime:Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY),
@@ -25,6 +29,7 @@ export const providerStatus=()=>({
   mpesa:Boolean(env.MPESA_CONSUMER_KEY&&env.MPESA_CONSUMER_SECRET&&env.MPESA_SHORTCODE&&env.MPESA_PASSKEY&&env.MPESA_CALLBACK_URL&&env.MPESA_CALLBACK_TOKEN),
   selar:selarConfigured(),
   email:transactionalEmailConfigured(),
+  googleOAuth:googleOAuthConfigured(),
   markets:true
 });
 const verifiedDate=value=>{

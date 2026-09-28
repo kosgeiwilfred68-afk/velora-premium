@@ -11,7 +11,8 @@ for(const page of pages){
   const activeHtml=html.replace(/<!--[\s\S]*?-->/g,'');
   for(const match of activeHtml.matchAll(/(?:src|href)=["']([^"']+)["']/g)){
     const rawRef=match[1],ref=rawRef.replace(/[?#].*$/,'');
-    if(/^(?:https?:|mailto:|tel:|#|data:)/i.test(rawRef)||rawRef.includes('${'))continue;
+    // Server-owned API routes are valid navigations, not static assets.
+    if(/^(?:https?:|mailto:|tel:|#|data:|\/api\/)/i.test(rawRef)||rawRef.includes('${'))continue;
     const asset=normalize(join(dirname(full),ref));
     if(!existsSync(asset))missing.push(`${page} -> ${rawRef}`);
     if(extname(asset)==='.js')scripts.add(asset);

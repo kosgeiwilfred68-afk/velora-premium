@@ -1,11 +1,11 @@
 ﻿import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
-import { createHash, createHmac, randomBytes, timingSafeEqual, scryptSync } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, scryptSync, verify as verifySignature } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { execFile } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { env, launchReadiness, providerStatus } from './config.mjs';
+import { env, googleOAuthConfigured, launchReadiness, providerStatus } from './config.mjs';
 import { createCheckout, createMpesaCheckout, marketCandles, marketPrices, paymentOptions } from './providers.mjs';
 import { sendAdminLoginCode, sendEmailVerification, sendLearningCheckInEmail, sendPasswordResetEmail, sendStudentSecurityCode, sendWelcomeEmail } from './crestelier-emails.mjs';
 import { pricingConfig, pricingQuote, stripePriceId } from './pricing.mjs';
@@ -291,7 +291,9 @@ async function save(db) { clearCommunitySnapshotCache();if(cloudDatabaseConfigur
 // document. Serialize every request that can save that document so two learners
 // cannot overwrite each other's newer activity after reading the same snapshot.
 let mutationQueue=Promise.resolve();
-const stateCleaningReads=new Set(['/api/certificates','/api/me']);
+// The Google callback is a GET, but creates or links an account. It must use
+// the same serialized mutation path as every other account-changing request.
+const stateCleaningReads=new Set(['/api/certificates','/api/me','/api/auth/google/callback']);
 const offloadedMessageMutation=(method,path)=>messageStoreWritable()&&method==='POST'&&(path==='/api/chats/direct'||(/^\/api\/chats\/[^/]+\/messages$/).test(path));
 const mutatesState=(method,path)=>(!['GET','HEAD','OPTIONS'].includes(method)||stateCleaningReads.has(path))&&!offloadedMessageMutation(method,path);
 // Community is deliberately paused by default while VE LORA is operating on
@@ -326,7 +328,7 @@ function passwordMatches(password, stored) { try{if(String(stored).startsWith('s
 const resetTokenHash=token=>createHmac('sha256',secret).update(`password-reset:${token}`).digest('hex');
 const emailVerificationHash=token=>createHmac('sha256',secret).update(`email-verification:${token}`).digest('hex');
 const strongPassword=password=>String(password||'').length>=10&&/[0-9]/.test(password)&&/[^A-Za-z0-9]/.test(password);
-function publicUser(user,{privateState=false}={}) { const { passwordHash: _, adminTotpSecret: __, paper, prefs, ...safe } = user; return { ...safe,...(privateState?{paper:paper||null,prefs:prefs||null}:{}), emailVerified:Boolean(user.emailVerifiedAt), twoFactorEnabled:isAdmin(user)?Boolean((env.RESEND_API_KEY&&env.RESEND_FROM)||user?.adminTotpSecret):Boolean(user?.twoFactorEmailEnabled), twoFactorMethod:isAdmin(user)?(env.RESEND_API_KEY&&env.RESEND_FROM?'email':user?.adminTotpSecret?'authenticator-fallback':'setup-required'):(user?.twoFactorEmailEnabled?'email':null), accountPlan:safe.plan||'explorer', plan:accessPlan(user), role:isAdmin(user)?'admin':(safe.role||'learner') }; }
+function publicUser(user,{privateState=false}={}) { const { passwordHash: _, adminTotpSecret: __, googleSubject: ___, paper, prefs, ...safe } = user; return { ...safe,...(privateState?{paper:paper||null,prefs:prefs||null}:{}), emailVerified:Boolean(user.emailVerifiedAt), twoFactorEnabled:isAdmin(user)?Boolean((env.RESEND_API_KEY&&env.RESEND_FROM)||user?.adminTotpSecret):Boolean(user?.twoFactorEmailEnabled), twoFactorMethod:isAdmin(user)?(env.RESEND_API_KEY&&env.RESEND_FROM?'email':user?.adminTotpSecret?'authenticator-fallback':'setup-required'):(user?.twoFactorEmailEnabled?'email':null), accountPlan:safe.plan||'explorer', plan:accessPlan(user), role:isAdmin(user)?'admin':(safe.role||'learner') }; }
 const simulatorSymbols=['BTC','ETH','SOL','BNB'];
 const SIMULATOR_START_CASH=50000;
 const SIMULATOR_FEE_RATE=0.001;
@@ -370,6 +372,15 @@ const securityHeaders={'x-content-type-options':'nosniff','x-frame-options':'DEN
 const brandVisibleText=value=>String(value).replace(/\bVE LORA\b/g,'CRESTELIER').replace(/\bVe Lora\b/g,'Crestelier').replace(/\bVelora\b/g,'Crestelier');
 const brandPublicData=data=>JSON.parse(JSON.stringify(data,(_key,value)=>typeof value==='string'?brandVisibleText(value):value));
 function send(res, status, data) { const payload=JSON.stringify(brandPublicData(data));res.writeHead(status, { ...securityHeaders,'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'vary':'origin','access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS','cache-control':'no-store','x-request-id':res._requestId||'' }); res.end(payload); }
+function sendGoogleResult(res,status,{title,message,session=null,cookie=null}={}){
+  const safeJson=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  const safeText=value=>String(value||'').replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+  const hasSession=Boolean(session?.token&&session?.user);
+  const heading=hasSession?'Welcome to Crestelier':(title||'Google sign-in could not finish');
+  const detail=hasSession?'Your verified Google account is being signed in securely.':(message||'Please return to Crestelier and try again. Your account was not changed.');
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${safeText(hasSession?'Signing you in':heading)} | Crestelier</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080b16;color:#eef2ff;font:16px system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(430px,calc(100vw - 40px));box-sizing:border-box;padding:36px;border:1px solid #292452;border-radius:22px;background:#11172a;box-shadow:0 24px 80px #0008}h1{margin:0 0 12px;font-size:25px}p{margin:0;color:#b8c2dc;line-height:1.6}a{display:inline-block;margin-top:22px;color:#fff;background:#6e49d6;border-radius:10px;padding:12px 16px;text-decoration:none;font-weight:700}</style></head><body><main class="card"><h1>${safeText(heading)}</h1><p>${safeText(detail)}</p><a href="${hasSession?'/velora-dashboard-upgraded.html':'/login.html'}">${hasSession?'Continue to your dashboard':'Return to sign in'}</a></main>${hasSession?`<script>const session=${safeJson(session)};localStorage.setItem('velora-session-token',session.token);localStorage.setItem('velora-account',JSON.stringify(session.user));location.replace('/velora-dashboard-upgraded.html');</script>`:''}</body></html>`;
+  res.writeHead(status,{...securityHeaders,'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-request-id':res._requestId||'',...(cookie?{'set-cookie':cookie}:{})});res.end(html);
+}
 async function rawBody(req) { const chunks = []; let bytes = 0; for await (const chunk of req) { bytes += chunk.length; if (bytes > 1_500_000) throw Error('Request is too large.'); chunks.push(chunk); } return Buffer.concat(chunks); }
 async function body(req) { try { return JSON.parse((await rawBody(req)).toString('utf8') || '{}'); } catch { throw Error('Invalid JSON body.'); } }
 const authAttempts=new Map();
@@ -392,6 +403,69 @@ function verifyAdminEmailCode(db,user,challengeId,code){const challenge=db.admin
 function verifyStudentEmailCode(db,user,challengeId,code,purpose){const challenge=db.studentEmailChallenges.find(x=>x.id===challengeId&&x.userId===user.id&&x.purpose===purpose);if(!challenge||challenge.usedAt||dateMs(challenge.expiresAt)<Date.now())return{ok:false,error:'This security code expired. Request a new code.'};challenge.attempts=Number(challenge.attempts||0)+1;if(challenge.attempts>5)return{ok:false,error:'Too many incorrect attempts. Request a new code.'};const provided=Buffer.from(adminCodeHash(challenge.id,String(code||'').trim())),expected=Buffer.from(challenge.codeHash||'');if(provided.length!==expected.length||!timingSafeEqual(provided,expected))return{ok:false,error:'That email security code is not correct.'};challenge.usedAt=new Date().toISOString();return{ok:true,challenge}}
 function stripeEvent(raw,header){if(!env.STRIPE_WEBHOOK_SECRET)throw Error('Stripe webhook is not configured.');const parts=Object.fromEntries(String(header||'').split(',').map(x=>x.split('='))),timestamp=Number(parts.t),signature=parts.v1;if(!timestamp||!signature||Math.abs(Date.now()/1000-timestamp)>300)throw Error('Invalid Stripe webhook timestamp.');const expected=createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(`${timestamp}.${raw}`).digest('hex');const a=Buffer.from(signature),b=Buffer.from(expected);if(a.length!==b.length||!timingSafeEqual(a,b))throw Error('Invalid Stripe webhook signature.');return JSON.parse(raw.toString('utf8'))}
 function secureTextMatch(actual,expected){const a=Buffer.from(String(actual||'')),b=Buffer.from(String(expected||''));return Boolean(a.length&&a.length===b.length&&timingSafeEqual(a,b))}
+const googleOauthCookieName='crestelier_google_oauth';
+let googleJwksCache={keys:[],expiresAt:0};
+const googleRedirectUri=()=>String(env.GOOGLE_OAUTH_REDIRECT_URI||'').trim()||`${String(origin).replace(/\/+$/,'')}/api/auth/google/callback`;
+const googleOauthEnabled=()=>googleOAuthConfigured()&&Boolean(googleRedirectUri());
+const googleAuthError=message=>Object.assign(Error(message),{publicMessage:message});
+function issueGoogleState(){
+  const nonce=randomBytes(24).toString('base64url'),verifier=randomBytes(48).toString('base64url');
+  const body=b64(JSON.stringify({purpose:'google-oauth',nonce,exp:Date.now()+10*60*1000}));
+  return{nonce,verifier,state:`${body}.${sign(`google-oauth-state:${body}`)}`};
+}
+function readGoogleState(value){
+  try{const [body,signature]=String(value||'').split('.'),expected=sign(`google-oauth-state:${body}`);if(!secureTextMatch(signature,expected))return null;const payload=JSON.parse(unb64(body));return payload?.purpose==='google-oauth'&&typeof payload.nonce==='string'&&payload.exp>Date.now()?payload:null}catch{return null}
+}
+function googleOauthCookie(value,maxAge=600){
+  const secure=/^https:\/\//i.test(googleRedirectUri()),parts=[`${googleOauthCookieName}=${value}`,'Path=/api/auth/google','HttpOnly','SameSite=Lax',`Max-Age=${maxAge}`];
+  if(secure)parts.push('Secure');return parts.join('; ');
+}
+function createGoogleOauthCookie(nonce,verifier){const body=b64(JSON.stringify({nonce,verifier}));return googleOauthCookie(`${body}.${sign(`google-oauth-cookie:${body}`)}`)}
+function readGoogleOauthCookie(req){
+  try{const item=String(req.headers.cookie||'').split(';').map(value=>value.trim()).find(value=>value.startsWith(`${googleOauthCookieName}=`));if(!item)return null;const [body,signature]=item.slice(googleOauthCookieName.length+1).split('.'),expected=sign(`google-oauth-cookie:${body}`);if(!secureTextMatch(signature,expected))return null;const value=JSON.parse(unb64(body));return typeof value?.nonce==='string'&&typeof value?.verifier==='string'?value:null}catch{return null}
+}
+function googleAuthorizationUrl(state,verifier){
+  const url=new URL('https://accounts.google.com/o/oauth2/v2/auth'),challenge=createHash('sha256').update(verifier).digest('base64url');
+  url.search=new URLSearchParams({client_id:String(env.GOOGLE_OAUTH_CLIENT_ID),redirect_uri:googleRedirectUri(),response_type:'code',scope:'openid email profile',state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'}).toString();
+  return url.toString();
+}
+async function exchangeGoogleAuthorizationCode(code,verifier){
+  const form=new URLSearchParams({code,client_id:String(env.GOOGLE_OAUTH_CLIENT_ID),client_secret:String(env.GOOGLE_OAUTH_CLIENT_SECRET),redirect_uri:googleRedirectUri(),grant_type:'authorization_code',code_verifier:verifier});
+  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:form.toString(),signal:AbortSignal.timeout(10000)});
+  const payload=await response.json().catch(()=>null);if(!response.ok||!payload?.id_token)throw googleAuthError('Google could not confirm this sign-in. Please try again.');return payload.id_token;
+}
+async function googleJwks(){
+  if(googleJwksCache.keys.length&&googleJwksCache.expiresAt>Date.now())return googleJwksCache.keys;
+  const response=await fetch('https://www.googleapis.com/oauth2/v3/certs',{headers:{accept:'application/json'},signal:AbortSignal.timeout(10000)}),payload=await response.json().catch(()=>null);
+  if(!response.ok||!Array.isArray(payload?.keys))throw googleAuthError('Google sign-in is temporarily unavailable. Please try again shortly.');
+  googleJwksCache={keys:payload.keys,expiresAt:Date.now()+60*60*1000};return googleJwksCache.keys;
+}
+async function verifyGoogleIdToken(token){
+  const [headerPart,payloadPart,signaturePart]=String(token||'').split('.');if(!headerPart||!payloadPart||!signaturePart)throw googleAuthError('Google could not confirm this sign-in. Please try again.');
+  let header,payload;try{header=JSON.parse(unb64(headerPart));payload=JSON.parse(unb64(payloadPart))}catch{throw googleAuthError('Google could not confirm this sign-in. Please try again.')}
+  if(header?.alg!=='RS256'||!header.kid)throw googleAuthError('Google could not confirm this sign-in. Please try again.');
+  const key=(await googleJwks()).find(item=>item.kid===header.kid&&item.kty==='RSA');if(!key)throw googleAuthError('Google sign-in credentials were refreshed. Please try again.');
+  let validSignature=false;try{validSignature=verifySignature('RSA-SHA256',Buffer.from(`${headerPart}.${payloadPart}`),createPublicKey({key,format:'jwk'}),Buffer.from(signaturePart,'base64url'))}catch{validSignature=false}
+  const audience=Array.isArray(payload?.aud)?payload.aud:[payload?.aud],issuer=String(payload?.iss||''),email=String(payload?.email||'').trim().toLowerCase(),emailVerified=payload?.email_verified===true||payload?.email_verified==='true';
+  if(!validSignature||!['https://accounts.google.com','accounts.google.com'].includes(issuer)||!audience.includes(String(env.GOOGLE_OAUTH_CLIENT_ID))||Number(payload?.exp||0)<=Math.floor(Date.now()/1000)||!emailVerified||!validEmail(email)||typeof payload?.sub!=='string'||payload.sub.length<6)throw googleAuthError('Google could not confirm this sign-in. Please try again.');
+  const name=String(payload?.name||payload?.given_name||email.split('@')[0]).replace(/\s+/g,' ').trim().slice(0,80)||'Crestelier learner';return{sub:payload.sub,email,name};
+}
+async function createOrLinkGoogleAccount(db,profile){
+  const existingBySubject=db.users.find(user=>user.googleSubject===profile.sub),existingByEmail=db.users.find(user=>user.email===profile.email);let user=existingBySubject,created=false;
+  if(user&&user.email!==profile.email)throw googleAuthError('This Google account uses an email that does not match its Crestelier account. Use your email sign-in instead.');
+  if(!user&&existingByEmail){
+    if(existingByEmail.googleSubject&&existingByEmail.googleSubject!==profile.sub)throw googleAuthError('This email is already linked to another Google account. Use email sign-in instead.');
+    if(!existingByEmail.emailVerifiedAt)throw googleAuthError('Verify the existing Crestelier account from its email first, then try Google sign-in.');
+    user=existingByEmail;
+  }
+  if(!user){
+    const now=new Date().toISOString();created=true;user={id:id('usr'),name:profile.name,email:profile.email,emailVerifiedAt:now,passwordHash:passwordHash(randomBytes(32).toString('base64url')),googleSubject:profile.sub,authProviders:['google'],plan:'explorer',avatar:null,bio:'',headline:'Crypto learner',city:'',country:'',goal:'Build a calm, evidence-led learning process.',interests:'Bitcoin, wallet safety, risk management',prefs:{learningCheckIns:false},xp:0,coins:0,createdAt:now};db.users.push(user);db.notifications.push({id:id('notice'),userId:user.id,type:'welcome',title:'Welcome to CRESTELIER',body:'Your verified Explorer learning journey is ready. Begin with Lesson 1 whenever you are ready.',readAt:null,createdAt:now});
+  }
+  if(isAdmin(user))throw googleAuthError('For your protection, administrator accounts must use the secure administrator entrance.');
+  if(user.status==='suspended')throw googleAuthError('This Crestelier account is suspended. Please contact support.');
+  if(user.twoFactorEmailEnabled)throw googleAuthError('This account uses email two-step verification. Sign in with your email and password so that protection remains active.');
+  user.googleSubject=profile.sub;user.authProviders=Array.from(new Set([...(Array.isArray(user.authProviders)?user.authProviders:['email']),'google']));user.googleLinkedAt=user.googleLinkedAt||new Date().toISOString();await save(db);if(created)sendWelcomeEmail(user).catch(error=>console.error('Google welcome email:',error.message));return{user,created};
+}
 function selarWebhookAuthorized(req,query){const expected=String(env.SELAR_WEBHOOK_TOKEN||'').trim(),provided=String(req.headers['x-crestelier-selar-token']||req.headers['x-selar-token']||query.get('token')||'').trim();return expected.length>=24&&secureTextMatch(provided,expected)}
 function selarPaymentDetails(input){const source=input&&typeof input.data==='object'&&!Array.isArray(input.data)?input.data:(input||{}),customer=source.customer&&typeof source.customer==='object'?source.customer:{},meta=source.metadata&&typeof source.metadata==='object'?source.metadata:{},text=value=>String(value??'').trim(),amountValue=source.amount??source.total??source.price??source.paid_amount??meta.amount,amount=amountValue===undefined||amountValue===null||amountValue===''?null:Number(String(amountValue).replace(/[^0-9.]/g,'')),status=text(source.payment_status??source.paymentStatus??source.status??source.event).toLowerCase(),paid=['paid','completed','success','successful','payment_completed','payment.succeeded','payment_succeeded','sale.completed','sale.paid'].includes(status);return{externalId:text(source.sale_id??source.saleId??source.order_id??source.orderId??source.transaction_id??source.transactionId??source.id).toUpperCase(),email:text(source.customer_email??source.customerEmail??source.email??customer.email).toLowerCase(),plan:text(source.plan??meta.plan).toLowerCase(),amount:Number.isFinite(amount)?amount:null,currency:text(source.currency??meta.currency??'KES').toUpperCase(),paid}}
 function activatePurchase(db,purchase,user,details={}){if(purchase.status==='paid')return false;purchase.status='paid';purchase.paidAt=new Date().toISOString();Object.assign(purchase,details);if(tierRank[purchase.plan]>tierRank[user.plan||'explorer'])user.plan=purchase.plan;const provider=purchase.provider==='mpesa'?'M-Pesa':purchase.provider==='selar'?'Selar':'card';db.notifications.push({id:id('notice'),userId:user.id,type:'success',title:`${purchase.plan==='pro'?'VIP Pro':'VIP Premium'} activated`,body:`Your one-time ${provider} payment is confirmed and your Academy access is active.`,readAt:null,createdAt:new Date().toISOString()});return true}
@@ -463,12 +537,32 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   if (method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, service: 'CRESTELIER API', kind:'liveness', databaseConfigured:providerStatus().database, messageStorage:messageStoreMode(), communityMode:communityPaused()?'paused':'open', launchReady:launchReadiness().ready, time: new Date().toISOString() });
   if (method === 'GET' && path === '/api/launch-readiness') return send(res, 200, launchReadiness());
   if (method === 'GET' && path === '/api/providers') return send(res, 200, { providers: providerStatus() });
+  if (method === 'GET' && path === '/api/auth/google/status') return send(res,200,{available:googleOauthEnabled()});
+  if (method === 'GET' && path === '/api/auth/google/start') {
+    if(!googleOauthEnabled())return send(res,503,{error:'Google sign-in is not configured yet.'});
+    const flow=issueGoogleState();
+    res.writeHead(302,{...securityHeaders,location:googleAuthorizationUrl(flow.state,flow.verifier),'set-cookie':createGoogleOauthCookie(flow.nonce,flow.verifier),'cache-control':'no-store','referrer-policy':'no-referrer','x-request-id':res._requestId||''});res.end();return;
+  }
   if (method === 'GET' && path === '/api/support') return send(res, 200, { email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(env.SUPPORT_EMAIL||'')) ? String(env.SUPPORT_EMAIL).trim().toLowerCase() : null });
   if (method === 'GET' && path === '/api/billing/options') return send(res,200,{options:paymentOptions(),pricing:pricingConfig()});
   if (method === 'GET' && path === '/api/market/prices') { try { const market=await marketPrices();return send(res, 200, { available:true,live:!market.stale,...market }); } catch { return send(res, 503, { available:false,live:false,source:'Market providers',error:'Live market data is temporarily unavailable. Please try again.' }); } }
   if (method === 'GET' && path === '/api/market/candles') { try { const market=await marketCandles(query.get('symbol')||'BTC',query.get('interval')||'15m');return send(res,200,{live:true,source:'Binance public market data',...market}); } catch { return send(res,503,{live:false,source:'Binance public market data',error:'Live chart data is temporarily unavailable. Please try again.'}); } }
   if (communityPaused() && communityApiPath(path)) return send(res,423,{code:'COMMUNITY_PAUSED',error:'VE LORA Community is temporarily preparing for launch. Existing profiles, groups and messages are safely preserved.',resume:'Community will reopen when capacity is ready.'});
   const db = await database({fresh:freshDatabase});
+  if(method==='GET'&&path==='/api/auth/google/callback'){
+    const clearCookie=googleOauthCookie('',0);
+    if(query.get('error'))return sendGoogleResult(res,400,{title:'Google sign-in was cancelled',message:'No Crestelier account was changed. You can return and choose another sign-in method.',cookie:clearCookie});
+    if(!googleOauthEnabled())return sendGoogleResult(res,503,{title:'Google sign-in is not ready',message:'Google sign-in is still being configured. Please use secure email sign-in for now.',cookie:clearCookie});
+    const state=readGoogleState(query.get('state')),cookie=readGoogleOauthCookie(req),code=String(query.get('code')||'');
+    if(!state||!cookie||!secureTextMatch(state.nonce,cookie.nonce)||!code)return sendGoogleResult(res,400,{title:'Google sign-in expired',message:'For your security, start Google sign-in again from Crestelier.',cookie:clearCookie});
+    try{
+      const idToken=await exchangeGoogleAuthorizationCode(code,cookie.verifier),profile=await verifyGoogleIdToken(idToken),result=await createOrLinkGoogleAccount(db,profile);clearAuthAttempts(req);
+      return sendGoogleResult(res,200,{session:{token:issue(result.user),user:publicUser(result.user)},cookie:clearCookie});
+    }catch(error){
+      console.error('Google OAuth callback:',error?.message||error);
+      return sendGoogleResult(res,400,{title:'Google sign-in could not finish',message:error?.publicMessage||'Please return to Crestelier and try again. Your account was not changed.',cookie:clearCookie});
+    }
+  }
   if (method === 'POST' && path === '/api/metrics/landing-view') { const recorded=recordLandingView(db,req);if(recorded)await save(db);return send(res,202,{recorded}); }
   if (method === 'GET' && path.startsWith('/api/certificates/verify/')) { const verificationId=decodeURIComponent(path.slice('/api/certificates/verify/'.length)).toUpperCase(),certificate=db.certificates.find(item=>item.verificationId===verificationId);if(!certificate)return send(res,404,{verified:false,error:'Certificate not found.'});return send(res,200,{verified:true,certificate:{title:certificate.title,learnerName:certificate.learnerName,issuedAt:certificate.issuedAt,verificationId:certificate.verificationId}}) }
   if (method === 'POST' && path === '/api/webhooks/stripe') { try { const event=stripeEvent(await rawBody(req),req.headers['stripe-signature']),session=event.data?.object||{};if(['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)&&session.payment_status!=='unpaid'){const userId=session.client_reference_id||session.metadata?.user_id,plan=session.metadata?.plan,user=db.users.find(item=>item.id===userId);if(user&&['premium','pro'].includes(plan)){let purchase=db.purchases.find(x=>x.provider==='stripe'&&x.providerId===session.id);if(!purchase){purchase={id:id('purchase'),userId:user.id,provider:'stripe',providerId:session.id,plan,status:'pending',createdAt:new Date().toISOString()};db.purchases.push(purchase)}if(purchase.userId===user.id&&purchase.plan===plan)activatePurchase(db,purchase,user,{currency:String(session.currency||'usd').toUpperCase(),amount:Number(session.amount_total||0)/100,paymentIntent:session.payment_intent||null,providerEventId:event.id});await save(db)}}if(event.type==='checkout.session.async_payment_failed'){const purchase=db.purchases.find(x=>x.provider==='stripe'&&x.providerId===session.id);if(purchase&&purchase.status!=='paid'){purchase.status='failed';purchase.failureReason='The card payment was not completed.';purchase.updatedAt=new Date().toISOString();await save(db)}}return send(res,200,{received:true})}catch(error){return send(res,400,{error:error.message})} }
