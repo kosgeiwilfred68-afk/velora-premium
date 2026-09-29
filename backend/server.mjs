@@ -848,7 +848,7 @@ async function api(req, res, path, query=new URLSearchParams(), {freshDatabase=f
   return send(res, 404, { error: 'Route not found.' });
 }
 
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 const staticCachePolicy = extension => ['.js','.css','.svg','.png','.jpg','.jpeg','.webp'].includes(extension) ? 'public, max-age=300, stale-while-revalidate=86400' : 'no-store, max-age=0';
 const compressibleStatic = extension => ['.html','.js','.css','.json','.svg'].includes(extension);
 const crestelierBrandAssets='<link rel="stylesheet" href="css/crestelier-brand-v1.css?v=1"><script src="js/crestelier-brand-v1.js?v=1"></script>';
