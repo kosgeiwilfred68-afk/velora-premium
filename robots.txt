@@ -1,3 +1,15 @@
+# Crestelier's public learning library is intentionally crawlable.
+# Keep a dedicated Googlebot group so Google's crawler receives the same
+# unambiguous rules as all other search engines.
+User-agent: Googlebot
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-login.html
+Disallow: /velora-dashboard-upgraded.html
+Disallow: /forgot-password.html
+Disallow: /verify-email.html
+Disallow: /certificate-verify.html
+
 User-agent: *
 Allow: /
 Disallow: /admin.html
